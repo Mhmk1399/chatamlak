@@ -61,6 +61,17 @@ const BASE_PROPS = {
 // ─── Message body ─────────────────────────────────────────────────────────────
 
 describe("MessageItem — message body", () => {
+  for (const isGroupChat of [true, false]) {
+    test(`renders a structured property card with delivery metadata in group=${isGroupChat}`, async () => {
+      const listingCard = {id: "flat-1", listingOrigin: "manual", title: "Apartment A", transaction: "rent", rent: 0, location: "Tehran"};
+      await render(<MessageItem {...BASE_PROPS} isGroupChat={isGroupChat} msg={makeMsg({ body: "Fallback preview only", listingCard })} />);
+      const card = page.getByRole("article", { name: "Apartment A" });
+      await expect.element(card).toBeVisible();
+      await expect.element(card.getByText("0 toman", { exact: true })).toBeVisible();
+      await expect.element(page.getByText("Fallback preview only")).not.toBeInTheDocument();
+      await expect.element(page.getByText("12:00")).toBeVisible();
+    });
+  }
   test("renders plain text body", async () => {
     render(
       <MessageItem {...BASE_PROPS} msg={makeMsg({ body: "Hey there" })} />,

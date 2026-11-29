@@ -1,12 +1,13 @@
 import { tError as localizeError } from "../../../i18n/locale.js";
 import { useToolData } from "../../../hooks/chat/useToolData.js";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { messagingRequest } from "../../../api/messagingApi.js";
 import { useMessagingContext } from "../../../hooks/chat/useMessagingTools.js";
 import { formatLocalDate, t, useLocale } from "../../../i18n/locale.js";
 import { toolButton, toolInput } from "./toolStyles.js";
 import { readOutboxMessages } from "../../../utils/chatOutbox.js";
 import { PersianDateField } from "../../common/PersianDateTimeField.jsx";
+import DynamicSelect from "../../common/DynamicSelect.jsx";
 import ScheduleMessageForm from "./ScheduleMessageForm.jsx";
 import { formatTehranDateTime, tehranDayBoundary } from "../../../utils/persianDateTime.js";
 
@@ -133,6 +134,7 @@ export function RemoteStatus({ loading, error, empty }) {
 }
 
 export function SearchPanel() {
+  const scopeId = useId();
   useLocale();
   const context = useMessagingContext();
   const [query, setQuery] = useState("");
@@ -202,19 +204,16 @@ export function SearchPanel() {
             )}
           </div>
         </Field>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Field label={t("Search")}>
-            <select
-              className={toolInput}
-              value={scope}
-              onChange={(event) => setScope(event.target.value)}
-            >
-              <option value="all">{t("All chats")}</option>
-              {context.activeChatId && (
-                <option value="chat">{t("This chat")}</option>
-              )}
-            </select>
-          </Field>
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <div className="grid min-w-0 content-start gap-1">
+            <label htmlFor={scopeId} className="text-xs font-medium text-slate-700 dark:text-slate-200">{t("Search")}</label>
+            <DynamicSelect id={scopeId} label={t("Search")} value={scope} onChange={setScope}
+              options={[
+                { value: "all", label: t("All chats") },
+                ...(context.activeChatId ? [{ value: "chat", label: t("This chat") }] : []),
+              ]}
+            />
+          </div>
           <Field label={t("Sender username")}>
             <input
               className={toolInput}
@@ -293,6 +292,7 @@ export function SearchPanel() {
 
 export function MediaPanel() {
   useLocale();
+  const mediaKindId = useId();
   const context = useMessagingContext();
   const [kind, setKind] = useState("all");
   const [offset, setOffset] = useState(0);
@@ -301,28 +301,19 @@ export function MediaPanel() {
   );
   return (
     <div className="space-y-3">
-      <Field label={t("Media")}>
-        <select
-          className={toolInput}
-          value={kind}
-          onChange={(event) => {
-            setKind(event.target.value);
-            setOffset(0);
-          }}
-        >
-          {[
+      <div className="grid min-w-0 gap-1">
+        <label htmlFor={mediaKindId} className="text-xs font-medium text-slate-700 dark:text-slate-200">{t("Media")}</label>
+        <DynamicSelect id={mediaKindId} label={t("Media")} value={kind}
+          onChange={value => { setKind(value); setOffset(0); }}
+          options={[
             ["all", "All"],
             ["image", "Images"],
             ["video", "Videos"],
             ["audio", "Voice and audio"],
             ["document", "Documents"],
-          ].map(([value, label]) => (
-            <option key={value} value={value}>
-              {t(label)}
-            </option>
-          ))}
-        </select>
-      </Field>
+          ].map(([value, label]) => ({ value, label: t(label) }))}
+        />
+      </div>
       <RemoteStatus
         {...remote}
         empty={remote.data && !remote.data.files.length}

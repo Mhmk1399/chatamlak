@@ -4,6 +4,45 @@ import { buildCrmTaskCommandV1 } from "../lib/crmTaskCommand.js";
 const fail = (code, message, status = 400) => { throw Object.assign(new Error(message), { code, status }); };
 
 export function registerCrmRoutes(app, deps = {}) {
+  async function currentActor(req, res) {
+    res.set("Cache-Control", "private, no-store");
+    const session = await deps.getSessionFromRequest?.(req, { forceRefresh: true });
+    if (!session) fail("NOT_AUTHENTICATED", "Sign in is required.", 401);
+    if (session.auth_kind !== "web_federated" || !session.web_subject || !session.crm_actor_authorization) {
+      fail("CRM_WEB_IDENTITY_REQUIRED", "Sign in with your Owj account to access personal records.", 403);
+    }
+    return session.crm_actor_authorization;
+  }
+
+  for (const [path, action, allowed] of [
+    ["my-listings", "readListings", ["page", "limit", "query", "transaction"]],
+    ["work-report", "readWorkReport", ["templateCursor", "reportCursor"]],
+  ]) {
+    app.get("/api/integrations/crm/" + path, async (req, res) => {
+      const actorAuthorization = await currentActor(req, res);
+      const query = req.query;
+      if (Object.entries(query).some(([key, value]) => !allowed.includes(key) || typeof value !== "string" || value.length > 200)) {
+        fail("CRM_QUERY_INVALID", "The requested filter is invalid.");
+      }
+      if (!deps.crmTaskClient?.[action]) fail("CRM_PROVIDER_UNAVAILABLE", "The Web service is unavailable.", 503);
+      res.json(await deps.crmTaskClient[action]({ actorAuthorization, query }));
+    });
+  }
+
+  app.post("/api/integrations/crm/work-report", async (req, res) => {
+    const actorAuthorization = await currentActor(req, res);
+    if (!req.is("application/json")) fail("REPORT_INPUT_INVALID", "Send the form as JSON.", 415);
+    const body = req.body;
+    if (!body || Object.keys(body).some(key => !["templateId", "answers", "reportDay"].includes(key)) ||
+      typeof body.templateId !== "string" || !body.answers || typeof body.answers !== "object" || Array.isArray(body.answers)) {
+      fail("REPORT_INPUT_INVALID", "The report form is invalid.");
+    }
+    const idempotencyKey = req.get("idempotency-key") || "";
+    if (!/^[A-Za-z0-9._:-]{8,128}$/.test(idempotencyKey)) fail("CRM_IDEMPOTENCY_REQUIRED", "A stable idempotency key is required.");
+    if (!deps.crmTaskClient?.submitWorkReport) fail("CRM_PROVIDER_UNAVAILABLE", "The Web service is unavailable.", 503);
+    res.json(await deps.crmTaskClient.submitWorkReport({ actorAuthorization, body, idempotencyKey }));
+  });
+
   app.post("/api/integrations/crm/tasks", async (req, res) => {
     res.set("Cache-Control", "private, no-store");
     const session = await deps.getSessionFromRequest?.(req, { forceRefresh: true });

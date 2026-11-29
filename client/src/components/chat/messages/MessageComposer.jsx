@@ -39,6 +39,7 @@ import { useContextMenuTrigger } from "../../../hooks/useContextMenuTrigger.js";
 import { useMessagingContext } from "../../../hooks/chat/useMessagingTools.js";
 import { insertEmojiAtSelection } from "../../../utils/emojiPreferences.js";
 import ComposerBusinessActions from "./ComposerBusinessActions.jsx";
+import { shareMyListing } from "../../../api/myListings.js";
 
 const ScheduleMessageDialog = lazy(() => import("../tools/ScheduleMessageDialog.jsx"));
 let emojiPickerPromise;
@@ -582,13 +583,12 @@ export function MessageComposer({
         const type = files.every((file) => /^(image|video)\//.test(file.type)) ? "media" : "document";
         onUploadFilesSelected?.(files, type, pendingUploadType === type);
       }}
-      className="sticky bottom-0 z-30 flex shrink-0 flex-col gap-3 border-t border-slate-300/80 bg-white px-4 py-3 dark:border-brand-500/20 dark:bg-slate-900 sm:px-6 md:static md:mt-auto"
+      className="ouj-composer sticky bottom-0 z-30 flex shrink-0 flex-col gap-3 border-t border-slate-300/80 bg-white px-4 py-3 dark:border-brand-500/20 dark:bg-slate-900 sm:px-6 md:static md:mt-auto"
       style={{
         paddingBottom: isDesktop
           ? "0.75rem"
           : "max(0.75rem, calc(env(safe-area-inset-bottom) + 0.5rem))",
-        overscrollBehaviorY: isDesktop ? undefined : "none",
-        touchAction: isDesktop ? undefined : "none",
+
       }}
       onSubmit={async (event) => {
         event.preventDefault();
@@ -960,7 +960,7 @@ export function MessageComposer({
           </div>
         </div>
       ) : null}
-      <div className="flex flex-row items-center gap-3">
+      <div className="flex min-w-0 flex-row items-center gap-1.5 md:gap-3">
         {!isRecording ? (
           <>
             <div className="relative" ref={uploadMenuRef}>
@@ -991,7 +991,12 @@ export function MessageComposer({
               >
                 <Paperclip size={18} className="icon-anim-sway" />
               </button>
-              <ComposerBusinessActions contextKey={recordingContext} returnFocusRef={uploadButtonRef}
+              <ComposerBusinessActions contextKey={recordingContext} accountKey={draftOwner} returnFocusRef={uploadButtonRef}
+                onShareListing={async (listing) => {
+                  await shareMyListing({ accountKey: draftOwner, username: currentUsername, chatId: activeChatId, listing,
+                    topicId: messaging?.topic, replyToMessageId: replyTarget?.id });
+                  messaging?.onListingShared?.(activeChatId);
+                }}
                 disabled={uploadBusy || submitting || !!scheduleDraft || isEditMode || !!videoRecorderOpen}
                 onOpen={() => { setEmojiOpen(false); closeUploadMenu(false); }}>
               {(businessMenuItems) => showUploadMenu && !uploadBusy ? (
@@ -1060,6 +1065,8 @@ export function MessageComposer({
                 type="file"
                 accept="image/*,video/*"
                 multiple
+                aria-label={t("Photo or Video")}
+                tabIndex={-1}
                 className="sr-only"
                 disabled={uploadBusy}
                 onChange={(event) => {
@@ -1076,6 +1083,8 @@ export function MessageComposer({
                 ref={documentInputRef}
                 type="file"
                 multiple
+                aria-label={t("Document")}
+                tabIndex={-1}
                 className="sr-only"
                 disabled={uploadBusy}
                 onChange={(event) => {
@@ -1175,7 +1184,7 @@ export function MessageComposer({
               aria-busy={emojiLoading || undefined} disabled={submitting || !!scheduleDraft}
               onPointerDown={(event) => event.preventDefault()} onClick={toggleEmojiPicker}
               onKeyDown={(event) => { if (event.key === "Escape" && emojiOpen) { event.preventDefault(); event.stopPropagation(); setEmojiOpen(false); } }}
-              className="absolute end-1 bottom-1 flex h-9 w-9 items-center justify-center rounded-full text-slate-500 transition hover:bg-brand-50 hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-50 dark:text-slate-400 dark:hover:bg-brand-500/10 dark:hover:text-brand-200">
+              className="absolute end-0 bottom-0 flex h-11 w-11 items-center justify-center rounded-full text-slate-500 transition hover:bg-brand-50 hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-50 dark:text-slate-400 dark:hover:bg-brand-500/10 dark:hover:text-brand-200">
               <SmilePlus size={21} className={emojiLoading ? "animate-pulse" : undefined} />
             </button>
             {emojiLoading && emojiOpen && <span role="status" className="sr-only">{t("Loading emojis…")}</span>}

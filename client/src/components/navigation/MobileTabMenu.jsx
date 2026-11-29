@@ -10,27 +10,20 @@ export default function MobileTabMenu({
 }) {
   useAppLocale();
   return (
-    <div
-      className={`fixed inset-x-0 bottom-0 z-10 px-4 sm:px-6 md:hidden ${
-        hidden ? "hidden" : ""
-      }`}
-      style={{
-        paddingBottom:
-          "max(0.5rem, calc(env(safe-area-inset-bottom) + var(--vv-bottom-offset, 0px) + 0.5rem))",
-      }}
-    >
-      <div className="ouj-glass mx-auto mb-2 flex max-w-sm items-center justify-between rounded-3xl border border-slate-300/90 bg-white/95 p-2 shadow-lg shadow-brand-500/10  dark:border-brand-500/35 dark:bg-slate-900/95 ">
+    <nav aria-label={localize("Navigation")} className={"ouj-mobile-tabs absolute inset-x-0 bottom-0 z-10 md:hidden " + (hidden ? "hidden" : "")}>
+      <div className="flex items-center justify-around gap-1">
         <button
           type="button"
+          aria-current={mobileTab === "calls" ? "page" : undefined}
           onClick={onCalls}
-          className={`relative flex flex-1 flex-col items-center gap-1 rounded-2xl px-3 py-2 text-[11px] font-semibold transition ${
+          className={`relative flex flex-1 flex-col items-center gap-1 rounded-xl px-2 py-1 text-xs font-semibold transition ${
             mobileTab === "calls"
-              ? "text-white"
-              : "text-brand-700 dark:text-brand-200"
+              ? "text-brand-800 dark:text-brand-100"
+              : "text-slate-600 dark:text-slate-300"
           }`}
         >
           {mobileTab === "calls" ? (
-            <span className="absolute inset-0 rounded-2xl bg-brand-600" />
+            <span className="absolute inset-0 rounded-2xl bg-brand-50 dark:bg-brand-500/20" />
           ) : null}
           <span className="relative z-10">
             <Phone className="icon-anim-bob" />
@@ -39,15 +32,16 @@ export default function MobileTabMenu({
         </button>
         <button
           type="button"
+          aria-current={mobileTab === "chats" ? "page" : undefined}
           onClick={onChats}
-          className={`relative flex flex-1 flex-col items-center gap-1 rounded-2xl px-3 py-2 text-[11px] font-semibold transition ${
+          className={`relative flex flex-1 flex-col items-center gap-1 rounded-xl px-2 py-1 text-xs font-semibold transition ${
             mobileTab === "chats"
-              ? "text-white"
-              : "text-brand-700 dark:text-brand-200"
+              ? "text-brand-800 dark:text-brand-100"
+              : "text-slate-600 dark:text-slate-300"
           }`}
         >
           {mobileTab === "chats" ? (
-            <span className="absolute inset-0 rounded-2xl bg-brand-600" />
+            <span className="absolute inset-0 rounded-2xl bg-brand-50 dark:bg-brand-500/20" />
           ) : null}
           <span className="relative z-10">
             <Chat className="icon-anim-bob" />
@@ -56,15 +50,16 @@ export default function MobileTabMenu({
         </button>
         <button
           type="button"
+          aria-current={mobileTab === "settings" ? "page" : undefined}
           onClick={onSettings}
-          className={`relative flex flex-1 flex-col items-center gap-1 rounded-2xl px-3 py-2 text-[11px] font-semibold transition ${
+          className={`relative flex flex-1 flex-col items-center gap-1 rounded-xl px-2 py-1 text-xs font-semibold transition ${
             mobileTab === "settings"
-              ? "text-white"
-              : "text-brand-700 dark:text-brand-200"
+              ? "text-brand-800 dark:text-brand-100"
+              : "text-slate-600 dark:text-slate-300"
           }`}
         >
           {mobileTab === "settings" ? (
-            <span className="absolute inset-0 rounded-2xl bg-brand-600" />
+            <span className="absolute inset-0 rounded-2xl bg-brand-50 dark:bg-brand-500/20" />
           ) : null}
           <span className="relative z-10">
             <Settings className="icon-anim-spin-dir" />
@@ -72,6 +67,6 @@ export default function MobileTabMenu({
           <span className="relative z-10">{localize("Settings")}</span>
         </button>
       </div>
-    </div>
+    </nav>
   );
 }

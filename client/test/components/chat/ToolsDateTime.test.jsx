@@ -3,7 +3,7 @@ import { render } from "vitest-browser-react";
 import { page } from "vitest/browser";
 import { MessagingContext } from "../../../src/hooks/chat/useMessagingTools.js";
 import { messagingRequest } from "../../../src/api/messagingApi.js";
-import { SchedulePanel, SearchPanel } from "../../../src/components/chat/tools/ToolsPanels.jsx";
+import { MediaPanel, SchedulePanel, SearchPanel } from "../../../src/components/chat/tools/ToolsPanels.jsx";
 import ToolDialog from "../../../src/components/chat/tools/ToolDialog.jsx";
 import { setLocale } from "../../../src/i18n/locale.js";
 import { tehranDateTimeToIso, tehranDayBoundary, tehranToday } from "../../../src/utils/persianDateTime.js";
@@ -78,4 +78,20 @@ test("search applies inclusive Tehran day boundaries and clears a date independe
   await page.getByRole("button", { name: "Clear From date", exact: true }).click();
   await expect.poll(() => latestParams().has("after")).toBe(false);
   expect(latestParams().get("before")).toBe(tehranDayBoundary(date, true));
+  await page.getByRole("combobox", { name: "Search", exact: true }).click();
+  await page.getByRole("option", { name: "All chats", exact: true }).click();
+  await expect.poll(() => latestParams().has("chatId")).toBe(false);
+  expect(latestParams().get("before")).toBe(tehranDayBoundary(date, true));
+});
+
+test("changing the media kind resets pagination to the start of the chosen media", async () => {
+  setLocale("en");
+  messagingRequest.mockResolvedValue({ files: [], hasMore: true });
+  await render(withTools(<MediaPanel />));
+  await page.getByRole("button", { name: "Load more" }).click();
+  const lastPath = () => messagingRequest.mock.calls.at(-1)?.[0];
+  await expect.poll(lastPath).toContain("kind=all&offset=40");
+  await page.getByRole("combobox", { name: "Media", exact: true }).click();
+  await page.getByRole("option", { name: "Videos", exact: true }).click();
+  await expect.poll(lastPath).toContain("kind=video&offset=0");
 });

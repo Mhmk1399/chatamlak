@@ -63,7 +63,7 @@ export function DesktopSettingsModal({
   const usernameLength = String(profileForm.username || "").length;
 
   return createPortal(
-    <div className="fixed inset-0 z-140 flex items-center justify-center bg-black/40 px-6">
+    <div className="ouj-modal-frame fixed inset-0 z-140 flex items-center justify-center bg-black/40 px-6">
       <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="desktop-settings-title" className="flex max-h-[calc(100dvh-2rem)] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-brand-100/70 bg-white shadow-xl dark:border-brand-500/30 dark:bg-slate-950" onKeyDown={(event) => { if (event.key === "Escape" && settingsPanel === "appearance") { event.preventDefault(); handleClosePanel(); } }}>
         <div className="flex items-center justify-between border-b border-brand-100/70 px-6 py-5 dark:border-brand-500/20">
           <h3 id="desktop-settings-title" className="text-lg font-semibold text-brand-700 dark:text-brand-200">

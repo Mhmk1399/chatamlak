@@ -35,15 +35,7 @@ export default function NewChatModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-40 flex items-center justify-center overflow-y-auto bg-black/40 px-6 py-6"
-      style={{
-        minHeight: "100dvh",
-        height: "100dvh",
-        paddingTop: "max(1.5rem, calc(env(safe-area-inset-top) + 1rem))",
-        paddingBottom: "max(1.5rem, calc(env(safe-area-inset-bottom) + 1rem))",
-        paddingLeft: "max(1.5rem, env(safe-area-inset-left))",
-        paddingRight: "max(1.5rem, env(safe-area-inset-right))",
-      }}
+      className="ouj-modal-frame fixed inset-0 z-40 flex items-center justify-center overflow-y-auto bg-black/40 px-6 py-6"
     >
       <div
         ref={dialogRef}
@@ -57,15 +49,17 @@ export default function NewChatModal({
           <button
             type="button"
             onClick={onClose}
+            aria-label={localize("Close")}
             className="flex items-center justify-center rounded-full border border-rose-200 p-2 text-rose-600 transition hover:border-rose-300 hover:bg-rose-50 hover:shadow-[0_0_16px_rgba(244,63,94,0.2)] dark:border-rose-500/30 dark:text-rose-200 dark:hover:bg-rose-500/10"
           >
             <Close size={18} className="icon-anim-pop" />
           </button>
         </div>
         <div className="mt-4">
-          <label className="text-sm font-semibold text-slate-700 dark:text-slate-200">{localize("Username")}</label>
+          <label htmlFor="new-chat-username" className="text-sm font-semibold text-slate-700 dark:text-slate-200">{localize("Username")}</label>
           <div className="relative mt-2">
             <input
+              id="new-chat-username"
               value={newChatUsername}
               onChange={(event) => {
                 setNewChatUsername(event.target.value);

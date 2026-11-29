@@ -7,6 +7,7 @@ import { markEncryptedFileRecord } from "../lib/storageEncryption.js";
 import { resolveThumbUrl } from "../lib/thumbUrl.js";
 import { readEnvBool } from "../settings/env.js";
 import { safeErrorCode } from "../lib/requestLogging.js";
+import { listingPreview, readOwnedListing, sharesListing, validListingRef } from "../lib/listingCard.js";
 
 function registerMessageRoutes(app, deps) {
   const {
@@ -939,6 +940,10 @@ function registerMessageRoutes(app, deps) {
               error: "Only the message author can edit this message.",
             });
           }
+          if (editTarget.listingCard) {
+            removeUploadedFiles(uploadedFiles);
+            return res.status(400).json({ error: "Listing cards cannot be edited." });
+          }
         }
 
         const localBytes = uploadedFiles.reduce(
@@ -1724,20 +1729,29 @@ function registerMessageRoutes(app, deps) {
   );
 
   app.post("/api/messages", validateUuidBody([{ field: "chatId", required: true }, { field: "replyToMessageId", required: false }]), async (req, res) => {
-    const session = await requireSession(req, res);
+    const sharing = Object.hasOwn(req.body || {}, "listingRef");
+    const ref = req.body?.listingRef;
+    const session = sharing ? await deps.getSessionFromRequest(req, { forceRefresh: true }) : await requireSession(req, res);
+    if (sharing && !session) return res.status(401).json({ error: "Sign in is required." });
     if (!session) return;
 
     const { chatId, username, body, replyToMessageId } = req.body || {};
     const clientRequestIdRaw = String(req.body?.clientRequestId || "").trim();
+    if (sharing && (session.auth_kind !== "web_federated" || !session.web_subject || !session.crm_actor_authorization)) {
+      return res.status(403).json({ error: "An Owj account is required to share a listing." });
+    }
+    if (Object.hasOwn(req.body || {}, "listingCard") || (sharing && (
+      !validListingRef(ref) || body != null || !/^[A-Za-z0-9._:-]{1,120}$/.test(clientRequestIdRaw) || /^remote:/i.test(clientRequestIdRaw)
+    ))) return res.status(400).json({ error: "Invalid listing reference or request ID." });
     const clientRequestId = clientRequestIdRaw
       ? clientRequestIdRaw.slice(0, 120)
       : null;
-    if (!chatId || !username || !body) {
+    if (!chatId || !username || (!sharing && !body)) {
       return res.status(400).json({
         error: "Chat, username, and message body are required.",
       });
     }
-    const bodyText = String(body || "");
+    let bodyText = String(body || "");
     if (bodyText === "[object Object]") {
       return res.status(400).json({
         error: "Invalid message body.",
@@ -1789,12 +1803,24 @@ function registerMessageRoutes(app, deps) {
       }
     }
 
-    const publicationDenied = await deps.ensureChatPublishAllowed?.(chatId, user.id, false, clientRequestId);
+    const publicationDenied = await deps.ensureChatPublishAllowed?.(chatId, user.id, sharing, clientRequestId);
     if (publicationDenied) return res.status(publicationDenied.status).json({ error: publicationDenied.error });
     const topicId = req.body.topicId || null;
-    if (topicId && !await findMessageIdByClientRequestId(chatId, user.id, clientRequestId)) {
+    const priorId = (sharing || topicId) && await findMessageIdByClientRequestId(chatId, user.id, clientRequestId);
+    if (topicId && !priorId) {
       const topic = await deps.messagingDb?.topic(topicId);
       if (!topic || topic.chat_id !== chatId || Number(topic.closed)) return res.status(400).json({ error: "Topic unavailable." });
+    }
+    let listingCard;
+    if (sharing) {
+      if (priorId) {
+        const prior = await findMessageById(priorId);
+        if (!sharesListing(prior?.listingCard, ref)) return res.status(409).json({ error: "This request was already used for another message." });
+        const visible = !prior.hidden_everyone_at && (!prior.expires_at || Date.parse(prior.expires_at) > Date.now());
+        return res.json({ id: priorId, expiresAt: prior.expires_at || null, deduped: true, ...(visible && { listingCard: prior.listingCard }) });
+      }
+      listingCard = await readOwnedListing(deps.crmTaskClient, session.crm_actor_authorization, ref);
+      bodyText = listingPreview(listingCard);
     }
     const createdAtIso = new Date().toISOString();
     const expiresAt = computeTextExpiryIso(createdAtIso);
@@ -1804,6 +1830,7 @@ function registerMessageRoutes(app, deps) {
       topicId,
       userId: user.id,
       body: bodyText,
+      listingCard,
       replyToMessageId,
       expiresAt,
       clientRequestId,
@@ -1825,6 +1852,7 @@ function registerMessageRoutes(app, deps) {
       id,
       expiresAt,
       deduped: result.deduped,
+      ...(result.listingCard && { listingCard: result.listingCard }),
     });
 
     result.sseEvents.forEach((ev) => {
@@ -1842,7 +1870,7 @@ function registerMessageRoutes(app, deps) {
             chat.type === "dm"
               ? user.nickname || user.username
               : chat.name || (chat.type === "channel" ? "Channel" : "Group");
-          const trimmedBody = String(body || "").trim();
+          const trimmedBody = bodyText.trim();
           const notifyBody = trimmedBody || "New message";
           await sendPushNotificationToUsers(result.pushRecipients, {
             title,
@@ -1911,6 +1939,7 @@ function registerMessageRoutes(app, deps) {
     if (!isMessageAuthoredByUser(message, user.id)) {
       return res.status(403).json({ error: "Only the author can edit this message." });
     }
+    if (message.listingCard) return res.status(400).json({ error: "Listing cards cannot be edited." });
 
     const editRes = editMessage(messageId, trimmedBody);
     if (editRes && typeof editRes.then === "function") await editRes;
@@ -2038,7 +2067,10 @@ function registerMessageRoutes(app, deps) {
     }
     const forwardOrigin = await deriveForwardOrigin(sourceMessage, sourceChat);
 
-    const forwardBody = String(body || "");
+    if (sourceMessage.listingCard && !await deps.messagingDb?.isMessageVisible(user.id, sourceMessage.chat_id, sourceMessageId)) {
+      return res.status(404).json({ error: "Source listing card is no longer available." });
+    }
+    const forwardBody = sourceMessage.listingCard ? listingPreview(sourceMessage.listingCard) : String(body || "");
     if (!forwardBody.trim()) {
       return res.status(400).json({ error: "Forwarded message body is required." });
     }
@@ -2096,6 +2128,7 @@ function registerMessageRoutes(app, deps) {
         forwardBody,
         null,
         forwardExpiresAt,
+        ...(sourceMessage.listingCard ? [null, { listingCard: sourceMessage.listingCard }] : []),
       );
       const nextMessageId = rawNextMessageId && typeof rawNextMessageId.then === "function"
         ? await rawNextMessageId
@@ -2127,6 +2160,7 @@ function registerMessageRoutes(app, deps) {
         username: user.username,
         userId: user.id,
         body: forwardBody,
+        ...(sourceMessage.listingCard && { listingCard: sourceMessage.listingCard }),
         replyToMessageId: null,
         ...(isSavedTargetChat
           ? {

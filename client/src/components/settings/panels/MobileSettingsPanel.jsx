@@ -543,8 +543,9 @@ export function MobileSettingsPanel({
 
   return (
     <>
-      <div className="relative flex h-full min-h-0 w-full overflow-hidden bg-slate-50 dark:bg-slate-900">
+      <div className="ouj-settings-panel relative flex h-full min-h-0 w-full overflow-hidden bg-slate-50 dark:bg-slate-900">
         <section
+          inert={Boolean(settingsPanel)}
           className={`absolute inset-0 z-10 flex w-full flex-col bg-slate-50 transition-transform duration-300 ease-out will-change-transform dark:bg-slate-900 ${
             settingsPanel ? "-translate-x-full" : "translate-x-0"
           }`}
@@ -706,6 +707,7 @@ export function MobileSettingsPanel({
         </section>
 
         <section
+          inert={!settingsPanel}
           className={`absolute inset-0 z-20 flex w-full flex-col bg-slate-50 transition-transform duration-300 ease-out will-change-transform dark:bg-slate-900 ${
             settingsPanel ? "translate-x-0" : "translate-x-full"
           }`}

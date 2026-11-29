@@ -851,7 +851,7 @@ async function backfillStorageEncryption() {
   async function encryptMessageBatch(offset) {
     const rawBatch = adminGetAll(
       dbKnex("chat_messages")
-        .select("id", "body")
+        .select("id", "body", "listing_card_json")
         .whereNotNull("body")
         .where("body", "!=", "")
         .limit(BATCH_SIZE)
@@ -863,23 +863,16 @@ async function backfillStorageEncryption() {
 
     let encryptedInBatch = 0;
     for (const row of batch) {
-      const body = String(row?.body || "");
-      if (!body || storageEncryption.isSystemMessageBody(body)) continue;
-
-      // Valid ciphertext must remain untouched, while legacy plaintext that
-      // merely imitates the ciphertext prefix is encrypted on startup.
-      const isValidCiphertext =
-        storageEncryption.isEncryptedText(body) &&
-        storageEncryption.decryptText(body) !== body;
-      if (isValidCiphertext) continue;
-
-      const nextBody = storageEncryption.encryptText(body);
-      if (nextBody === body) continue;
-      await adminRun(
-        dbKnex("chat_messages")
-          .where({ id: row.id })
-          .update({ body: nextBody }),
-      );
+      const patch = {};
+      for (const field of ["body", "listing_card_json"]) {
+        const value = row[field];
+        if (!value || (field === "body" && storageEncryption.isSystemMessageBody(value))) continue;
+        if (storageEncryption.isEncryptedText(value) && storageEncryption.decryptText(value) !== value) continue;
+        const encrypted = storageEncryption.encryptText(value);
+        if (encrypted !== value) patch[field] = encrypted;
+      }
+      if (!Object.keys(patch).length) continue;
+      await adminRun(dbKnex("chat_messages").where({ id: row.id }).update(patch));
       encryptedInBatch += 1;
     }
 

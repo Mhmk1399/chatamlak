@@ -218,7 +218,7 @@ export default function AdminPanel({ user, onBack, isDark, onToggleTheme }) {
   const showLabels = sidebarOpen;
 
   return (
-    <div className="relative flex h-full w-full overflow-hidden bg-slate-50 dark:bg-slate-900">
+    <div className="ouj-admin-panel relative flex h-full w-full overflow-hidden bg-slate-50 dark:bg-slate-900">
       {/* Desktop sidebar */}
       <nav className={`
         relative z-auto hidden shrink-0 flex-col
@@ -293,7 +293,7 @@ export default function AdminPanel({ user, onBack, isDark, onToggleTheme }) {
           <LanguageSwitcher compact />
         </div>
 
-        <div className="app-scroll min-h-0 flex-1 overflow-y-auto p-4 pb-[calc(104px+env(safe-area-inset-bottom)+var(--vv-bottom-offset,0px))] md:pb-5">
+        <div className="app-scroll min-h-0 flex-1 overflow-y-auto p-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:pb-5">
           <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs dark:border-white/5 dark:bg-slate-950/60">
             {TABS.map(({ id, label, icon: Icon, anim }, index) => (
               <button key={id} type="button"
@@ -322,7 +322,7 @@ export default function AdminPanel({ user, onBack, isDark, onToggleTheme }) {
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
       >
-        <div className="ouj-glass relative flex h-[72px] shrink-0 items-center gap-3 border-b border-slate-300/80 bg-white px-4 py-4 dark:border-brand-500/20 dark:bg-slate-900 md:h-12 md:gap-2 md:border-slate-200/80 md:bg-white/80 md:px-3 md:py-0 md:backdrop-blur-xs md:dark:border-white/5 md:dark:bg-slate-900/80">
+        <div className="ouj-admin-tab-header ouj-glass relative flex h-[72px] shrink-0 items-center gap-3 border-b border-slate-300/80 bg-white px-4 py-4 dark:border-brand-500/20 dark:bg-slate-900 md:h-12 md:gap-2 md:border-slate-200/80 md:bg-white/80 md:px-3 md:py-0 md:backdrop-blur-xs md:dark:border-white/5 md:dark:bg-slate-900/80">
           <div className="relative z-10 ms-auto flex items-center gap-2"><ThemeSwitcher isDark={isDark} onToggle={onToggleTheme} /><LanguageSwitcher compact /></div>
           <button type="button" onClick={() => setMobileView("menu")} aria-label={localize("Back to menu")}
             className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-brand-200 bg-white/80 text-brand-700 transition hover:border-brand-300 hover:shadow-md dark:border-brand-500/30 dark:bg-slate-950 dark:text-brand-200 md:hidden">
@@ -333,7 +333,7 @@ export default function AdminPanel({ user, onBack, isDark, onToggleTheme }) {
           </span>
         </div>
 
-        <div className="app-scroll min-h-0 flex-1 overflow-y-auto p-4 pb-[calc(104px+env(safe-area-inset-bottom)+var(--vv-bottom-offset,0px))] md:p-5 md:pb-5">
+        <div className="app-scroll min-h-0 flex-1 overflow-y-auto p-4 pb-[calc(4.75rem+env(safe-area-inset-bottom))] md:p-5 md:pb-5">
             <Activity mode={tab === "dashboard" ? "visible" : "hidden"}>
               <DashboardTab ref={(r) => { tabRefs.current.dashboard = r; }} stats={stats} onStatsChange={refreshStats} />
             </Activity>

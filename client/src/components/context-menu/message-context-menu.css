@@ -25,9 +25,8 @@
 .ouj-message-action:disabled { opacity: .45; cursor: not-allowed; }
 .ouj-message-action-danger, .ouj-message-action-danger svg { color: var(--color-rose-600); }
 .dark .ouj-message-action-danger, .dark .ouj-message-action-danger svg { color: var(--color-rose-300); }
-.ouj-message-menu-dialog button:focus-visible, .ouj-message-topic select:focus-visible { outline: 2px solid var(--color-brand-400); outline-offset: -3px; }
+.ouj-message-menu-dialog button:focus-visible { outline: 2px solid var(--color-brand-400); outline-offset: -3px; }
 .ouj-message-topic { display: grid; gap: 6px; border-top: 1px solid var(--ouj-glass-border); padding: 12px 16px; font-size: 12px; }
-.ouj-message-topic select { max-width: 100%; border: 1px solid var(--ouj-glass-border); border-radius: 10px; background: var(--ouj-surface); padding: 8px; color: inherit; }
 .ouj-message-menu-notice, .ouj-message-menu-error { margin: 0; padding: 8px 16px; font-size: 12px; line-height: 1.7; }
 .ouj-message-menu-error { color: var(--color-rose-600); }
 .dark .ouj-message-menu-error { color: var(--color-rose-300); }

@@ -342,13 +342,9 @@ export function FocusedMediaModal({
 
   return (
     <div
-      className={`fixed inset-0 z-200 transition-opacity duration-200 ${
+      className={`ouj-media-viewer fixed inset-0 z-200 transition-opacity duration-200 ${
         isDesktop ? "bg-black/80" : "bg-black"
       } ${focusVisible ? "opacity-100" : "opacity-0"}`}
-      style={{
-        minHeight: "100dvh",
-        height: "100dvh",
-      }}
       onClick={() => {
         if (isDesktop) {
           closeFocusMedia();

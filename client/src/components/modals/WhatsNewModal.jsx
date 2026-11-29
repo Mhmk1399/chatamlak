@@ -231,7 +231,7 @@ export default function WhatsNewModal({
   if (!open || typeof document === "undefined") return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-160 flex items-center justify-center bg-slate-950/60 px-4 py-6">
+    <div className="ouj-modal-frame fixed inset-0 z-160 flex items-center justify-center bg-slate-950/60 px-4 py-6">
       <div
         ref={panelRef}
         tabIndex={-1}

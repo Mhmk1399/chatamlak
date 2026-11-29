@@ -140,6 +140,7 @@ export function createNativeWebAuthRuntime({
       authorizationCheckedAt: authorization.authorizationCheckedAt,
       authorizationCacheMaxAgeSeconds: authorization.authorizationCacheMaxAgeSeconds,
       crmActorAuthorization: authorization.crmActorAuthorization,
+      crmTaskAllowed: authorization.crmTaskAllowed,
     });
     await repository.messagingDb?.recordDevice?.(sessionToken, userAgent);
     return {
@@ -147,7 +148,7 @@ export function createNativeWebAuthRuntime({
       user: provisioned.user,
       provisioned: Boolean(provisioned.created),
       scopes: authorization.scopes,
-      crmTaskAllowed: Boolean(authorization.crmActorAuthorization),
+      crmTaskAllowed: authorization.crmTaskAllowed,
     };
   }
 
@@ -176,6 +177,7 @@ export function createNativeWebAuthRuntime({
         web_authorization_checked_at: authorization.authorizationCheckedAt,
         web_authorization_cache_seconds: authorization.authorizationCacheMaxAgeSeconds,
         crm_actor_authorization: authorization.crmActorAuthorization || null,
+        crm_task_allowed: authorization.crmTaskAllowed,
       };
     } catch (error) {
       if (

@@ -150,9 +150,24 @@ test("topic assignment keeps the existing authorized API and excludes closed top
   const act = vi.fn().mockResolvedValue({ ok: true });
   const extras = { ...empty, topics: [{ id: "topic-open", title: "گزارش‌ها", closed: 0 }, { id: "topic-closed", title: "Closed", closed: 1 }] };
   await render(<Harness act={act} extras={extras} />); await open();
+  await page.getByRole("combobox", { name: "Topics" }).click();
   await expect.element(page.getByRole("option", { name: "Closed", exact: true })).not.toBeInTheDocument();
-  await userEvent.selectOptions(page.getByRole("combobox", { name: "Topics" }), "topic-open");
+  await page.getByRole("option", { name: "گزارش‌ها", exact: true }).click();
   expect(act).toHaveBeenCalledWith("/chats/fixture-chat/topic", { method: "PUT", body: { messageId: message.id, topicId: "topic-open" } });
+});
+
+test("dismissing the topic picker on mobile keeps message actions open", async () => {
+  await page.viewport(390, 844);
+  const act = vi.fn();
+  await render(<Harness act={act} extras={{ ...empty, topics: [{ id: "topic-open", title: "Plans", closed: 0 }] }} />);
+  await open();
+  const topics = page.getByRole("combobox", { name: "Topics" });
+  await topics.click();
+  await expect.element(page.getByRole("option", { name: "Plans" })).toBeVisible();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(topics).toHaveAttribute("aria-expanded", "false");
+  await expect.element(dialog()).toBeVisible();
+  expect(act).not.toHaveBeenCalled();
 });
 
 test("changing conversations closes the menu before it can mutate another chat", async () => {

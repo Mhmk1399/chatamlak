@@ -200,8 +200,6 @@ export default function App() {
     window.matchMedia?.('(display-mode: standalone)')?.matches ||
     window.navigator?.standalone
   const isIOS = /iP(ad|hone|od)/i.test(navigator.userAgent)
-  const isAndroid = /Android/i.test(navigator.userAgent)
-  const isIOSFirefox = /FxiOS/i.test(navigator.userAgent)
   const isIOSSafari =
     isIOS &&
     /Safari/i.test(navigator.userAgent) &&
@@ -616,62 +614,39 @@ export default function App() {
   }, [])
 
 
-  useEffect(() => {
-    const root = document.documentElement
-    if (isIOSFirefox) {
-      root.style.setProperty('--vv-bottom-offset', '0px')
-      root.style.setProperty('--mobile-bottom-offset', '0px')
-      root.style.setProperty('--vv-top-offset', '0px')
-      return
-    }
+  useLayoutEffect(() => {
     const viewport = window.visualViewport
-    if (!viewport) {
-      root.style.setProperty('--vv-bottom-offset', '0px')
-      root.style.setProperty('--mobile-bottom-offset', '0px')
-      root.style.setProperty('--vv-top-offset', '0px')
-      return
+    if (!viewport) return
+    const mobileViewport = window.matchMedia('(max-width: 767px), (pointer: coarse) and (orientation: landscape)')
+    const style = document.documentElement.style
+    let frame = 0
+    function reset() {
+      style.removeProperty('--ouj-viewport-height')
+      style.removeProperty('--ouj-viewport-top')
     }
-
-    const updateViewportOffset = () => {
-      const topOffset = Math.max(0, Number(viewport.offsetTop || 0))
-      const activeEl = document.activeElement
-      const focusedEditable =
-        !!activeEl &&
-        (activeEl.tagName === 'INPUT' ||
-          activeEl.tagName === 'TEXTAREA' ||
-          activeEl.isContentEditable)
-      const keyboardInset = Math.max(
-        0,
-        Number(window.innerHeight || 0) -
-          Number(viewport.height || 0) -
-          topOffset,
-      )
-      const keyboardLikelyOpen =
-        focusedEditable && keyboardInset > 120
-      const mobileBottomOffset =
-        isAndroid && keyboardLikelyOpen ? keyboardInset : 0
-      root.style.setProperty('--vv-bottom-offset', `${mobileBottomOffset}px`)
-      root.style.setProperty('--mobile-bottom-offset', `${mobileBottomOffset}px`)
-      root.style.setProperty(
-        '--vv-top-offset',
-        `${focusedEditable && keyboardLikelyOpen ? topOffset : 0}px`,
-      )
+    function measure() {
+      frame = 0
+      if (!mobileViewport.matches) return reset()
+      // Keep the layout stable while the user pinches to zoom.
+      if (viewport.scale !== 1 || viewport.height <= 0) return
+      style.setProperty('--ouj-viewport-height', viewport.height + 'px')
+      style.setProperty('--ouj-viewport-top', Math.max(0, viewport.offsetTop) + 'px')
     }
-
-    updateViewportOffset()
-    viewport.addEventListener('resize', updateViewportOffset)
-    window.addEventListener('orientationchange', updateViewportOffset)
-    window.addEventListener('focusin', updateViewportOffset)
-    window.addEventListener('focusout', updateViewportOffset)
-
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(measure)
+    }
+    measure()
+    viewport.addEventListener('resize', schedule)
+    viewport.addEventListener('scroll', schedule)
+    mobileViewport.addEventListener('change', schedule)
     return () => {
-      viewport.removeEventListener('resize', updateViewportOffset)
-      window.removeEventListener('orientationchange', updateViewportOffset)
-      window.removeEventListener('focusin', updateViewportOffset)
-      window.removeEventListener('focusout', updateViewportOffset)
+      cancelAnimationFrame(frame)
+      viewport.removeEventListener('resize', schedule)
+      viewport.removeEventListener('scroll', schedule)
+      mobileViewport.removeEventListener('change', schedule)
+      reset()
     }
-  }, [isAndroid, isIOSFirefox])
-
+  }, [])
 
   useEffect(() => {
     let isMounted = true
@@ -1002,13 +977,13 @@ export default function App() {
   }
   const authViewportStyle = isAuthRoute
     ? {
-        minHeight: 'calc(100dvh - var(--install-bar-height, 0px))',
-        height: 'calc(100dvh - var(--install-bar-height, 0px))',
+        minHeight: 'calc(var(--ouj-viewport-height) - var(--install-bar-height, 0px))',
+        height: 'calc(var(--ouj-viewport-height) - var(--install-bar-height, 0px))',
       }
     : undefined
   const authContentStyle = isAuthRoute
     ? {
-        minHeight: 'calc(100dvh - var(--install-bar-height, 0px))',
+        minHeight: 'calc(var(--ouj-viewport-height) - var(--install-bar-height, 0px))',
       }
     : undefined
 
@@ -1030,7 +1005,7 @@ export default function App() {
                 key={`ios-mask-${safeAreaKey}`}
                 className="pointer-events-none fixed inset-x-0 bottom-0 z-0 md:hidden"
                 style={{
-                  height: 'max(76px, calc(env(safe-area-inset-bottom) + var(--vv-bottom-offset, 0px) + 76px))',
+                  height: 'max(76px, calc(env(safe-area-inset-bottom) + 76px))',
                   backgroundColor: safeAreaThemeColor,
                 }}
               />
@@ -1049,7 +1024,7 @@ export default function App() {
               key={`bottom-${safeAreaKey}`}
               className="pointer-events-none fixed inset-x-0 bottom-0 z-30"
               style={{
-                height: 'calc(env(safe-area-inset-bottom) + var(--vv-bottom-offset, 0px) + 1px)',
+                height: 'calc(env(safe-area-inset-bottom) + 1px)',
                 backgroundColor: safeAreaThemeColor,
               }}
             />
@@ -1058,7 +1033,7 @@ export default function App() {
               key={`cover-${safeAreaKey}`}
               className="pointer-events-none fixed inset-x-0 bottom-0 z-0 md:hidden"
               style={{
-                height: 'max(76px, calc(env(safe-area-inset-bottom) + var(--vv-bottom-offset, 0px) + 76px))',
+                height: 'max(76px, calc(env(safe-area-inset-bottom) + 76px))',
                 backgroundColor: safeAreaThemeColor,
               }}
             />

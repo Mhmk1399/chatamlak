@@ -39,6 +39,7 @@ export const getMessageFiles = (message) =>
   Array.isArray(message?.files) ? message.files : [];
 
 export const hasMessageText = (message) => {
+  if (message?.listingCard) return false;
   const bodyText = extractMessageBodyText(message?.body).trim();
   if (!bodyText) return false;
   if (/^[a-z]{2,8}-enc-v1:/i.test(bodyText)) return false;

@@ -104,7 +104,12 @@ for (const locale of ["fa", "en"]) for (const [width, height] of [[320, 740], [3
     expect(calendar.element().textContent).toContain("فروردین");
     expect(calendar.element().textContent).toContain("۱۴۰۴");
     const rect = calendar.element().closest(".ouj-date-popover").getBoundingClientRect();
-    expect(rect.left).toBeGreaterThanOrEqual(10); expect(rect.right).toBeLessThanOrEqual(width - 10);
+    const gutter = width === 320 ? 2 : 10;
+    expect(rect.left).toBeGreaterThanOrEqual(gutter); expect(rect.right).toBeLessThanOrEqual(width - gutter);
+    if (width <= 390) {
+      const day = calendar.element().querySelector(".ouj-calendar-day:not([data-outside-month])").getBoundingClientRect();
+      expect(day.width).toBeGreaterThanOrEqual(44); expect(day.height).toBeGreaterThanOrEqual(44);
+    }
     expect(rect.top).toBeGreaterThanOrEqual(10); expect(rect.bottom).toBeLessThanOrEqual(height - 10);
     // React Aria retains hidden native inputs for form integration, never as the visible control.
     for (const input of document.querySelectorAll("input[type='date'],input[type='datetime-local'],input[type='time']")) {

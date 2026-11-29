@@ -20,7 +20,7 @@ export default function ConfirmModal({
   if (typeof document === "undefined") return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-320 flex items-center justify-center bg-black/40 px-6">
+    <div className="ouj-modal-frame fixed inset-0 z-320 flex items-center justify-center bg-black/40 px-6">
       <div
         ref={dialogRef}
         role="dialog"

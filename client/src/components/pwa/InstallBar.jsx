@@ -12,7 +12,7 @@ const InstallBar = forwardRef(function InstallBar(
   return (
     <div
       ref={ref}
-      className="ouj-glass fixed inset-x-0 top-0 border-b border-brand-200 bg-white/95 shadow-xs shadow-brand-500/10 backdrop-blur-sm dark:border-brand-500/30 dark:bg-slate-950/95"
+      className="ouj-install-bar ouj-glass fixed inset-x-0 top-0 border-b border-brand-200 bg-white/95 shadow-xs shadow-brand-500/10 backdrop-blur-sm dark:border-brand-500/30 dark:bg-slate-950/95"
       style={{
         paddingTop: "env(safe-area-inset-top)",
         zIndex: "var(--install-bar-z, 40)",

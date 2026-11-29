@@ -23,7 +23,7 @@ export default function ToolDialog({ title, onClose, children, closeDisabled = f
   const resizeLabel = sheetSize === "full" ? "Show half-height sheet" : "Expand sheet";
   return (
     <ModalOverlay ref={overlayRef} isOpen isDismissable={!closeDisabled} isKeyboardDismissDisabled={closeDisabled} onOpenChange={(open) => { if (!open && !closeDisabled) requestClose(); }}
-      className={`fixed inset-0 z-320 flex justify-center bg-black/40 ${isSheet ? "ouj-tool-sheet-overlay" : "items-center p-3 sm:px-6"}`}>
+      className={`ouj-tool-frame fixed inset-0 z-320 flex justify-center bg-black/40 ${isSheet ? "ouj-tool-sheet-overlay" : "items-center p-3 sm:px-6"}`}>
       <Modal
         ref={sheetRef} data-sheet-size={resizable ? sheetSize : undefined}
         className={`ouj-glass flex w-full flex-col overflow-hidden border border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-950 ${isSheet ? "ouj-tool-sheet" : "max-h-[85dvh] max-w-2xl rounded-2xl"}`}>

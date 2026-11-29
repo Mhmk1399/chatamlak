@@ -5,6 +5,7 @@
  * and forwarding lifecycle, including idempotency check, saved-messages auto-read,
  * and post-persistence effect descriptors (SSE payloads, push targets).
  */
+import { PlatformContractError } from "../crmTaskCommand.js";
 
 export function createMessagePublicationService(dbApi) {
   const {
@@ -69,6 +70,7 @@ export function createMessagePublicationService(dbApi) {
     expiresAt = null,
     clientRequestId = null,
     topicId = null,
+    listingCard = null,
     username = "",
     isUserConnectedFn = null,
   }) {
@@ -78,10 +80,11 @@ export function createMessagePublicationService(dbApi) {
       if (!chat) throw new Error("Chat not found");
 
       const messageArgs = [chatId, userId, body, replyToMessageId, expiresAt, clientRequestId];
-      if (topicId) messageArgs.push({ topicId });
+      if (topicId || listingCard) messageArgs.push({ ...(topicId && { topicId }), ...(listingCard && { listingCard }) });
       const rawCreated = createOrReuseMessage(...messageArgs);
 
       const processCreated = (created) => {
+        if (created?.listingConflict) throw new PlatformContractError("LISTING_REQUEST_CONFLICT", "This request was already used for another message.", 409);
         const messageId = created?.id || null;
         if (!messageId) throw new Error("Unable to create message.");
 
@@ -116,6 +119,7 @@ export function createMessagePublicationService(dbApi) {
                   username,
                   userId,
                   body,
+                  ...(listingCard && { listingCard }),
                   replyToMessageId,
                   ...(chat.type === "saved"
                     ? {
@@ -131,6 +135,7 @@ export function createMessagePublicationService(dbApi) {
               success: true,
               messageId,
               deduped,
+              ...(listingCard && { listingCard: created.listingCard || listingCard }),
               sseEvents,
               pushRecipients: pushRecipients || [],
             };

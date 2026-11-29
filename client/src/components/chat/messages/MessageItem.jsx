@@ -22,6 +22,7 @@ import { getAvatarInitials } from "../../../utils/avatarInitials.js";
 import { formatCompactCount, formatDayLabel } from "../../../utils/chatFormat.js";
 import ContextMenuSurface from "../../context-menu/ContextMenuSurface.jsx";
 import { MessageFiles } from "../media/MessageFiles.jsx";
+import ListingCard from "../business/ListingCard.jsx";
 import {
   renderMarkdownBlock,
   renderMarkdownInlinePlain,
@@ -295,7 +296,8 @@ export const MessageItem = memo(function MessageItem({
     hasUploadInProgress ||
     Boolean(msg._processingPending);
   const isFailed = msg._delivery === "failed";
-  const bodyText = extractMessageBodyText(msg?.body);
+  const listingCard = msg.listingCard;
+  const bodyText = listingCard ? "" : extractMessageBodyText(msg?.body);
   const normalizedBodyText = String(bodyText || "").trim();
   const callLog = parseCallLogBody(normalizedBodyText);
   const callLogLabel = callLog
@@ -333,6 +335,7 @@ export const MessageItem = memo(function MessageItem({
   }, [onOpenMention]);
   const messageIdentity = getMessageIdentity(msg);
   const markdownHtml = useMemo(() => {
+    if (!bodyText) return "";
     const cacheKey = `${messageIdentity}::${bodyText}::${Number(
       msg?.edited || 0,
     )}::${msg?._edited ? 1 : 0}`;
@@ -1098,7 +1101,7 @@ export const MessageItem = memo(function MessageItem({
                 data-message-bubble
                 tabIndex={onOpenContextMenu ? 0 : undefined}
                 aria-haspopup={onOpenContextMenu ? "dialog" : undefined}
-                className={`${mediaBubbleClass} relative rounded-2xl px-4 py-3 text-sm shadow-xs overflow-visible max-w-[calc(100vw-5.5rem)] sm:max-w-[86%] md:max-w-[min(84%,calc(100%-2rem))] ${
+                className={listingCard ? "ouj-property-message" : `${mediaBubbleClass} relative rounded-2xl px-4 py-3 text-sm shadow-xs overflow-visible max-w-[calc(100vw-5.5rem)] sm:max-w-[86%] md:max-w-[min(84%,calc(100%-2rem))] ${
                   hasMarkdownCodeBlock ? "min-w-36" : "min-w-0"
                 } ${
                   hasFiles
@@ -1227,7 +1230,7 @@ export const MessageItem = memo(function MessageItem({
                   docFullWidth={isGroupChat && !isOwn && !isDesktop}
                   {...messageFilesProps}
                 />
-                {!shouldHideGeneratedFileBody ? (
+                {listingCard ? <ListingCard listing={listingCard} /> : !shouldHideGeneratedFileBody ? (
                   <div
                     ref={messageBodyRef}
                     dir="auto"
@@ -1257,7 +1260,7 @@ export const MessageItem = memo(function MessageItem({
               data-message-bubble
               tabIndex={onOpenContextMenu ? 0 : undefined}
               aria-haspopup={onOpenContextMenu ? "dialog" : undefined}
-              className={`${mediaBubbleClass} relative rounded-2xl px-4 py-3 text-sm shadow-xs overflow-visible max-w-[78%] sm:max-w-[82%] md:max-w-[75%] ${
+              className={listingCard ? "ouj-property-message" : `${mediaBubbleClass} relative rounded-2xl px-4 py-3 text-sm shadow-xs overflow-visible max-w-[78%] sm:max-w-[82%] md:max-w-[75%] ${
                 hasMarkdownCodeBlock ? "min-w-36" : "min-w-0"
               } ${
                 hasFiles
@@ -1381,7 +1384,7 @@ export const MessageItem = memo(function MessageItem({
                 docFullWidth={isGroupChat && !isOwn && !isDesktop}
                 {...messageFilesProps}
               />
-              {callLog ? (
+              {listingCard ? <ListingCard listing={listingCard} /> : callLog ? (
                 <button
                   type="button"
                   onClick={() =>
@@ -1533,6 +1536,7 @@ export const MessageItem = memo(function MessageItem({
     </div>
   );
 }, (prev, next) => {
+  if (prev.msg?.listingCard !== next.msg?.listingCard) return false;
   if (getMessageRenderSignature(prev.msg) !== getMessageRenderSignature(next.msg)) {
     return false;
   }

@@ -133,10 +133,10 @@ server/index.js → api/ → lib/services/ → db.js → db/mongoRepository.js �
 | فایل | مسئولیت |
 | --- | --- |
 | [chat/messages/MessageComposer.jsx](../client/src/components/chat/messages/MessageComposer.jsx) | نوشتن، ویرایش و ارسال؛ پیوست، ایموجی، ضبط با نگه‌داشتن، زمان‌بندی و دکمه‌های پیش‌نمایش کسب‌وکار. |
-| [chat/messages/ComposerBusinessActions.jsx](../client/src/components/chat/messages/ComposerBusinessActions.jsx) | گزینه‌های آگهی‌های من و گزارش کار روزانه در منوی سنجاق؛ بستن منو، بارگذاری هنگام نیازِ پنل محلی و برگشت فوکوس به سنجاق؛ بدون درخواست دادهٔ کسب‌وکار یا ارسال نمونه به گفتگو. |
-| [chat/messages/composer-business-actions.css](../client/src/components/chat/messages/composer-business-actions.css) | ظاهر گزینه‌های کسب‌وکار در منوی سنجاق و وضعیت بارگذاری یا خطای پیش‌نمایش. |
-| [chat/business/BusinessPreviewSheet.jsx](../client/src/components/chat/business/BusinessPreviewSheet.jsx) | پیش‌نمایش نمونهٔ محلی: سه آگهی با جست‌وجو و فیلتر، و گزارش خواندنی با آمار نمایشی و تاریخ شمسی تهران؛ هیچ دادهٔ حسابی درخواست نمی‌کند. |
-| [chat/business/business-preview-sheet.css](../client/src/components/chat/business/business-preview-sheet.css) | ظاهر فهرست نمونه، جست‌وجو، حالت خالی، فیلتر و گزارش در دو پوسته. |
+| [chat/messages/ComposerBusinessActions.jsx](../client/src/components/chat/messages/ComposerBusinessActions.jsx) | گزینه‌های آگهی‌های من و گزارش کار در منوی سنجاق، باز کردن پنل و بازگرداندن فوکوس به سنجاق. |
+| [chat/messages/composer-business-actions.css](../client/src/components/chat/messages/composer-business-actions.css) | ظاهر گزینه‌های کسب‌وکار در منوی سنجاق و وضعیت بارگذاری یا خطا. |
+| [chat/business/BusinessPreviewSheet.jsx](../client/src/components/chat/business/BusinessPreviewSheet.jsx) | نمایش پنل آگهی‌های شخصی یا فرم‌ها و گزارش‌های امروز در گفتگو. |
+| [chat/business/business-preview-sheet.css](../client/src/components/chat/business/business-preview-sheet.css) | ظاهر فهرست، جست‌وجو، فیلترها و وضعیت خالی در هر دو پوسته. |
 | [chat/messages/MessageTimeline.jsx](../client/src/components/chat/messages/MessageTimeline.jsx) | ترکیب تاریخچه، ردیف‌های پیام و وضعیت‌های بارگیری. |
 | [chat/messages/MessageList.jsx](../client/src/components/chat/messages/MessageList.jsx) | نمایش فهرست پیام‌ها و هماهنگی ردیف‌ها با پیمایش. |
 | [chat/messages/MessageItem.jsx](../client/src/components/chat/messages/MessageItem.jsx) | حباب هر پیام، فرستنده، زمان، وضعیت ارسال، پاسخ و تعامل لمسی. |
@@ -156,7 +156,7 @@ server/index.js → api/ → lib/services/ → db.js → db/mongoRepository.js �
 | [forward/ForwardChatGridItem.jsx](../client/src/components/forward/ForwardChatGridItem.jsx) | کارت انتخاب مقصد فوروارد. |
 | [forward/forwardChatUtils.js](../client/src/components/forward/forwardChatUtils.js) | یکسان‌سازی و آماده‌سازی مقصدهای فوروارد. |
 
-پنل‌های کسب‌وکار فعلی فقط نمونهٔ رابط هستند و با انتخاب دکمه، هنگام نیاز بارگذاری می‌شوند؛ داده یا انتخاب آن‌ها ذخیره یا به چت ارسال نمی‌شود. دادهٔ واقعی آگهی‌ها، گزارش و مجوزهای کسب‌وکار متعلق به Web است. اتصال آینده باید از API احرازهویت‌شدهٔ همان سرویس عبور کند؛ این پیش‌نمایش، اتصال زنده یا مجوز خواندن مستقیم collectionهای Web نیست.
+چت دادهٔ شخصی را هنگام باز شدن پنل از API داخلی وب اوج دریافت می‌کند. وب دسترسی حساب را بررسی می‌کند و مرجع آگهی‌های ثبت‌شده و اختصاص‌یافته، فرم‌های فعال و گزارش‌های روز است. گزارش پس از تأیید وب در پنل دیده می‌شود.
 
 ## ابزارهای گفتگو و تماس
 

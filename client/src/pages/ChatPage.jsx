@@ -8373,6 +8373,14 @@ export default function ChatPage({
     groupCall,
     isInCall: callState !== "idle",
     reloadChats: () => loadChats({ silent: true }),
+    onListingShared: (chatId) => {
+      if (usernameRef.current !== user.username) return;
+      if (activeChatIdRef.current === chatId) {
+        pendingScrollToBottomRef.current = true;
+        scheduleMessageRefreshRef.current?.(chatId, { preserveHistory: true, delayMs: 0 });
+      }
+      void loadChats({ silent: true });
+    },
     retryQueued: async (message) => {
       outboxRetryStateRef.current.delete(message._clientId);
       const next = {

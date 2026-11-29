@@ -83,14 +83,16 @@ try {
   const inputA = pageA.locator('textarea[name="message"]');
   await inputA.waitFor();
   await pageB.locator('textarea[name="message"]').waitFor();
-  await pageA.getByRole("combobox", { name: "Topics", exact: true }).selectOption(topic.topic.id);
+  await pageA.getByRole("combobox", { name: "Topics", exact: true }).click();
+  await pageA.getByRole("option", { name: "Plans", exact: true }).click();
   await inputA.fill("Topic bound QA");
   await pageA.getByRole("button", { name: "Send message", exact: true }).click();
   await eventually(async () => {
     const messages = await api(contextA, "GET", `/api/messages?chatId=${chat.id}&username=${alice}&topicId=${topic.topic.id}`);
     return messages.messages.some((message) => message.body === "Topic bound QA") && !messages.messages.some((message) => message.id === poll.messageId);
   }, "posting and fetching a topic with server-side filtering");
-  await pageA.getByRole("combobox", { name: "Topics", exact: true }).selectOption("");
+  await pageA.getByRole("combobox", { name: "Topics", exact: true }).click();
+  await pageA.getByRole("option", { name: "All topics", exact: true }).click();
   await inputA.fill("پیش‌نویس ماندگار");
   await pageA.reload();
   await eventually(async () => (await inputA.inputValue()) === "پیش‌نویس ماندگار", "draft restoration");

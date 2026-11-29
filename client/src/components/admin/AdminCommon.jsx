@@ -115,7 +115,7 @@ export function RoleBadge({ role, banned = false }) {
     <span className={`${ROLE_CHIP_BASE} border-rose-200 bg-rose-100 text-rose-600 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400`}>{localize("banned")}</span>
   );
   const r = (role === 0 || role === "0" || !role) ? "user" : String(role);
-  if (r === "user") return <span className="text-[11px] text-slate-400 dark:text-slate-500">{localize("user")}</span>;
+  if (r === "user") return <span className="text-xs text-slate-600 dark:text-slate-300">{localize("user")}</span>;
   if (r === "owner") return (
     <span className={`${ROLE_CHIP_BASE} border-amber-300 bg-amber-50 text-amber-600 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-400`}>{r}</span>
   );
@@ -213,7 +213,7 @@ export function Pagination({
   const canSelectSize = typeof onPageSizeChange === "function";
 
   return (
-    <div className="flex items-center justify-between gap-2 px-1 pt-1">
+    <div className="flex flex-wrap items-center justify-between gap-2 px-1 pt-1">
       <p className="text-[11px] text-slate-400 dark:text-slate-500">
         <span className="font-semibold text-slate-600 dark:text-slate-300">{first}–{last}</span>{" "}{localize("of")}{" "}
         <span className="font-semibold text-slate-600 dark:text-slate-300">{safeTotal}</span>
@@ -412,12 +412,12 @@ export function Modal({ title, onClose, children, wide = false }) {
   useAppLocale();
   if (typeof document === "undefined") return null;
   return createPortal(
-    <div className="fixed inset-0 z-200 flex items-center justify-center bg-black/40 px-6 py-6"
+    <div className="ouj-modal-frame fixed inset-0 z-200 flex items-center justify-center bg-black/40 px-6 py-6"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className={`app-scroll relative w-full ${wide ? "max-w-lg" : "max-w-sm"} max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl border border-brand-100/70 bg-white shadow-xl dark:border-brand-500/30 dark:bg-slate-950`}>
+      <div role="dialog" aria-modal="true" aria-label={localize(title)} className={`app-scroll relative w-full ${wide ? "max-w-lg" : "max-w-sm"} max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl border border-brand-100/70 bg-white shadow-xl dark:border-brand-500/30 dark:bg-slate-950`}>
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 dark:border-white/5">
           <h3 className="text-sm font-semibold text-brand-700 dark:text-brand-200">{localize(title)}</h3>
-          <button type="button" onClick={onClose}
+          <button type="button" aria-label={localize("Close")} onClick={onClose}
             className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-rose-200 text-rose-600 transition hover:bg-rose-50 dark:border-rose-500/30 dark:text-rose-300 dark:hover:bg-rose-500/10">
             <Close size={14} />
           </button>
@@ -449,8 +449,8 @@ export function TypedConfirmModal({ open, title, message, phrase, busy = false, 
   const matched = text.trim() === phrase;
   if (typeof document === "undefined") return null;
   return createPortal(
-    <div className="fixed inset-0 z-200 flex items-center justify-center bg-black/40 px-6" onClick={(e) => { if (e.target === e.currentTarget && !busy) onClose(); }}>
-      <div role="dialog" aria-modal="true" className="w-full max-w-sm rounded-2xl border border-rose-100/70 bg-white p-6 shadow-xl dark:border-rose-500/30 dark:bg-slate-950">
+    <div className="ouj-modal-frame fixed inset-0 z-200 flex items-center justify-center bg-black/40 px-6" onClick={(e) => { if (e.target === e.currentTarget && !busy) onClose(); }}>
+      <div role="dialog" aria-modal="true" aria-label={localize(title)} className="w-full max-w-sm rounded-2xl border border-rose-100/70 bg-white p-6 shadow-xl dark:border-rose-500/30 dark:bg-slate-950">
         <h3 className="text-lg font-semibold text-rose-600 dark:text-rose-300">{localize(title)}</h3>
         <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{localize(message)}</p>
         <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">{localize("Type")}{" "}<span className="font-semibold text-rose-600 dark:text-rose-300">{phrase}</span>{" "}{localize("to confirm.")}</p>

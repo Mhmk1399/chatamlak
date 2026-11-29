@@ -4,7 +4,7 @@
   "locale": "fa-IR",
   "canonicalMap": "UX-CONTRACT.md",
   "ownership": {
-    "Select/Listbox": "native",
+    "Select/Listbox": "authored",
     "Date": "authored"
   },
   "evidence": {

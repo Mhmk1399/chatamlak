@@ -14,13 +14,15 @@ const actions = [
   { view: "report", label: "Daily work report", Icon: ScrollText },
 ];
 
-export default function ComposerBusinessActions({ contextKey, disabled, onOpen, returnFocusRef, children }) {
+export default function ComposerBusinessActions({ contextKey, accountKey, disabled, onOpen, onShareListing, returnFocusRef, children }) {
   useLocale();
   const [Sheet, setSheet] = useState(null);
   const [panel, setPanel] = useState(null);
   const [pending, setPending] = useState(null);
   const [error, setError] = useState(false);
   const requestId = useRef(0);
+  const reportDraft = useRef(null);
+  useEffect(() => () => { reportDraft.current = null; }, [accountKey]);
   const lifetimeRef = useRef(null);
   const focusRestoreRef = useRef(null);
   const panelId = useId();
@@ -71,9 +73,17 @@ export default function ComposerBusinessActions({ contextKey, disabled, onOpen, 
   }
 
   function closePanel() {
+    ++requestId.current;
     focusRestoreRef.current = { lifetime: lifetimeRef.current, trigger: returnFocusRef.current };
     // Restore only after the closed panel has committed and its focus scope unmounted.
     setPanel(null);
+  }
+
+  async function shareListing(listing) {
+    const lifetime = lifetimeRef.current;
+    const id = requestId.current;
+    await onShareListing(listing);
+    if (lifetime?.active && requestId.current === id) closePanel();
   }
 
   const menuItems = <>
@@ -91,9 +101,9 @@ export default function ComposerBusinessActions({ contextKey, disabled, onOpen, 
     onDrop={(event) => event.stopPropagation()}>
     {children(menuItems)}
     {pending?.contextKey === contextKey && !disabled && <p role="status" className="ouj-composer-business-status">
-      <LoaderCircle size={18} className="shrink-0 motion-safe:animate-spin" aria-hidden="true" />{t("Opening preview…")}
+      <LoaderCircle size={18} className="shrink-0 motion-safe:animate-spin" aria-hidden="true" />{t("Opening…")}
     </p>}
-    {error && <p role="alert" className="ouj-composer-business-error">{t("Could not open the preview. Select the button to try again.")}</p>}
-    {activePanel && Sheet && <Sheet key={`${contextKey}:${activePanel}`} id={panelId} view={activePanel} onClose={closePanel} />}
+    {error && <p role="alert" className="ouj-composer-business-error">{t("Could not open. Select the action to try again.")}</p>}
+    {activePanel && Sheet && <Sheet key={`${contextKey}:${activePanel}`} id={panelId} view={activePanel} accountKey={accountKey} draftRef={reportDraft} onShareListing={shareListing} onClose={closePanel} />}
   </div>;
 }

@@ -285,17 +285,18 @@ export default function AdminUserModal({
 
   return createPortal(
     <>
-      <div className="fixed inset-0 z-140 flex items-center justify-center bg-black/40 px-6">
-        <div className="flex max-h-[calc(100dvh-2rem)] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-brand-100/70 bg-white shadow-xl dark:border-brand-500/30 dark:bg-slate-950">
+      <div className="ouj-modal-frame fixed inset-0 z-140 flex items-center justify-center bg-black/40 px-6">
+        <div role="dialog" aria-modal="true" aria-labelledby="admin-user-modal-title" className="flex max-h-[calc(100dvh-2rem)] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-brand-100/70 bg-white shadow-xl dark:border-brand-500/30 dark:bg-slate-950">
           {/* Header */}
           <div className="flex items-center justify-between border-b border-brand-100/70 px-6 py-5 dark:border-brand-500/20">
-            <h3 className="text-lg font-semibold text-brand-700 dark:text-brand-200">
+            <h3 id="admin-user-modal-title" className="text-lg font-semibold text-brand-700 dark:text-brand-200">
               {creating
                 ? localize("New user")
                 : localize("Edit @{value0}", { value0: user.username })}
             </h3>
             <button
               type="button"
+              aria-label={localize("Close")}
               onClick={onClose}
               className="flex items-center justify-center rounded-full border border-rose-200 p-2 text-rose-600 transition hover:border-rose-300 hover:bg-rose-50 hover:shadow-[0_0_16px_rgba(244,63,94,0.2)] dark:border-rose-500/30 dark:text-rose-200 dark:hover:bg-rose-500/10"
             >

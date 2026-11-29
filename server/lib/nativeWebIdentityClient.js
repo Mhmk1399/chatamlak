@@ -129,6 +129,7 @@ function parseAuthorization(body, expectedSubject = null) {
       : authorizationEstablishedAt,
     authorizationCacheMaxAgeSeconds: cacheSeconds,
     crmActorAuthorization,
+    crmTaskAllowed: Boolean(crmActorAuthorization) && (body.crmTaskAllowed === undefined || body.crmTaskAllowed === true),
   };
 }
 

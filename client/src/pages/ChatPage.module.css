@@ -11,14 +11,14 @@
   --ouj-chat-stroke: rgba(102, 48, 141, 0.12);
   --ouj-chat-shadow: 0 4px 20px rgba(42, 27, 58, 0.055);
   --ouj-chat-hover-shadow: 0 8px 26px rgba(58, 30, 81, 0.1);
-  --ouj-chat-focus: rgba(102, 48, 141, 0.25);
+  --ouj-chat-focus: var(--color-brand-600);
 }
 
 .page:global(.dark) {
   --ouj-chat-stroke: rgba(181, 132, 220, 0.17);
   --ouj-chat-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
   --ouj-chat-hover-shadow: 0 8px 26px rgba(0, 0, 0, 0.18);
-  --ouj-chat-focus: rgba(181, 132, 220, 0.35);
+  --ouj-chat-focus: var(--color-brand-300);
 }
 
 /* Header & search: quieter borders, higher quality light/dark glass. */
@@ -194,6 +194,11 @@
 }
 
 @media (max-width: 767px) {
+  .page :global(.ouj-sidebar-header),
+  .page :global(.ouj-conversation-header) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
   .page :global(.chat-scroll[role="log"]) {
     scroll-padding-top: 5rem;
     scrollbar-width: none;

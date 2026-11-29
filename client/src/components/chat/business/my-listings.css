@@ -1,0 +1,4 @@
+.ouj-listings-pagination { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.ouj-listings-pagination { justify-content: space-between; font-size: 13px; }
+.ouj-listings-pagination button { min-block-size: 44px; padding: 5px 10px; border: 1px solid currentColor; border-radius: 10px; }
+.ouj-listings-pagination button:disabled { opacity: .5; }

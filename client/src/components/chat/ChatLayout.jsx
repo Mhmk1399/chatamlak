@@ -37,7 +37,7 @@ export default function ChatLayout({ children }) {
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
   };
   return <div ref={containerRef} className={`ouj-desktop-shell relative flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden md:flex-row ${resizing ? "ouj-resizing" : ""}`}
-    style={{ "--chat-sidebar-width": `${width}px`, "--chat-rail-width": `${RAIL_WIDTH}px`, height: "100%", paddingTop: "max(0px, env(safe-area-inset-top))", paddingLeft: "max(0px, env(safe-area-inset-left))", paddingRight: "max(0px, env(safe-area-inset-right))" }}>
+    style={{ "--chat-sidebar-width": `${width}px`, "--chat-rail-width": `${RAIL_WIDTH}px`, paddingTop: "var(--ouj-chat-safe-top)" }}>
     {children}
     <div role="separator" aria-orientation="vertical" aria-label={t("Resize chat list")} tabIndex={0}
       aria-valuemin={MIN_WIDTH} aria-valuemax={maxWidth} aria-valuenow={Math.round(width)}

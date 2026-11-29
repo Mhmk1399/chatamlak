@@ -518,7 +518,7 @@ export const CallScreen = memo(function CallScreen({
       </div>
     ) : (
       <div
-        className={`fixed inset-0 z-[9999] flex items-center justify-center ${
+        className={`ouj-call-frame fixed inset-0 z-[9999] flex items-center justify-center ${
           isConnected ? "" : "md:bg-black/45 md:px-5"
         } ${restoredFromPip ? "ouj-backdrop-enter" : ""} ${
           isCallClosing ? "ouj-call-exit-backdrop" : ""

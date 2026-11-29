@@ -103,7 +103,7 @@ export default function ScheduleMessageForm({
         aria-describedby={validation ? errorId : undefined}
       >
         <legend className="mb-2 text-sm font-semibold">{t("Send at")}</legend>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <div data-schedule-date>
             <PersianDateField
               label={t("Date")}

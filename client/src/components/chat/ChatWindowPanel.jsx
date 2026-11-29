@@ -45,7 +45,7 @@ import {
 import { isCallSupported } from "../../utils/callCapabilities.js";
 
 export default function ChatWindowPanel({
-  mobileTab,
+  mobileTab = "chat",
   activeChatId,
   activeChat = null,
   closeChat,
@@ -250,7 +250,6 @@ export default function ChatWindowPanel({
     : showChannelMuteFooter
       ? 94
       : 24;
-  const sectionRef = useRef(null);
   useEffect(() => {
     if (typeof document === "undefined") return undefined;
     const syncComposerFocus = () => {
@@ -777,98 +776,6 @@ export default function ChatWindowPanel({
     return () => media.removeListener(update);
   }, []);
 
-  useEffect(() => {
-    if (typeof window === "undefined") return undefined;
-    const el = sectionRef.current;
-    if (!el) return undefined;
-    if (isDesktop) {
-      el.style.height = "";
-      el.style.top = "";
-      return undefined;
-    }
-    const viewport = window.visualViewport;
-    if (!viewport) return undefined;
-    const userAgent = String(window.navigator?.userAgent || "");
-    const platform = String(window.navigator?.platform || "");
-    const isIOSViewport =
-      /iP(ad|hone|od)/i.test(userAgent) ||
-      (platform === "MacIntel" && Number(window.navigator?.maxTouchPoints || 0) > 1);
-    const isStandalone =
-      window.matchMedia?.("(display-mode: standalone)")?.matches ||
-      window.navigator?.standalone;
-    const isMobileSafari =
-      isIOSViewport &&
-      !isStandalone &&
-      /Safari/i.test(userAgent) &&
-      !/CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo/i.test(userAgent);
-
-    let frameId = 0;
-    let retryTimerId = 0;
-    const update = () => {
-      frameId = 0;
-      const nextEl = sectionRef.current;
-      if (!nextEl) return;
-      const layoutHeight = Number(window.innerHeight || 0);
-      const nextHeight = Number(viewport.height || layoutHeight || 0);
-      const nextTop = Math.max(0, Number(viewport.offsetTop || 0));
-      const activeEl = document.activeElement;
-      const focusedEditable =
-        !!activeEl &&
-        (activeEl.tagName === "INPUT" ||
-          activeEl.tagName === "TEXTAREA" ||
-          activeEl.isContentEditable);
-      const visualBottom = nextTop + nextHeight;
-      const collapsedSafariFrame =
-        isMobileSafari &&
-        focusedEditable &&
-        layoutHeight > 0 &&
-        nextHeight > 0 &&
-        visualBottom < layoutHeight * 0.48;
-      if (collapsedSafariFrame) {
-        if (!retryTimerId) {
-          retryTimerId = window.setTimeout(() => {
-            retryTimerId = 0;
-            scheduleUpdate();
-          }, 48);
-        }
-        return;
-      }
-      nextEl.style.height =
-        nextHeight > 0
-          ? `${nextHeight}px`
-          : "calc(100% - var(--mobile-bottom-offset, 0px))";
-      nextEl.style.top = `${nextTop}px`;
-    };
-    const scheduleUpdate = () => {
-      if (frameId) return;
-      frameId = window.requestAnimationFrame(update);
-    };
-
-    scheduleUpdate();
-    viewport.addEventListener("resize", scheduleUpdate);
-    viewport.addEventListener("scroll", scheduleUpdate);
-    window.addEventListener("resize", scheduleUpdate);
-    window.addEventListener("orientationchange", scheduleUpdate);
-    window.addEventListener("focusin", scheduleUpdate);
-    window.addEventListener("focusout", scheduleUpdate);
-    return () => {
-      if (frameId) {
-        window.cancelAnimationFrame(frameId);
-      }
-      if (retryTimerId) {
-        window.clearTimeout(retryTimerId);
-      }
-      viewport.removeEventListener("resize", scheduleUpdate);
-      viewport.removeEventListener("scroll", scheduleUpdate);
-      window.removeEventListener("resize", scheduleUpdate);
-      window.removeEventListener("orientationchange", scheduleUpdate);
-      window.removeEventListener("focusin", scheduleUpdate);
-      window.removeEventListener("focusout", scheduleUpdate);
-      el.style.height = "";
-      el.style.top = "";
-    };
-  }, [isDesktop]);
-
   const handleGroupChipClick = (groupKeyOrIndex) => {
     const dayKey =
       typeof groupKeyOrIndex === "string"
@@ -1122,15 +1029,11 @@ export default function ChatWindowPanel({
 
   return (
     <section
-      ref={sectionRef}
-      className="ouj-chat-window min-w-0 fixed inset-0 top-0 md:relative md:inset-auto md:top-auto flex h-full flex-1 flex-col overflow-hidden border-x border-slate-300/80 bg-white shadow-xl shadow-brand-500/10 dark:border-white/5 dark:bg-slate-900 md:border md:shadow-2xl md:shadow-brand-500/15 transition-transform duration-300 ease-out will-change-transform"
+      inert={!isDesktop && mobileTab !== "chat"}
+      className="ouj-chat-window min-w-0 absolute inset-0 top-0 md:relative md:inset-auto md:top-auto flex h-full flex-1 flex-col overflow-hidden border-x border-slate-300/80 bg-white shadow-xl shadow-brand-500/10 dark:border-white/5 dark:bg-slate-900 md:border md:shadow-2xl md:shadow-brand-500/15 transition-transform duration-300 ease-out will-change-transform"
       style={{
-        top: "0px",
-        height: isDesktop
-          ? "100%"
-          : "calc(100% - var(--mobile-bottom-offset, 0px))",
         zIndex: isDesktop ? "auto" : "var(--app-z, 20)",
-        paddingTop: "max(0px, env(safe-area-inset-top))",
+        paddingTop: isDesktop ? undefined : "var(--ouj-chat-safe-top)",
         transform: isDesktop || mobileTab === "chat" ? "none" : "translateX(100%)",
       }}
       onTouchStart={handleTouchStart}
@@ -1141,7 +1044,7 @@ export default function ChatWindowPanel({
         <>
           <div className="sticky top-0 z-30 shrink-0">
             <div
-              className="ouj-glass flex h-[72px] items-center justify-between gap-2 border-b border-slate-300/80 bg-white px-3 py-4 text-slate-900 dark:border-brand-500/20 dark:bg-slate-900 dark:text-slate-100"
+              className="ouj-conversation-header ouj-glass flex h-[72px] items-center justify-between gap-2 border-b border-slate-300/80 bg-white px-3 py-4 text-slate-900 dark:border-brand-500/20 dark:bg-slate-900 dark:text-slate-100"
               style={{
                 position: "relative",
               }}

@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { createMongoStore } from "./mongoStore.js";
 import { COLLECTION_KEYS, MONGO_SCHEMA_VERSION } from "./mongoSchema.js";
 import { storageEncryption } from "../lib/storageEncryption.js";
+import { hydrateListingCard } from "../lib/listingCard.js";
 import { setUserColor } from "../settings/colors.js";
 import { createRemoteRepository } from "./mongoRemote.js";
 import { createAdminRepository } from "./mongoAdmin.js";
@@ -68,7 +69,8 @@ export function createMongoRepository({ db, client, encryption = storageEncrypti
   Object.assign(R, commands, { adminGetRow: commands.getRow, adminGetAll: commands.getAll, adminRun: commands.run });
   const decrypt = (row) => {
     if (!row) return null;
-    const value = { ...row };
+    const value = { ...row, ...hydrateListingCard(row, encryption) };
+    delete value.listing_card_json;
     for (const key of ["body", "edited_body", "reply_body", "last_message"]) if (typeof value[key] === "string") value[key] = encryption.decryptText(value[key]);
     return value;
   };
@@ -189,7 +191,10 @@ export function createMongoRepository({ db, client, encryption = storageEncrypti
     async createMessage(chatId, userId, body, replyToMessageId = null, expiresAt = null, clientRequestId = null, options = {}) {
       return s.transaction(async () => {
         const id = crypto.randomUUID();
-        await s.insert("chat_messages", { id, chat_id: chatId, user_id: userId, body: encryption.encryptText(body, { allowPlaintextSystemMessage: options.allowPlaintextSystemMessage }), reply_to_message_id: replyToMessageId || null, expires_at: time(expiresAt), client_request_id: clientRequestId || null });
+        await s.insert("chat_messages", { id, chat_id: chatId, user_id: userId,
+          body: encryption.encryptText(body, { allowPlaintextSystemMessage: options.allowPlaintextSystemMessage }),
+          ...(options.listingCard && { listing_card_json: encryption.encryptText(JSON.stringify(options.listingCard)) }),
+          reply_to_message_id: replyToMessageId || null, expires_at: time(expiresAt), client_request_id: clientRequestId || null });
         if (options.topicId) await s.insert("chat_message_topics", { message_id: id, topic_id: options.topicId });
         await s.event(chatId, { type: "chat_message", messageId: id });
         return id;
@@ -201,6 +206,11 @@ export function createMongoRepository({ db, client, encryption = storageEncrypti
       const existing = await R.findMessageIdByClientRequestId(chatId, userId, key);
       const reuse = async (id) => {
         const stored = await R.findMessageById(id);
+        if (stored?.listingCard || options.listingCard) {
+          const conflict = !stored?.listingCard || !options.listingCard ||
+            stored.listingCard.id !== options.listingCard.id || stored.listingCard.listingOrigin !== options.listingCard.listingOrigin;
+          return { id, deduped: true, listingConflict: conflict, conflict, listingCard: stored?.listingCard };
+        }
         return {
           id,
           deduped: true,
@@ -334,6 +344,7 @@ export function createMongoRepository({ db, client, encryption = storageEncrypti
         ? Math.max(0, Math.min(60, options.authorizationCacheMaxAgeSeconds))
         : 0,
       crm_actor_authorization: options.crmActorAuthorization || null,
+      crm_task_allowed: options.crmTaskAllowed ?? Boolean(options.crmActorAuthorization),
     }),
     async getSession(token) {
       const candidates = sessionTokenLookupValues(token);
@@ -363,6 +374,7 @@ export function createMongoRepository({ db, client, encryption = storageEncrypti
         web_authorization_checked_at: session.web_authorization_checked_at || null,
         web_authorization_cache_seconds: Number(session.web_authorization_cache_seconds || 0),
         crm_actor_authorization: session.crm_actor_authorization || null,
+        crm_task_allowed: session.crm_task_allowed ?? Boolean(session.crm_actor_authorization),
       } : null;
     },
     updateNativeWebSession: (sessionId, authorization = {}) => s.update("sessions", {
@@ -376,6 +388,7 @@ export function createMongoRepository({ db, client, encryption = storageEncrypti
         ? Math.max(0, Math.min(60, authorization.authorizationCacheMaxAgeSeconds))
         : 0,
       crm_actor_authorization: authorization.crmActorAuthorization || null,
+      crm_task_allowed: authorization.crmTaskAllowed ?? Boolean(authorization.crmActorAuthorization),
     }),
     createNativeWebAuthTransaction: (transaction) => s.insert("native_web_auth_transactions", {
       id: transaction.id || crypto.randomUUID(),

@@ -36,6 +36,11 @@
 }
 
 :root {
+  --ouj-mobile-content-max: 30rem;
+  --ouj-touch-target: max(44px, 2.75rem);
+  --ouj-viewport-height: 100dvh;
+  --ouj-viewport-top: 0px;
+  --ouj-chat-safe-top: max(0px, calc(env(safe-area-inset-top, 0px) - var(--install-bar-height, 0px)));
   --ouj-primary: #66308d;
   --ouj-secondary: #01ae9b;
   --ouj-canvas: #f8f8fb;
@@ -152,4 +157,82 @@ html[dir='rtl'] .tracking-wide, html[dir='rtl'] .tracking-widest { letter-spacin
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+:is(.ouj-mobile-tabs, .ouj-install-bar, .ouj-chat-sidebar, .ouj-chat-window)
+  :is(button:not(.sr-only), [role="button"]:not(.sr-only), summary),
+.ouj-chat-window input[type="range"], .ouj-sidebar-search {
+  min-inline-size: var(--ouj-touch-target);
+  min-block-size: var(--ouj-touch-target);
+}
+
+.ouj-chat-sidebar .ouj-sidebar-search-input {
+  min-width: 0;
+  height: var(--ouj-touch-target);
+  padding-inline-end: 3rem;
+}
+/* The shell owns the visible screen. Only its content panes scroll. */
+@media (max-width: 767px), (pointer: coarse) and (orientation: landscape) {
+  .ouj-shell, .ouj-auth-shell {
+    position: fixed;
+    top: var(--ouj-viewport-top);
+    left: env(safe-area-inset-left, 0px);
+    right: env(safe-area-inset-right, 0px);
+    width: auto;
+    min-width: 0;
+    height: var(--ouj-viewport-height);
+    min-height: 0;
+    margin-inline: auto;
+  }
+
+  .ouj-install-bar {
+    top: var(--ouj-viewport-top);
+    left: env(safe-area-inset-left, 0px);
+    right: env(safe-area-inset-right, 0px);
+    margin-inline: auto;
+  }
+}
+
+@media (min-width: 768px) and (pointer: coarse) and (orientation: landscape) {
+  .ouj-shell { padding-bottom: env(safe-area-inset-bottom, 0px); }
+}
+
+@media (max-width: 767px) {
+  .ouj-shell, .ouj-auth-shell, .ouj-install-bar {
+    max-width: var(--ouj-mobile-content-max);
+  }
+  .ouj-mobile-tabs {
+    border-top: 1px solid var(--color-slate-200);
+    background: var(--ouj-surface);
+    padding: .3rem .5rem max(.35rem, env(safe-area-inset-bottom, 0px));
+  }
+  .dark .ouj-mobile-tabs { border-color: var(--color-slate-800); }
+
+  .ouj-sidebar-header, .ouj-conversation-header, .ouj-mobile-tabs {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: var(--ouj-surface);
+    box-shadow: none;
+  }
+  .ouj-chat-sidebar, .ouj-chat-window {
+    border-inline: 0;
+    box-shadow: none;
+  }
+
+  .ouj-conversation-header {
+    gap: .25rem;
+    padding-inline: .5rem;
+  }
+  .ouj-composer {
+    padding-inline: .5rem;
+    gap: .5rem;
+    max-block-size: max(5.5rem, 56%);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .ouj-composer > :last-child {
+    flex-shrink: 0;
+  }
+  .ouj-composer textarea { scroll-margin-block: .5rem; }
+  .ouj-composer button[aria-haspopup="dialog"] { padding: 0; }
 }

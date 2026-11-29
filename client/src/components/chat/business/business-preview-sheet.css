@@ -19,22 +19,6 @@
 .dark .ouj-business-filters button[aria-pressed='true'] { color: var(--color-brand-200); }
 .ouj-business-count, .ouj-business-preview-footnote { font-size: 12px; line-height: 1.8; color: var(--color-slate-500); }
 .dark :is(.ouj-business-count, .ouj-business-preview-footnote) { color: var(--color-slate-400); }
-.ouj-business-listings { display: flex; flex-direction: column; }
-.ouj-business-listing { display: flex; align-items: start; gap: 14px; padding-block: 17px; border-bottom: 1px solid var(--color-slate-200); }
-.ouj-business-listing:first-child { padding-top: 0; }
-.ouj-business-listing:last-child { border-bottom: none; }
-.dark .ouj-business-listing { border-color: var(--color-slate-700); }
-.ouj-business-property-icon { display: flex; width: 72px; height: 84px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 16px; background: var(--color-brand-50); color: var(--color-brand-500); }
-.ouj-business-property-rent { background: var(--color-accent-50); color: var(--color-accent-700); }
-.dark .ouj-business-property-icon { background: var(--color-brand-950); color: var(--color-brand-300); }
-.dark .ouj-business-property-rent { background: var(--color-accent-950); color: var(--color-accent-300); }
-.ouj-business-property-type { font-size: 11px; color: var(--color-slate-500); }
-.dark .ouj-business-property-type { color: var(--color-slate-400); }
-.ouj-business-listing h3 { margin-block: 3px 7px; font-size: 15px; line-height: 1.7; font-weight: 650; overflow-wrap: anywhere; }
-.ouj-business-property-meta { font-size: 12px; color: var(--color-slate-500); }
-.dark .ouj-business-property-meta { color: var(--color-slate-400); }
-.ouj-business-property-price { margin-top: 8px; font-size: 13px; line-height: 1.8; font-weight: 600; color: var(--color-brand-700); overflow-wrap: anywhere; }
-.dark .ouj-business-property-price { color: var(--color-brand-200); }
 .ouj-business-empty { display: flex; min-height: 160px; align-items: center; justify-content: center; flex-direction: column; gap: 12px; text-align: center; font-size: 14px; color: var(--color-slate-500); }
 .ouj-business-empty button { min-height: 44px; padding: 8px 16px; border: 1px solid var(--color-brand-300); border-radius: 999px; color: var(--color-brand-700); }
 .dark .ouj-business-empty button { color: var(--color-brand-200); }

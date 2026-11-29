@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import { MessageComposer } from "../../../src/components/chat/messages/MessageComposer.jsx";
+import { MessagingContext } from "../../../src/hooks/chat/useMessagingTools.js";
 import { clearChatDraft } from "../../../src/utils/chatDrafts.js";
 import { setLocale, t } from "../../../src/i18n/locale.js";
 import "../../../src/index.css";
@@ -11,6 +12,27 @@ const owner = "business-preview-user";
 const chat = "business-preview-chat";
 const defaults = { activeChatId: chat, draftAccountId: owner, currentUsername: "consultant", isDesktop: false,
   handleSend: vi.fn(), pendingUploadFiles: [], activeUploadProgress: null, fileUploadEnabled: true, setShowUploadMenu: vi.fn() };
+
+const listings = [
+  { id: "1", title: "West apartment", listingOrigin: "crawler", transaction: "rent" },
+  { id: "2", title: "East house", listingOrigin: "manual", transaction: "sale" },
+  { id: "3", title: "City house", listingOrigin: "manual", transaction: "sale" },
+];
+beforeEach(() => {
+  vi.spyOn(window, "fetch").mockImplementation(async input => {
+    const url = new URL(input, location.origin);
+    if (url.pathname === "/api/integrations/crm/my-listings") {
+      const rows = listings.filter(row =>
+        (!url.searchParams.get("transaction") || row.transaction === url.searchParams.get("transaction")) &&
+        row.title.includes(url.searchParams.get("query") || ""));
+      return Response.json({ listings: rows, pagination: { currentPage: 1, totalPages: rows.length ? 1 : 0, total: rows.length } });
+    }
+    if (url.pathname === "/api/integrations/crm/work-report") return Response.json({
+      today: "2026-11-28", templates: [{ id: "daily", title: "Daily rounds", description: "", requiredWeekdays: [], fields: [{ key: "visits", label: "Visits", type: "number", required: true }] }], reports: [],
+    });
+    throw new Error("Unexpected request " + url.pathname);
+  });
+});
 
 afterEach(async () => {
   vi.restoreAllMocks();
@@ -41,6 +63,39 @@ async function openPreview(label, keyboard = false) {
 async function finishAnimations(dialog) {
   await Promise.all(dialog.element().closest(".ouj-tool-sheet").getAnimations({ subtree: true }).map((animation) => animation.finished.catch(() => {})));
 }
+
+test("shares only the chosen listing reference in the current topic and retries an unconfirmed send without duplicating it", async () => {
+  const fetchListings = window.fetch.getMockImplementation();
+  const sent = [];
+  window.fetch.mockImplementation(async (input, options) => {
+    if (new URL(input, location.origin).pathname !== "/api/messages") return fetchListings(input, options);
+    sent.push(JSON.parse(options.body));
+    if (sent.length === 1) throw new TypeError("Network error");
+    return Response.json({ id: "server-message-1", deduped: true });
+  });
+  const refresh = vi.fn(), sendText = vi.fn();
+  await render(<MessagingContext.Provider value={{ topic: "topic-1", onListingShared: refresh }}>
+    <Fixture handleSend={sendText} />
+  </MessagingContext.Provider>);
+  const input = page.getByRole("textbox", { name: t("Type a message"), exact: true });
+  await input.fill("unsent draft");
+  const attachment = await openPreview("My listings");
+  const article = page.getByRole("article", { name: "West apartment" });
+  const button = article.getByRole("button");
+  await button.click();
+  await expect.element(page.getByRole("alert")).toBeVisible();
+  expect(refresh).not.toHaveBeenCalled();
+  await button.click();
+  await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+  expect(sent).toHaveLength(2);
+  expect(sent[0]).toEqual({ chatId: chat, username: "consultant", listingRef: { id: "1", origin: "crawler" },
+    topicId: "topic-1", clientRequestId: expect.any(String) });
+  expect(sent[1]).toEqual(sent[0]);
+  expect(refresh).toHaveBeenCalledWith(chat);
+  expect(sendText).not.toHaveBeenCalled();
+  await expect.element(attachment).toHaveFocus();
+  await expect.element(input).toHaveValue("unsent draft");
+});
 
 for (const locale of ["fa", "en"]) for (const theme of ["light", "dark"]) for (const width of [320, 1280]) {
   test(`listings sheet and composer fit ${locale}/${theme} at ${width}px`, async () => {
@@ -73,8 +128,8 @@ for (const locale of ["fa", "en"]) for (const theme of ["light", "dark"]) for (c
     await page.getByRole("menuitem", { name: t("My listings"), exact: true }).click();
     const dialog = page.getByRole("dialog", { name: t("My listings"), exact: true });
     await expect.element(dialog).toBeVisible(); await finishAnimations(dialog);
-    await expect.element(page.getByText(t("These examples show the layout, not information from your account."), { exact: true })).toBeVisible();
-    expect(document.querySelectorAll(".ouj-business-listing").length).toBe(3);
+    await expect.element(page.getByRole("article", { name: "West apartment" })).toBeVisible();
+    await expect.poll(() => document.querySelectorAll(".ouj-business-listing").length).toBe(3);
     const sheet = dialog.element().closest(".ouj-tool-sheet"), rect = sheet.getBoundingClientRect();
     expect(rect.left).toBeGreaterThanOrEqual(0); expect(rect.right).toBeLessThanOrEqual(width);
     expect(rect.top).toBeGreaterThanOrEqual(12); expect(Math.abs(rect.bottom - 800)).toBeLessThanOrEqual(1);
@@ -91,36 +146,36 @@ for (const locale of ["fa", "en"]) for (const theme of ["light", "dark"]) for (c
 for (const locale of ["fa", "en"]) {
   test(`local search/filter/clear and keyboard navigation preserve the ${locale} draft and attachments`, async () => {
     setLocale(locale); await page.viewport(390, 812);
-    const send = vi.fn(), api = vi.spyOn(window, "fetch").mockRejectedValue(new Error("Preview must stay local"));
+    const send = vi.fn();
     await render(<Fixture isDesktop handleSend={send} pendingUploadFiles={[{ id: "file", name: "report.pdf", mimeType: "application/pdf", sizeBytes: 20 }]} pendingUploadType="document" />);
     const input = page.getByRole("textbox", { name: t("Type a message"), exact: true }); await input.fill("Unsent report");
     const trigger = await openPreview("My listings", true);
     const dialog = page.getByRole("dialog", { name: t("My listings"), exact: true }); await expect.element(dialog).toBeVisible();
-    await page.getByRole("button", { name: t("For rent"), exact: true }).click(); expect(document.querySelectorAll(".ouj-business-listing").length).toBe(1);
+    await page.getByRole("button", { name: t("For rent"), exact: true }).click(); await expect.poll(() => document.querySelectorAll(".ouj-business-listing").length).toBe(1);
     await expect.element(page.getByRole("button", { name: t("For rent"), exact: true })).toHaveAttribute("aria-pressed", "true");
     const search = page.getByRole("searchbox", { name: t("Search listings"), exact: true });
     await search.fill("nothing-matches"); await userEvent.keyboard("{Enter}");
-    await expect.element(page.getByText(t("No sample listings match your search."), { exact: true })).toBeVisible();
+    await expect.element(page.getByText(t("No listings match your filters."), { exact: true })).toBeVisible();
     await page.getByRole("button", { name: t("Clear search"), exact: true }).click();
-    await expect.element(search).toHaveFocus(); expect(document.querySelectorAll(".ouj-business-listing").length).toBe(1);
+    await expect.element(search).toHaveFocus(); await expect.poll(() => document.querySelectorAll(".ouj-business-listing").length).toBe(1);
     await search.fill("nothing-matches"); await page.getByRole("button", { name: t("Clear filters"), exact: true }).click();
-    expect(document.querySelectorAll(".ouj-business-listing").length).toBe(3);
+    await expect.poll(() => document.querySelectorAll(".ouj-business-listing").length).toBe(3);
     await expect.element(search).toHaveFocus();
     for (let step = 0; step < 9; step++) { await userEvent.keyboard("{Tab}"); expect(dialog.element().contains(document.activeElement), document.activeElement?.outerHTML).toBe(true); }
     await page.getByRole("button", { name: t("Close"), exact: true }).click();
     await expect.element(dialog).not.toBeInTheDocument(); await expect.element(trigger).toHaveFocus();
     await expect.element(input).toHaveValue("Unsent report"); await expect.element(page.getByText("report.pdf", { exact: true })).toBeVisible();
-    expect(send).not.toHaveBeenCalled(); expect(api).not.toHaveBeenCalled();
+    expect(send).not.toHaveBeenCalled();
   });
 
-  test(`daily report is a read-only Jalali demo and dismisses outside in ${locale}`, async () => {
+  test(`daily report opens the assigned form and dismisses outside in ${locale}`, async () => {
     setLocale(locale); await page.viewport(390, 812); document.documentElement.classList.toggle("dark", locale === "fa");
     const send = vi.fn(); await render(<Fixture handleSend={send} />);
     const trigger = await openPreview("Daily work report");
     const dialog = page.getByRole("dialog", { name: t("Daily work report"), exact: true }); await expect.element(dialog).toBeVisible(); await finishAnimations(dialog);
-    await expect.element(page.getByRole("region", { name: t("Daily activity summary"), exact: true })).toBeVisible();
-    expect(dialog.element().querySelector("time").textContent).toBe(new Intl.DateTimeFormat("fa-IR-u-ca-persian", { timeZone: "Asia/Tehran", year: "numeric", month: "long", day: "numeric" }).format(new Date()));
-    expect(dialog.element().querySelectorAll("input,textarea").length).toBe(0);
+    await expect.element(page.getByRole("heading", { name: "Daily rounds" })).toBeVisible();
+    expect(dialog.element().querySelector("time").dateTime).toBe("2026-11-28");
+    await expect.element(page.getByRole("textbox", { name: /Visits/ })).toBeVisible();
     const browser = navigator.userAgent.includes("Firefox") ? "firefox" : "chromium";
     await page.screenshot({ path: `../../../.vitest/business-report-${locale}-${browser}.png` });
     await userEvent.click(document.querySelector(".ouj-tool-sheet-overlay"), { position: { x: 2, y: 2 } });
@@ -138,7 +193,7 @@ for (const changed of ["chat", "account"]) {
     await screen.rerender(<Fixture />); await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
     await openPreview("My listings");
     await expect.element(page.getByRole("searchbox", { name: "Search listings", exact: true })).toHaveValue("");
-    expect(document.querySelectorAll(".ouj-business-listing").length).toBe(3);
+    await expect.poll(() => document.querySelectorAll(".ouj-business-listing").length).toBe(3);
   });
 }
 

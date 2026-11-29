@@ -33,6 +33,7 @@ describe("native Web identity client", () => {
     });
 
     expect(result.subject).toBe("507f1f77bcf86cd799439011");
+    expect(result.crmTaskAllowed).toBe(true);
     const [, request] = fetchImpl.mock.calls[0];
     expect(request.headers.authorization).toBe(`Bearer ${"x".repeat(32)}`);
     expect(request.headers["x-owj-service"]).toBe("owj-chat-native");
@@ -52,6 +53,7 @@ describe("native Web identity client", () => {
         token: "delegated-proof",
         expiresInSeconds: 300,
       },
+      crmTaskAllowed: false,
     }));
     const client = createNativeWebIdentityClient({
       exchangeUrl: "https://web.example.test/api/internal/v1/chat/exchange",
@@ -68,6 +70,7 @@ describe("native Web identity client", () => {
     });
 
     expect(result.crmActorAuthorization).toBe("delegated-proof");
+    expect(result.crmTaskAllowed).toBe(false);
   });
 
   it("fails closed when Web returns a revoked identity", async () => {

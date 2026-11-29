@@ -40,18 +40,15 @@ Desktop filters form a vertical rail for **All**, **Unread**, **Groups**, **Chan
 
 The conversation uses one **72 px** header: mobile Back, avatar/title/status at the start of the current writing direction, then Search, voice/group-call controls and the three-dot menu as available. Video, media, pin/archive, folder assignment, profile, mute, wallpaper, delete and **Chat tools** are reached through that menu according to the conversation and your permissions. Deleting still requires the existing confirmation. Topic and pinned-message strips appear only when relevant content exists, keeping general actions in the header menu.
 
-## My listings and daily work report previews
+## My listings and daily work report
 
-Open the composer's **paperclip attachment menu**, then choose **My listings** or **Daily work report** below the media and document actions. The menu closes and the selected bottom sheet loads on demand. Close it with **Close**, **Escape**, or a click outside; focus returns to the paperclip button. The composer keeps its single row on mobile and desktop.
+Open the **paperclip attachment menu** in a conversation and choose **My listings** or **Daily work report**. Each panel loads your account data when opened. Close it with **Close**, **Escape**, or a downward drag on the header to return to the composer.
 
-These two preview sheets also support dragging their top handle or empty header downward. The sheet follows your finger or pointer; releasing after a sufficient downward drag closes it with a smooth downward transition. A short or cancelled drag settles back. Header buttons and scrolling inside the body keep their normal behavior. Reduced-motion preferences make the return and close immediate.
+- **My listings** shows properties you listed yourself and crawler properties assigned to you. Each card identifies its origin and displays the available transaction, location, property and price details. Search or filter by sale or rent to narrow the whole list, then use the page controls to see more matches. The card shows the property photo when available. Choose **Send to this chat** on a listing to post its photo and details together as a listing card.
+- **Daily work report** shows the active forms available to you and your reports submitted today. Choose a form if several are available, complete its required fields, then select **Submit report**. A confirmed submission appears under today’s reports, where you can expand it to read the answers. The reporting day follows Tehran time.
+- In a supervisor report, choose an activity and its actions, then add the advisors involved. Under **Advisor performance**, select each advisor and enter their listing and promotion counts. Select **Promoted, count unknown** when only the promotion itself can be confirmed.
 
-Both sheets clearly show **Demo preview** and contain local examples rather than information from your account:
-
-- **My listings:** browse three sample properties, search their titles locally and filter **All listings**, **For sale** or **For rent**. Clear the search or use **Clear filters** when no examples match.
-- **Daily work report:** view a read-only sample activity summary and example call, visit and client-follow-up metrics. Its date uses the Persian/Jalali calendar and **Asia/Tehran** in both interface languages.
-
-These previews do not fetch live business data, save changes, create business records or send samples into the conversation. Search and filter choices are temporary. Connecting real listings or reports later requires an authenticated API owned by Web, with Web enforcing the account's business permissions.
+Web checks your account’s permissions and stores submitted reports. Opening a listing or submitting a report leaves the conversation draft and messages untouched.
 
 ## Drafts
 

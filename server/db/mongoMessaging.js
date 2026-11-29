@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { hydrateListingCard } from "../lib/listingCard.js";
 import { sessionDeviceId, sessionTokenMatches } from "../lib/sessionTokens.js";
 const now = () => new Date().toISOString();
 const all = (...filters) => ({ $and: filters });
@@ -13,6 +14,7 @@ export function createMessagingRepository(s, R, encryption, visibleFilter) {
     ).map((row) => row.id);
   }
   const M = {
+    async isMessageVisible(userId, chatId, id) { return (await visibleIds(userId, chatId, [id])).length === 1; },
     async messageChanges(userId, chatId, ids) {
       const rows = await s.many(
         "chat_messages",
@@ -28,6 +30,7 @@ export function createMessagingRepository(s, R, encryption, visibleFilter) {
           : {
               id,
               body: encryption.decryptText(row.edited_body ?? row.body),
+              ...hydrateListingCard(row, encryption),
               edited: row.edited || 0,
               read_at: row.read_at,
               read_by_user_id: row.read_by_user_id,
@@ -191,6 +194,7 @@ export function createMessagingRepository(s, R, encryption, visibleFilter) {
             chatId,
             created_at: row.created_at,
             body: encryption.decryptText(row.edited_body ?? row.body),
+            ...hydrateListingCard(row, encryption),
           };
         }),
         topics,

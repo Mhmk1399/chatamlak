@@ -1,0 +1,89 @@
+/* Dialog backdrops fill the device. Content fits the same column as the chat. */
+@media (max-width: 767px) {
+  .ouj-modal-frame, .ouj-tool-frame, .ouj-select-overlay, .ouj-media-viewer,
+  .ouj-call-frame, .video-note-overlay {
+    top: var(--ouj-viewport-top, 0px);
+    bottom: auto;
+    height: var(--ouj-viewport-height, 100dvh);
+    box-sizing: border-box;
+  }
+
+  .ouj-modal-frame, .ouj-tool-frame:not(.ouj-tool-sheet-overlay), .video-note-overlay {
+    padding: max(.75rem, env(safe-area-inset-top)) max(.75rem, env(safe-area-inset-right))
+      max(.75rem, env(safe-area-inset-bottom)) max(.75rem, env(safe-area-inset-left));
+  }
+
+  .ouj-modal-frame > :first-child {
+    min-inline-size: 0;
+    max-inline-size: var(--ouj-mobile-content-max, 30rem);
+    max-block-size: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    overflow-wrap: anywhere;
+  }
+
+  .ouj-tool-frame > :first-child, .ouj-select-overlay > .ouj-select-modal {
+    max-inline-size: var(--ouj-mobile-content-max, 30rem);
+    margin-inline: auto;
+  }
+  .ouj-tool-frame:not(.ouj-tool-sheet-overlay) > :first-child, .video-note-dialog {
+    max-block-size: 100%;
+  }
+  .ouj-call-frame {
+    padding: env(safe-area-inset-top) env(safe-area-inset-right)
+      env(safe-area-inset-bottom) env(safe-area-inset-left);
+    background: var(--color-slate-900);
+  }
+  .ouj-call-frame > [role="dialog"] { max-inline-size: var(--ouj-mobile-content-max, 30rem); }
+  .ouj-install-bar > div {
+    max-inline-size: var(--ouj-mobile-content-max, 30rem);
+    padding-left: max(.75rem, env(safe-area-inset-left));
+    padding-right: max(.75rem, env(safe-area-inset-right));
+  }
+  .ouj-admin-tab-header {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: .375rem;
+    padding-inline: .75rem;
+    height: 3.75rem;
+    padding-block: .5rem;
+  }
+  .ouj-admin-tab-header > button { grid-area: 1 / 1; }
+  .ouj-admin-tab-header > span { grid-area: 1 / 2; position: static; padding: 0; }
+  .ouj-admin-tab-header > div { grid-area: 1 / 3; gap: .25rem; }
+  .ouj-modal-frame .ouj-glass, .ouj-tool-frame .ouj-glass, .ouj-auth-shell .ouj-auth-card {
+    background-color: var(--ouj-surface);
+    backdrop-filter: none;
+  }
+}
+
+.ouj-auth-shell :where(button, a[href], summary, [role="button"], [role="combobox"], [role="switch"]):where(:not(.sr-only)) {
+  min-inline-size: var(--ouj-touch-target, 44px);
+  min-block-size: var(--ouj-touch-target, 44px);
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  :is(.ouj-modal-frame, .ouj-tool-frame, .ouj-admin-panel, .ouj-settings-panel,
+      .ouj-install-bar, .ouj-call-frame, .ouj-media-viewer, .video-note-dialog)
+    :where(button, a[href], summary, [role="button"], [role="combobox"], [role="switch"]):where(:not(.sr-only)) {
+    min-inline-size: var(--ouj-touch-target, 44px);
+    min-block-size: var(--ouj-touch-target, 44px);
+  }
+  :is(.ouj-modal-frame, .ouj-tool-frame, .ouj-auth-shell, .ouj-admin-panel, .ouj-settings-panel)
+    :where(textarea, select, input:not([type="radio"], [type="checkbox"], [type="range"], [type="hidden"], [type="file"], [type="color"])) {
+    min-inline-size: 0;
+    min-block-size: var(--ouj-touch-target, 44px);
+    max-inline-size: 100%;
+    font-size: max(16px, 1rem);
+  }
+  :is(.ouj-modal-frame, .ouj-tool-frame, .ouj-admin-panel, .ouj-settings-panel)
+    label:has(input:is([type="radio"], [type="checkbox"])) {
+    min-block-size: var(--ouj-touch-target, 44px);
+    min-inline-size: var(--ouj-touch-target, 44px);
+  }
+  :is(.ouj-admin-panel, .ouj-settings-panel, .ouj-modal-frame, .ouj-tool-frame, .ouj-auth-shell)
+    :where(button, a[href], summary):focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: -2px;
+  }
+}

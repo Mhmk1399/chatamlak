@@ -1,13 +1,15 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Dialog, I18nProvider, Modal, ModalOverlay } from "react-aria-components";
 import { Pin, PinOff, Close } from "../../icons/lucide.js";
 import { t, useLocale } from "../../i18n/locale.js";
 import { QUICK_REACTIONS, useMessageActions } from "../../hooks/chat/useMessageActions.js";
+import DynamicSelect from "../common/DynamicSelect.jsx";
 
 export default function MessageContextMenu({ menu, onClose }) {
   const locale = useLocale();
   const actions = useMessageActions(menu.message);
   const surfaceRef = useRef(null);
+  const topicFieldId = useId();
   const inFlight = useRef(false);
   const alive = useRef(true);
   const [position, setPosition] = useState(null);
@@ -169,10 +171,12 @@ export default function MessageContextMenu({ menu, onClose }) {
                   }}>{Icon && <Icon size={19} aria-hidden="true" />}<span>{t(item.label)}</span></button>;
               })}
             </div>
-            {actions.canSetTopic && <label className="ouj-message-topic"><span>{t("Topics")}</span>
-              <select className="text-base" value={actions.topicId} disabled={disabled || closing} onChange={(event) => { void save(() => actions.setTopic(event.target.value)); }}>
-                <option value="">{t("All topics")}</option>{actions.topics.map((topic) => <option key={topic.id} value={topic.id}>{topic.title}</option>)}
-              </select></label>}
+            {actions.canSetTopic && <div className="ouj-message-topic">
+              <label htmlFor={topicFieldId}>{t("Topics")}</label>
+              <DynamicSelect id={topicFieldId} label={t("Topics")} value={actions.topicId} disabled={disabled || closing}
+                onChange={value => { void save(() => actions.setTopic(value)); }}
+                options={[{ value: "", label: t("All topics") }, ...actions.topics.map(topic => ({ value: topic.id, label: topic.title }))]} />
+            </div>}
             {(menu.isOffline || !online) && <p className="ouj-message-menu-notice">{t("Reconnect to react or pin messages.")}</p>}
             {saving && <p role="status" className="ouj-message-menu-notice">{t("Saving…")}</p>}
             {error && <p role="alert" className="ouj-message-menu-error">{t(error)}</p>}

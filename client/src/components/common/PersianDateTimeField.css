@@ -50,7 +50,36 @@
 .ouj-clock-option[data-hovered]:not([aria-pressed='true']) { background: var(--ouj-selection); }
 /* A centered mobile panel keeps all weeks and actions reachable above the keyboard. */
 @media (max-width: 639px), (max-height: 520px) {
-  .ouj-date-popover { position: fixed !important; top: 50% !important; left: 50% !important; bottom: auto !important; right: auto !important; transform: translate(-50%, -50%) !important; max-height: calc(100dvh - 24px) !important; }
+  .ouj-date-popover {
+    position: fixed !important;
+    top: calc(var(--ouj-viewport-top, 0px) + var(--ouj-viewport-height, 100dvh) / 2) !important;
+    left: 50% !important;
+    bottom: auto !important;
+    right: auto !important;
+    transform: translate(-50%, -50%) !important;
+    max-height: calc(var(--ouj-viewport-height, 100dvh) - 2 * max(12px, env(safe-area-inset-top), env(safe-area-inset-bottom))) !important;
+  }
+}
+@media (max-width: 767px), (pointer: coarse) {
+  .ouj-date-popover { width: min(360px, calc(100vw - 2 * max(12px, env(safe-area-inset-left), env(safe-area-inset-right)))); }
+  .ouj-calendar-grid { border-spacing: 0 2px; }
+  .ouj-date-dialog { padding: 8px clamp(2px, calc((100vw - 334px) / 2), 12px); }
+  .ouj-calendar-day, .ouj-clock-option, .ouj-date-icon, .ouj-date-text-button {
+    min-block-size: var(--ouj-touch-target, 44px);
+    min-inline-size: var(--ouj-touch-target, 44px);
+  }
+  .ouj-date-segment:not([data-type="literal"]) {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: var(--ouj-touch-target, 44px);
+    min-block-size: var(--ouj-touch-target, 44px);
+  }
+  .ouj-clock-grid { grid-template-columns: repeat(auto-fit, minmax(var(--ouj-touch-target, 44px), 1fr)); }
+}
+/* Seven 44px day cells need 308px before borders and padding. */
+@media (max-width: 340px) {
+  .ouj-date-popover:has(.ouj-calendar-grid) { width: calc(100vw - 2 * max(2px, env(safe-area-inset-left), env(safe-area-inset-right))); }
+  .ouj-date-popover:has(.ouj-calendar-grid) .ouj-date-dialog { padding-inline: 2px; }
 }
 :is(.ouj-date-icon, .ouj-date-text-button, .ouj-clock-option)[data-focus-visible], .ouj-calendar-day[data-focus-visible] { outline: 2px solid var(--color-accent-600); outline-offset: 1px; }
 @media (prefers-reduced-transparency: reduce) { .ouj-date-popover { background: var(--ouj-surface); backdrop-filter: none; -webkit-backdrop-filter: none; } }
