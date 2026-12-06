@@ -25,8 +25,8 @@
     "semantic_hash": ""
   },
   "client/src/App.jsx": {
-    "mtime": 1795954252.2473757,
-    "ast_hash": "2d3d1103c65b368659f7dc55449b49ce",
+    "mtime": 1796558092.3191495,
+    "ast_hash": "cd1ad9a68ebbdf863820004c5380cb1f",
     "semantic_hash": ""
   },
   "client/src/api/appMetaApi.js": {
@@ -2850,8 +2850,8 @@
     "semantic_hash": ""
   },
   "DESIGN.md": {
-    "mtime": 1795952813.8814962,
-    "ast_hash": "8650d97cbb6ae179ad22d14daa9d00e1",
+    "mtime": 1796559325.2239819,
+    "ast_hash": "39a4e38f4ec1856c2542f59b64ecb64a",
     "semantic_hash": ""
   },
   "README.fa_IR.md": {
@@ -2880,8 +2880,8 @@
     "semantic_hash": ""
   },
   "client/index.html": {
-    "mtime": 1795952633.9182076,
-    "ast_hash": "4576ec25b456623cc23fc882636d9b74",
+    "mtime": 1796558092.4234986,
+    "ast_hash": "3cf7bfee9dd409874677073c3784dfe1",
     "semantic_hash": ""
   },
   "docker-compose.yaml": {

@@ -42,10 +42,31 @@
   --owj-brand-secondary: #01ae9b;
   --owj-mobile-content-max: 30rem;
   --owj-touch-target: max(44px, 2.75rem);
+  --owj-control-height: 2.75rem;
+  --owj-space-1: .25rem;
+  --owj-space-2: .5rem;
+  --owj-space-3: .75rem;
+  --owj-space-4: 1rem;
+  --owj-space-6: 1.5rem;
+  --owj-space-8: 2rem;
+  --owj-radius-small: .5rem;
   --owj-radius-control: .75rem;
   --owj-radius-panel: 1rem;
+  --owj-radius-pill: 999px;
+  --owj-icon-small: 1rem;
+  --owj-icon-medium: 1.25rem;
+  --owj-icon-large: 1.5rem;
+  --owj-shadow-small: 0 1px 2px rgb(27 24 35 / 8%);
+  --owj-shadow-panel: 0 16px 36px -28px rgb(27 24 35 / 32%);
   --owj-motion-fast: 150ms;
+  --owj-motion-normal: 220ms;
+  --owj-motion-ease: cubic-bezier(.2, .8, .2, 1);
   --owj-focus-ring: 0 0 0 3px rgb(1 174 155 / 32%);
+  --owj-z-dropdown: 300;
+  --owj-z-sticky: 400;
+  --owj-z-modal-backdrop: 500;
+  --owj-z-modal: 600;
+  --owj-z-toast: 700;
 
   --ouj-mobile-content-max: var(--owj-mobile-content-max);
   --ouj-touch-target: var(--owj-touch-target);
@@ -61,6 +82,16 @@
   --ouj-shadow: 0 12px 44px -24px rgb(45 27 66 / 24%);
   --ouj-chat-canvas: #f6f5f9;
   --ouj-selection: rgb(102 48 141 / 18%);
+  --owj-color-canvas: var(--ouj-canvas);
+  --owj-color-surface: var(--ouj-surface);
+  --owj-color-surface-muted: #f0eff5;
+  --owj-color-border: #e4e1eb;
+  --owj-color-text: #1b1823;
+  --owj-color-text-muted: #5e566d;
+  --owj-color-success: #14785f;
+  --owj-color-warning: #a9661b;
+  --owj-color-danger: #b6404b;
+  --owj-color-info: #24568a;
 }
 .dark {
   --ouj-canvas: #110f18;
@@ -70,6 +101,12 @@
   --ouj-shadow: 0 16px 48px -28px rgb(0 0 0 / 60%);
   --ouj-chat-canvas: #15121c;
   --ouj-selection: rgb(175 128 201 / 30%);
+  --owj-color-surface-muted: #2b2635;
+  --owj-color-border: #474052;
+  --owj-color-text: #f8f8fb;
+  --owj-color-text-muted: #ccc7d7;
+  --owj-shadow-small: 0 1px 2px rgb(0 0 0 / 28%);
+  --owj-shadow-panel: 0 18px 42px -26px rgb(0 0 0 / 64%);
 }
 
 @utility ouj-glass {
