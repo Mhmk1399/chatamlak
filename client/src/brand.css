@@ -36,13 +36,24 @@
 }
 
 :root {
-  --ouj-mobile-content-max: 30rem;
-  --ouj-touch-target: max(44px, 2.75rem);
+  /* Owj Platform UI Foundation v1. The ouj-* names remain the Chat API while
+     these semantic aliases keep the three products visually compatible. */
+  --owj-brand-primary: #66308d;
+  --owj-brand-secondary: #01ae9b;
+  --owj-mobile-content-max: 30rem;
+  --owj-touch-target: max(44px, 2.75rem);
+  --owj-radius-control: .75rem;
+  --owj-radius-panel: 1rem;
+  --owj-motion-fast: 150ms;
+  --owj-focus-ring: 0 0 0 3px rgb(1 174 155 / 32%);
+
+  --ouj-mobile-content-max: var(--owj-mobile-content-max);
+  --ouj-touch-target: var(--owj-touch-target);
   --ouj-viewport-height: 100dvh;
   --ouj-viewport-top: 0px;
   --ouj-chat-safe-top: max(0px, calc(env(safe-area-inset-top, 0px) - var(--install-bar-height, 0px)));
-  --ouj-primary: #66308d;
-  --ouj-secondary: #01ae9b;
+  --ouj-primary: var(--owj-brand-primary);
+  --ouj-secondary: var(--owj-brand-secondary);
   --ouj-canvas: #f8f8fb;
   --ouj-surface: #ffffff;
   --ouj-glass: rgb(255 255 255 / 85%);
@@ -70,6 +81,30 @@
 }
 
 .ouj-shell { background: var(--ouj-canvas); }
+.ouj-skip-link {
+  position: fixed;
+  inset-block-start: max(.5rem, env(safe-area-inset-top, 0px));
+  inset-inline-start: max(.5rem, env(safe-area-inset-left, 0px));
+  z-index: 1400;
+  display: inline-flex;
+  min-block-size: var(--ouj-touch-target);
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--color-accent-500);
+  border-radius: var(--owj-radius-control);
+  padding: .625rem 1rem;
+  background: var(--ouj-surface);
+  color: var(--color-brand-700);
+  box-shadow: var(--ouj-shadow);
+  font-size: .875rem;
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(calc(-100% - 1rem));
+  transition: transform var(--owj-motion-fast) ease;
+}
+.dark .ouj-skip-link { color: var(--color-brand-200); }
+.ouj-skip-link:focus-visible { transform: translateY(0); outline: none; }
+#main-content:focus { outline: none; }
 .ouj-auth-shell {
   background: radial-gradient(ellipse at 85% 15%, rgb(102 48 141 / 7%), transparent 48%),
     radial-gradient(ellipse at 10% 90%, rgb(1 174 155 / 6%), transparent 42%), var(--ouj-canvas);

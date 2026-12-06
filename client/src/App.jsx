@@ -989,6 +989,9 @@ export default function App() {
 
   return (
     <div className={appShellClass} style={appContainerStyle}>
+      <a className="ouj-skip-link" href="#main-content">
+        {locale === 'fa' ? 'رفتن به محتوای اصلی' : 'Skip to main content'}
+      </a>
       <div
         className={
           isAuthRoute
@@ -1063,7 +1066,11 @@ export default function App() {
             </header>
           ) : null}
 
-          <main className={isAuthRoute ? 'flex flex-1 items-center justify-center px-1 py-6 sm:mt-0 sm:px-0 sm:py-8' : 'flex min-h-0 flex-1'}>
+          <main
+            id="main-content"
+            tabIndex={-1}
+            className={isAuthRoute ? 'flex flex-1 items-center justify-center px-1 py-6 sm:mt-0 sm:px-0 sm:py-8' : 'flex min-h-0 flex-1'}
+          >
             <Suspense
               fallback={
                 <RouteLoadingFallback
