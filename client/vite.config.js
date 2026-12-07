@@ -33,7 +33,7 @@ export default defineConfig(({ mode }) => {
     envDir: "..",
     envPrefix: ["APP_", "CHAT_", "FILE_", "MESSAGE_", "ACCOUNT_", "SIGN_"],
     build: {
-      chunkSizeWarningLimit: 800,
+      chunkSizeWarningLimit: 500,
       rollupOptions: {
         output: {
           codeSplitting: {
@@ -41,6 +41,9 @@ export default defineConfig(({ mode }) => {
             includeDependenciesRecursively: false,
             groups: [
               { name: "react-core", test: /\/node_modules\/(?:react|react-dom|scheduler)\//, priority: 40 },
+              { name: "emoji-data", test: /\/node_modules\/emoji-picker-react\/dist\/data\//, priority: 36 },
+              { name: "emoji-runtime-core", test: /\/node_modules\/emoji-picker-react\/dist\/esm\/chunks\/chunk-ZOAKI5M6\.mjs$/, priority: 35 },
+              { name: "emoji-runtime-ui", test: /\/node_modules\/emoji-picker-react\/dist\/esm\/chunks\/chunk-R7XJISCB\.mjs$/, priority: 34 },
               { name: "date-controls", test: /\/node_modules\/(?:react-aria(?:-components)?|react-stately|@react-aria|@react-stately|@react-types|@internationalized)\//, priority: 30 },
               { name: "icons", test: /\/node_modules\/lucide-react\//, priority: 20 },
               { name: "emoji-picker", test: /\/node_modules\/(?:emoji-picker-react|shipstyles)\//, priority: 20 },

@@ -2,6 +2,7 @@ import { faUi } from "./fa-ui.js";
 import { faSettings } from "./fa-settings.js";
 import { faErrors } from "./fa-errors.js";
 export const fa = {
+  "Loading media…": "در حال بارگذاری رسانه…",
   "{count} member": "{count} عضو", "{count} members": "{count} عضو",
   "Unable to remove this queued message. Try again.": "حذف پیام از صف انجام نشد. دوباره تلاش کنید.",
   "Failed to send": "ارسال ناموفق", "Waiting to send": "در انتظار ارسال",

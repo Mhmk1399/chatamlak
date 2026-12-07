@@ -19,7 +19,7 @@ import UserMenuButton from "../header/UserMenuButton.jsx";
 import SidebarHeader from "../header/SidebarHeader.jsx";
 import ChatsListPanel from "../list/ChatsListPanel.jsx";
 import CallsPanel from "../../call/CallsPanel.jsx";
-import { MobileSettingsPanel } from "../../settings/index.js";
+import { MobileSettingsPanel } from "../../settings/panels/MobileSettingsPanel.jsx";
 
 function preferredScrollBehavior() {
   if (typeof window === "undefined") return "auto";

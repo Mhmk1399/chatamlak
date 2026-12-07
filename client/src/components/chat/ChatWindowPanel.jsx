@@ -4,6 +4,8 @@ import ChatHeaderActions from "./ChatHeaderActions.jsx";
 import ChatWallpaper from "../common/ChatWallpaper.jsx";
 import MessageEngagement from "./tools/MessageEngagement.jsx";
 import {
+  Suspense,
+  lazy,
   useCallback,
   useEffect,
   useMemo,
@@ -25,14 +27,11 @@ import Avatar from "../common/Avatar.jsx";
 import UserRoleBadge from "../common/UserRoleBadge.jsx";
 import VerifiedBadge from "../common/VerifiedBadge.jsx";
 import Tooltip from "../common/Tooltip.jsx";
-import {
-  FocusedMediaModal,
-  MessageComposer,
-  MessageItem,
-  MessageTimeline,
-  useFocusedMedia,
-  useFloatingDayChip,
-} from "./index.js";
+import { MessageComposer } from "./messages/MessageComposer.jsx";
+import { MessageItem } from "./messages/MessageItem.jsx";
+import { MessageTimeline } from "./messages/MessageTimeline.jsx";
+import { useFocusedMedia } from "../../hooks/chat/useFocusedMedia.js";
+import { useFloatingDayChip } from "../../hooks/chat/useFloatingDayChip.js";
 import ContextMenuSurface from "../context-menu/ContextMenuSurface.jsx";
 import { CACHE_STORES } from "../../utils/cacheDb.js";
 import {
@@ -43,6 +42,12 @@ import {
   readIdbCache,
 } from "../../utils/chatCache.js";
 import { isCallSupported } from "../../utils/callCapabilities.js";
+
+const loadFocusedMediaModal = () =>
+  import("./media/FocusedMediaModal.jsx").then((module) => ({
+    default: module.FocusedMediaModal,
+  }));
+const FocusedMediaModal = lazy(loadFocusedMediaModal);
 
 export default function ChatWindowPanel({
   mobileTab = "chat",
@@ -1482,7 +1487,11 @@ export default function ChatWindowPanel({
         </button>
       ) : null}
 
-      <FocusedMediaModal
+      {focusedMedia && <Suspense fallback={
+        <div className="fixed inset-0 z-320 grid place-items-center bg-black/70 text-sm font-semibold text-white" role="status" aria-live="polite">
+          {localize("Loading media…")}
+        </div>
+      }><FocusedMediaModal
         focusedMedia={focusedMedia}
         isDesktop={isDesktop}
         focusVisible={focusVisible}
@@ -1510,7 +1519,7 @@ export default function ChatWindowPanel({
         formatSeconds={formatSeconds}
         focusExpiryWarning={focusExpiryWarning}
         getFocusAspectRatio={getFocusAspectRatio}
-      />
+      /></Suspense>}
     </section>
   );
 }

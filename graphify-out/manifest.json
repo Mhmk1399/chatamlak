@@ -155,8 +155,8 @@
     "semantic_hash": ""
   },
   "client/src/components/chat/ChatWindowPanel.jsx": {
-    "mtime": 1795953583.6220276,
-    "ast_hash": "e7f1aea6c292e65a429c5c60219fc1be",
+    "mtime": 1796562036.3917131,
+    "ast_hash": "a5dc49aa394cd53dba4762c16947418a",
     "semantic_hash": ""
   },
   "client/src/components/chat/index.js": {
@@ -375,8 +375,8 @@
     "semantic_hash": ""
   },
   "client/src/components/settings/index.js": {
-    "mtime": 1794035702.605498,
-    "ast_hash": "a5787511953ddb3fb841660629e2d8a7",
+    "mtime": 1796562036.2946224,
+    "ast_hash": "b3b39bf51c15463d22d0d19489f02dec",
     "semantic_hash": ""
   },
   "client/src/components/settings/menus/SettingsMenuActions.jsx": {
@@ -435,8 +435,8 @@
     "semantic_hash": ""
   },
   "client/src/components/sidebar/layout/ChatSidebar.jsx": {
-    "mtime": 1793785960.3300092,
-    "ast_hash": "6b3732fd60b467b5c7c47921328424a7",
+    "mtime": 1796562036.2693553,
+    "ast_hash": "312714b341dc6673289888846b09d7c4",
     "semantic_hash": ""
   },
   "client/src/components/sidebar/list/ChatsListPanel.jsx": {
@@ -575,8 +575,8 @@
     "semantic_hash": ""
   },
   "client/src/i18n/fa.js": {
-    "mtime": 1794210921.5025003,
-    "ast_hash": "d6fb0e9c501b2b13e2783ba9ba3999e4",
+    "mtime": 1796563819.0397007,
+    "ast_hash": "02c78711cb793c866b6d82152b6d3dc1",
     "semantic_hash": ""
   },
   "client/src/i18n/locale.js": {
@@ -615,8 +615,8 @@
     "semantic_hash": ""
   },
   "client/src/pages/ChatPage.jsx": {
-    "mtime": 1795864224.463426,
-    "ast_hash": "642e50f03d45a79f2f9e1c32d2191642",
+    "mtime": 1796562148.7427204,
+    "ast_hash": "1018e64448ef0f7b72cc5a9491f1bdef",
     "semantic_hash": ""
   },
   "client/src/pages/InvitePage.jsx": {
@@ -1195,8 +1195,8 @@
     "semantic_hash": ""
   },
   "client/vite.config.js": {
-    "mtime": 1793796753.3880148,
-    "ast_hash": "0f613e7276dd049858f9b70c01f485eb",
+    "mtime": 1796562036.4302812,
+    "ast_hash": "88923fe5d62cf1c1244791474150069d",
     "semantic_hash": ""
   },
   "client/vitest.config.js": {
@@ -3835,8 +3835,8 @@
     "semantic_hash": ""
   },
   "client/src/components/chat/ChatHeaderActions.jsx": {
-    "mtime": 1795602490.2815094,
-    "ast_hash": "a52803109a7237d3c0b70c3aac99139b",
+    "mtime": 1796562148.7442384,
+    "ast_hash": "4fa956846381875f8e186e0ae0250d22",
     "semantic_hash": ""
   },
   "client/src/components/chat/ChatLayout.jsx": {
@@ -4797,6 +4797,11 @@
   "client/src/components/chat/business/supervisorReport.js": {
     "mtime": 1795891348.637452,
     "ast_hash": "6b208ef2a76d446ae9bfa55c50b0d3ef",
+    "semantic_hash": ""
+  },
+  "client/test/utils/bundleBoundaries.test.js": {
+    "mtime": 1796562148.7449782,
+    "ast_hash": "f1c5cd3becfa45876627f44a65287ba8",
     "semantic_hash": ""
   }
 }

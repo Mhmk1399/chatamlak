@@ -37,9 +37,7 @@ import { readChatDraft } from "../utils/chatDrafts.js";
 import MobileTabMenu from "../components/navigation/MobileTabMenu.jsx";
 import ChatWindowPanel from "../components/chat/ChatWindowPanel.jsx";
 import ChatLayout from "../components/chat/ChatLayout.jsx";
-import { CallScreen } from "../components/call/CallScreen.jsx";
 import { ChatSidebar } from "../components/sidebar/index.js";
-import AppContextMenu from "../components/context-menu/AppContextMenu.jsx";
 import { useAppContextMenu } from "../components/context-menu/useAppContextMenu.js";
 import { CHAT_PAGE_CONFIG } from "../settings/chatPageConfig.js";
 import { getAvatarInitials } from "../utils/avatarInitials.js";
@@ -205,6 +203,12 @@ const loadNotificationsSettingsModal = () =>
   );
 const loadWhatsNewModal = () =>
   import("../components/modals/WhatsNewModal.jsx");
+const loadCallScreen = () =>
+  import("../components/call/CallScreen.jsx").then((module) => ({
+    default: module.CallScreen,
+  }));
+const loadAppContextMenu = () =>
+  import("../components/context-menu/AppContextMenu.jsx");
 
 const ChatProfileModal = lazy(loadChatProfileModal);
 const DeleteChatsModal = lazy(loadDeleteChatsModal);
@@ -218,6 +222,8 @@ const NewGroupModal = lazy(loadNewGroupModal);
 const DesktopSettingsModal = lazy(loadDesktopSettingsModal);
 const NotificationsSettingsModal = lazy(loadNotificationsSettingsModal);
 const WhatsNewModal = lazy(loadWhatsNewModal);
+const CallScreen = lazy(loadCallScreen);
+const AppContextMenu = lazy(loadAppContextMenu);
 const ChatToolsDialog = lazy(
   () => import("../components/chat/tools/ChatToolsDialog.jsx"),
 );
@@ -1355,7 +1361,11 @@ function ChatPageView({ model }) {
           />
 
           {callState !== "idle" && (
-            <CallScreen
+            <Suspense fallback={
+              <div className="fixed inset-0 z-320 grid place-items-center bg-slate-950/90 text-sm font-semibold text-white" role="status" aria-live="polite">
+                {localize("Connecting")}
+              </div>
+            }><CallScreen
               callState={callState}
               callEndReason={callEndReason}
               isCallClosing={isCallClosing}
@@ -1381,7 +1391,7 @@ function ChatPageView({ model }) {
               onToggleMute={toggleMute}
               onToggleCamera={toggleCamera}
               onToggleSpeaker={toggleSpeaker}
-            />
+            /></Suspense>
           )}
 
           <MobileTabMenu
@@ -1764,7 +1774,9 @@ function ChatPageView({ model }) {
               />
             </Suspense>
           )}
-          <AppContextMenu menu={contextMenu} onClose={closeContextMenu} />
+          {contextMenu && <Suspense fallback={null}>
+            <AppContextMenu menu={contextMenu} onClose={closeContextMenu} />
+          </Suspense>}
         </ChatLayout>
       </MessagingContext.Provider>
     </ChatAppearanceContext.Provider>

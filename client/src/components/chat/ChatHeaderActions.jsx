@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useId, useRef, useState } from "react";
 import { Archive, CirclePlus, EllipsisVertical, Folder, ImageIcon, Info, Languages, Phone, Pin, Search, Settings, Trash, Users, Video, Volume2, VolumeX } from "../../icons/lucide.js";
 import { getLocale, setLocale, t, useLocale } from "../../i18n/locale.js";
 import { useMessagingContext } from "../../hooks/chat/useMessagingTools.js";
 import AnchoredMenu from "../common/AnchoredMenu.jsx";
 import Tooltip from "../common/Tooltip.jsx";
-import CrmTaskModal from "../modals/CrmTaskModal.jsx";
+
+const CrmTaskModal = lazy(() => import("../modals/CrmTaskModal.jsx"));
 
 const iconButton = "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-500 transition hover:bg-brand-50 hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-40 dark:text-slate-300 dark:hover:bg-brand-500/10 dark:hover:text-brand-200";
 const menuButton = "flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-2 text-start text-sm font-medium text-slate-700 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-40 dark:text-slate-100 dark:hover:bg-brand-500/10";
@@ -48,5 +49,5 @@ export default function ChatHeaderActions({ onVoiceCall, onVideoCall, voiceDisab
       {options.map(([label, Icon, action, disabled, hint]) => <button key={label} type="button" role="menuitem" disabled={disabled} title={hint} onClick={() => choose(action)}
         className={`${menuButton} ${label === "Delete chat" ? "text-rose-600 dark:text-rose-300" : ""}`}><Icon size={19} className="shrink-0" /><span>{t(label)}</span></button>)}
     </AnchoredMenu>}
-  </div><CrmTaskModal open={crmOpen} conversationId={context?.activeChatId} onClose={() => setCrmOpen(false)} /></>;
+  </div>{crmOpen && <Suspense fallback={null}><CrmTaskModal open={crmOpen} conversationId={context?.activeChatId} onClose={() => setCrmOpen(false)} /></Suspense>}</>;
 }
