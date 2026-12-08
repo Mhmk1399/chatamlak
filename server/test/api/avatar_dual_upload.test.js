@@ -147,6 +147,14 @@ describe("Dual Avatar Upload (Presigned & Multipart S3)", () => {
   }
 
   describe("POST /api/profile/avatar", () => {
+    test("keeps the previous profile photo if updating the account fails", async () => {
+      const appObj = createTestApp({ updateUserProfile: vi.fn().mockRejectedValue(new Error("database unavailable")) });
+      const res = await request(appObj.app).post("/api/profile/avatar")
+        .set("Cookie", [`sid=${sessionToken}`])
+        .send({ currentUsername: "alice", avatarUrl: "/api/uploads/avatars/avatar-direct-123.png" });
+      expect(res.status).toBe(500);
+      expect(removeAvatarByUrlMock).not.toHaveBeenCalled();
+    });
     test("accepts presigned avatarUrl in JSON body and updates profile", async () => {
       const appObj = createTestApp();
       const res = await request(appObj.app)
@@ -206,6 +214,44 @@ describe("Dual Avatar Upload (Presigned & Multipart S3)", () => {
   });
 
   describe("POST /api/chats/group/:chatId/avatar", () => {
+    test("keeps the previous group photo if the database update fails", async () => {
+      const appObj = createTestApp({ updateGroupChat: vi.fn().mockRejectedValue(new Error("database unavailable")) });
+      const res = await request(appObj.app).post(`/api/chats/group/${CHAT_ID}/avatar`)
+        .set("Cookie", [`sid=${sessionToken}`])
+        .send({ username: "alice", avatarUrl: "/api/uploads/avatars/avatar-group-123.png" });
+      expect(res.status).toBe(500);
+      expect(removeAvatarByUrlMock).not.toHaveBeenCalled();
+    });
+    test("allows the channel owner to upload a channel avatar", async () => {
+      const updateChannelChat = vi.fn();
+      const appObj = createTestApp({
+        findChatById: () => ({ id: CHAT_ID, name: "Channel", type: "channel", group_avatar_url: null }),
+        updateChannelChat,
+      });
+      const res = await request(appObj.app)
+        .post(`/api/chats/group/${CHAT_ID}/avatar`)
+        .set("Cookie", [`sid=${sessionToken}`])
+        .field("username", "alice")
+        .attach("avatar", Buffer.from("image-bytes"), { filename: "channel.png", contentType: "image/png" });
+      expect(res.status).toBe(200);
+      expect(updateChannelChat).toHaveBeenCalledWith(CHAT_ID, expect.objectContaining({ groupAvatarUrl: "/api/uploads/avatars/avatar-stored-123.png" }));
+    });
+
+    test("prevents a non-owner from changing a channel avatar", async () => {
+      const updateChannelChat = vi.fn();
+      const appObj = createTestApp({
+        findChatById: () => ({ id: CHAT_ID, name: "Channel", type: "channel" }),
+        listChatMembers: () => [{ id: ALICE_ID, role: "member" }],
+        updateChannelChat,
+      });
+      const res = await request(appObj.app)
+        .post(`/api/chats/group/${CHAT_ID}/avatar`)
+        .set("Cookie", [`sid=${sessionToken}`])
+        .send({ username: "alice", avatarUrl: "/api/uploads/avatars/avatar-group-123.png" });
+      expect(res.status).toBe(403);
+      expect(updateChannelChat).not.toHaveBeenCalled();
+    });
+
     test("accepts presigned avatarUrl in JSON body and updates group avatar", async () => {
       const appObj = createTestApp();
       const res = await request(appObj.app)

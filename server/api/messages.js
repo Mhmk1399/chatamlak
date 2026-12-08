@@ -251,7 +251,7 @@ function registerMessageRoutes(app, deps) {
           durationSeconds: Number.isFinite(Number(file.duration_seconds))
             ? Number(file.duration_seconds)
             : null,
-          expiresAt: file.expires_at || null,
+          expiresAt: Number(getSetting("MESSAGE_FILE_RETENTION")) > 0 ? file.expires_at || null : null,
         },
       ];
     });
@@ -400,7 +400,7 @@ function registerMessageRoutes(app, deps) {
         durationSeconds: Number.isFinite(Number(file.duration_seconds))
           ? Number(file.duration_seconds)
           : null,
-        expiresAt: file.expires_at || null,
+        expiresAt: Number(getSetting("MESSAGE_FILE_RETENTION")) > 0 ? file.expires_at || null : null,
         thumbStorageKey: thumbKey || null,
         thumbUrl: thumbUrl || null,
         url: fileUrl,
@@ -410,6 +410,7 @@ function registerMessageRoutes(app, deps) {
     const enriched = normalizedMessages
       .map((message) => ({
         ...message,
+        expires_at: Number(getSetting("MESSAGE_TEXT_RETENTION")) > 0 ? message.expires_at || null : null,
         clientRequestId: message.client_request_id || null,
         read_by_me:
           isMessageAuthoredByUser(message, user.id) ||
@@ -421,7 +422,7 @@ function registerMessageRoutes(app, deps) {
         ...message,
         expiresAt:
           Array.isArray(message.files) && message.files.length === 0
-            ? message.expires_at || null
+            ? Number(getSetting("MESSAGE_TEXT_RETENTION")) > 0 ? message.expires_at || null : null
             : null,
       }))
       .filter((message) => {
@@ -1816,8 +1817,9 @@ function registerMessageRoutes(app, deps) {
       if (priorId) {
         const prior = await findMessageById(priorId);
         if (!sharesListing(prior?.listingCard, ref)) return res.status(409).json({ error: "This request was already used for another message." });
-        const visible = !prior.hidden_everyone_at && (!prior.expires_at || Date.parse(prior.expires_at) > Date.now());
-        return res.json({ id: priorId, expiresAt: prior.expires_at || null, deduped: true, ...(visible && { listingCard: prior.listingCard }) });
+        const retentionEnabled = Number(getSetting("MESSAGE_TEXT_RETENTION")) > 0;
+        const visible = !prior.hidden_everyone_at && (!retentionEnabled || !prior.expires_at || Date.parse(prior.expires_at) > Date.now());
+        return res.json({ id: priorId, expiresAt: retentionEnabled ? prior.expires_at || null : null, deduped: true, ...(visible && { listingCard: prior.listingCard }) });
       }
       listingCard = await readOwnedListing(deps.crmTaskClient, session.crm_actor_authorization, ref);
       bodyText = listingPreview(listingCard);

@@ -437,7 +437,7 @@ function registerChatRoutes(app, deps) {
         durationSeconds: Number.isFinite(Number(file.duration_seconds))
           ? Number(file.duration_seconds)
           : null,
-        expiresAt: file.expires_at || null,
+        expiresAt: Number(getSetting("MESSAGE_FILE_RETENTION")) > 0 ? file.expires_at || null : null,
         thumbStorageKey: thumbKey || null,
         thumbUrl: thumbUrl || null,
         url: fileUrl,
@@ -1544,10 +1544,6 @@ function registerChatRoutes(app, deps) {
         }
       }
 
-      if (String(chat.group_avatar_url || "").trim() && chat.group_avatar_url !== avatarUrl) {
-        removeAvatarByUrl(chat.group_avatar_url);
-      }
-
       const updateFn = chat.type === "channel" ? updateChannelChat : updateGroupChat;
       await resolveMaybePromise(
         updateFn(chatId, {
@@ -1558,6 +1554,9 @@ function registerChatRoutes(app, deps) {
           groupAvatarUrl: avatarUrl,
         }),
       );
+      if (String(chat.group_avatar_url || "").trim() && chat.group_avatar_url !== avatarUrl) {
+        removeAvatarByUrl(chat.group_avatar_url);
+      }
       const fileName = path.basename(avatarUrl);
       if (fileName && typeof removePendingPresignedUploads === "function") {
         const rawRemoved = removePendingPresignedUploads([
@@ -1614,9 +1613,6 @@ function registerChatRoutes(app, deps) {
         .json({ error: `Only ${label} owner can update ${label} avatar.` });
     }
 
-    if (String(chat.group_avatar_url || "").trim()) {
-      removeAvatarByUrl(chat.group_avatar_url);
-    }
     const updateFn = chat.type === "channel" ? updateChannelChat : updateGroupChat;
     await resolveMaybePromise(
       updateFn(chatId, {
@@ -1627,6 +1623,9 @@ function registerChatRoutes(app, deps) {
         groupAvatarUrl: null,
       }),
     );
+    if (String(chat.group_avatar_url || "").trim()) {
+      removeAvatarByUrl(chat.group_avatar_url);
+    }
     emitChatListChangedToChatParticipants(chatId);
 
     return res.json({

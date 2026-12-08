@@ -129,7 +129,7 @@ export const SETTING_DEFS = [
       "Automatically delete uploaded message files after certain days.",
     group: "retention",
     envKey: "MESSAGE_FILE_RETENTION",
-    defaultVal: 7,
+    defaultVal: 0,
     min: 1,
     max: 3650,
     nullable: true, // 0 means disabled

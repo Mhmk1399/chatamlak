@@ -36,6 +36,7 @@ import { createSupportRuntime } from "./lib/supportRuntime.js";
 import { createNativeWebAuthRuntime } from "./lib/nativeWebAuthRuntime.js";
 import { createGuestLinkRuntime } from "./lib/guestLinkRuntime.js";
 import { createCrmTaskClient } from "./lib/crmTaskClient.js";
+import { createWebServiceRequestVerifier } from "./lib/webServiceAuth.js";
 import { createRemoteChannelManager } from "./lib/remoteChannels.js";
 import { initAutoAddWorker } from "./lib/workers/autoAddWorker.js";
 import { ensureLocalWorkerRunning } from "./lib/localWorkerManager.js";
@@ -81,6 +82,7 @@ import {
   hideMessageForUser,
   findUserById,
   findUserByUsername,
+  findPlatformIdentityLinkByWebUserId,
   getMessageReadCounts,
   getMessageAuthors,
   getMessageReadByUser,
@@ -817,6 +819,9 @@ const supportRuntime = createSupportRuntime({
   createOrReuseMessage,
   emitChatEvent,
 });
+const verifyWebServiceRequest = createWebServiceRequestVerifier({
+  secret: process.env.OWJ_WEB_TO_CHAT_SERVICE_SECRET,
+});
 const guestLinkRuntime = createGuestLinkRuntime({
   env: process.env,
   appEnv,
@@ -956,6 +961,7 @@ registerUploadRoutes(app, {
 const apiDeps = {
   ...nativeWebAuthRuntime.apiDeps,
   ...supportRuntime.apiDeps,
+  verifyWebServiceRequest,
   startGuestHistoryLink: guestLinkRuntime.start,
   completeGuestHistoryLink: guestLinkRuntime.complete,
   crmTaskClient,
@@ -1062,6 +1068,7 @@ const apiDeps = {
   findMessageById,
   findUserById,
   findUserByUsername,
+  findPlatformIdentityLinkByWebUserId,
   fs,
   getCachedMembers,
   getMessageReadCounts,
@@ -1069,6 +1076,7 @@ const apiDeps = {
   getMessageReadByUser,
   getMessages,
   getFirstUnreadMessage,
+  getTotalUnreadCount,
   getOnlineCount: () => presenceTracker.getOnlineCount(),
   getRemoteChannelProviderState,
   getRemoteChannelQueueSummary,

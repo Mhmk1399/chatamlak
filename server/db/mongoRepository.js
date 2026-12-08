@@ -45,7 +45,7 @@ export async function addEligibleChatMemberships(repository, userId, chatIds = [
   return addedChatIds;
 }
 
-export function createMongoRepository({ db, client, encryption = storageEncryption }) {
+export function createMongoRepository({ db, client, encryption = storageEncryption, getSetting = () => 1 }) {
   const s = createMongoStore({ db, client });
   const R = { store: s };
   async function removeSessionDeviceLabels(filter) {
@@ -76,7 +76,7 @@ export function createMongoRepository({ db, client, encryption = storageEncrypti
   };
   async function visibleFilter(userId, chatId, extra = {}) {
     const hidden = userId ? await s.many("hidden_chat_messages", { user_id: userId }, { projection: { message_id: 1 } }) : [];
-    return and(chatId ? { chat_id: chatId } : {}, { hidden_everyone_at: null }, alive(), hidden.length ? { id: { $nin: hidden.map((row) => row.message_id) } } : {}, extra);
+    return and(chatId ? { chat_id: chatId } : {}, { hidden_everyone_at: null }, Number(getSetting("MESSAGE_TEXT_RETENTION")) > 0 ? alive() : {}, hidden.length ? { id: { $nin: hidden.map((row) => row.message_id) } } : {}, extra);
   }
   async function hydrateMessages(rows, userId) {
     if (!rows.length) return [];
@@ -545,7 +545,7 @@ export function createMongoRepository({ db, client, encryption = storageEncrypti
   });
   Object.assign(R, createRemoteRepository(s, R));
   Object.assign(R, createAdminRepository(s, R));
-  R.messagingDb = createMessagingRepository(s, R, encryption, visibleFilter);
+  R.messagingDb = createMessagingRepository(s, R, encryption, visibleFilter, getSetting);
   Object.assign(R, createPlatformIdentityRepository(s));
   R.provisionNativeWebUser = async ({ webUserId } = {}) => {
     const subject = String(webUserId || "").trim();

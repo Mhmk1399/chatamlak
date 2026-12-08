@@ -6,7 +6,8 @@ import { ensureMongoSchema, COLLECTION_KEYS } from '../../db/mongoSchema.js';
 import { ensureMongoMediaJobSchema } from '../../db/mongoMediaJobs.js';
 import { createMongoRepository } from '../../db/mongoRepository.js';
 
-let replica, client;
+let replica;
+export let client;
 export let db, R;
 export let testUri;
 export const alice = crypto.randomUUID(), bob = crypto.randomUUID();

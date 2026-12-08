@@ -44,6 +44,18 @@ const operatorHeaders = (requestBuilder) =>
     .set("Cookie", "sid=admin-session")
     .set("x-ouj-chat-operator-token", TEST_OPERATOR_TOKEN);
 
+describe("GET /api/admin/system", () => {
+  test("reports MongoDB size and does not invent a size when its health probe fails", async () => {
+    const health = vi.fn().mockResolvedValueOnce({ storageSize: 12345 }).mockRejectedValueOnce(new Error("unavailable"));
+    const { app } = makeAdminApp({ mongoRepository: { health } });
+    const first = await request(app).get("/api/admin/system").set("Cookie", "sid=admin-session");
+    expect(first.body.storage.dbSizeBytes).toBe(12345);
+    const second = await request(app).get("/api/admin/system").set("Cookie", "sid=admin-session");
+    expect(second.body.storage.dbSizeBytes).toBeNull();
+    expect(second.body.storage.totalDataBytes).toBeNull();
+  });
+});
+
 describe("POST /api/admin/chats/:id/members", () => {
   test("creates and broadcasts a join system message for a newly added group member", async () => {
     const createMessage = vi.fn();

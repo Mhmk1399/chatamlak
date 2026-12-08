@@ -485,7 +485,7 @@ function registerAdminPanelRoutes(app, deps) {
     const effectiveDataDir = adminDataDir || nodePath.join(projectRootDir, "data");
 
     // DB file size
-    let dbSizeBytes = 0;
+    let dbSizeBytes = null;
     try {
       if (nodePath && fs) {
         const dbPath = nodePath.join(effectiveDataDir, "ouj-chat.db");
@@ -494,7 +494,7 @@ function registerAdminPanelRoutes(app, deps) {
     } catch {}
 
     // Uploads folder size (recursive, TTL-cached — see getCachedUploadsSizeBytes)
-    if (deps.mongoRepository) { try { dbSizeBytes = (await deps.mongoRepository.health()).storageSize; } catch { /* The service health probe reports connection errors. */ } }
+    if (deps.mongoRepository) { try { dbSizeBytes = (await deps.mongoRepository.health()).storageSize ?? null; } catch { dbSizeBytes = null; } }
     let uploadsSizeBytes = 0;
     try {
       if (nodePath && fs) {
@@ -534,7 +534,7 @@ function registerAdminPanelRoutes(app, deps) {
       storage: {
         dbSizeBytes,
         uploadsSizeBytes,
-        totalDataBytes: dbSizeBytes + uploadsSizeBytes,
+        totalDataBytes: dbSizeBytes === null || (deps.storageProvider?.type || process.env.STORAGE_DRIVER || "local") !== "local" ? null : dbSizeBytes + uploadsSizeBytes,
         diskTotalBytes,
         diskUsedBytes,
         diskFreeBytes,
@@ -1008,10 +1008,10 @@ function registerAdminPanelRoutes(app, deps) {
         return res.status(500).json({ error: "Unable to store avatar securely." });
       }
     }
+    await resolveMaybePromise(callAdminRun(dbKnex("users").where("id", userId).update({ avatar_url: avatarUrl })));
     if (String(user.avatar_url || "").trim() && user.avatar_url !== avatarUrl) {
       removeAvatarByUrl(user.avatar_url);
     }
-    await resolveMaybePromise(callAdminRun(dbKnex("users").where("id", userId).update({ avatar_url: avatarUrl })));
     adminSave();
     const fileName = path.basename(avatarUrl);
     if (fileName && typeof removePendingPresignedUploads === "function") {
@@ -1031,8 +1031,8 @@ function registerAdminPanelRoutes(app, deps) {
     const userId = req.params.id;
     const user = await resolveMaybePromise(findUserById(userId));
     if (!user) return res.status(404).json({ error: "User not found." });
-    if (String(user.avatar_url || "").trim()) removeAvatarByUrl(user.avatar_url);
     await resolveMaybePromise(callAdminRun(dbKnex("users").where("id", userId).update({ avatar_url: null })));
+    if (String(user.avatar_url || "").trim()) removeAvatarByUrl(user.avatar_url);
     adminSave();
     res.json({ ok: true, avatarUrl: null });
   });
@@ -1464,10 +1464,6 @@ function registerAdminPanelRoutes(app, deps) {
       }
     }
 
-    if (String(chat.group_avatar_url || "").trim() && chat.group_avatar_url !== avatarUrl) {
-      removeAvatarByUrl(chat.group_avatar_url);
-    }
-
     const updateFn = chat.type === "channel" ? updateChannelChat : updateGroupChat;
     await resolveMaybePromise(updateFn(chatId, {
       name: chat.name,
@@ -1476,6 +1472,9 @@ function registerAdminPanelRoutes(app, deps) {
       allowMemberInvites: Boolean(Number(chat.allow_member_invites || 0)),
       groupAvatarUrl: avatarUrl,
     }));
+    if (String(chat.group_avatar_url || "").trim() && chat.group_avatar_url !== avatarUrl) {
+      removeAvatarByUrl(chat.group_avatar_url);
+    }
     adminSave();
     const fileName = path.basename(avatarUrl);
     if (fileName && typeof removePendingPresignedUploads === "function") {
@@ -1498,9 +1497,6 @@ function registerAdminPanelRoutes(app, deps) {
     if (!chat || (chat.type !== "group" && chat.type !== "channel")) {
       return res.status(404).json({ error: "Chat not found." });
     }
-    if (String(chat.group_avatar_url || "").trim()) {
-      removeAvatarByUrl(chat.group_avatar_url);
-    }
     const updateFn = chat.type === "channel" ? updateChannelChat : updateGroupChat;
     await resolveMaybePromise(updateFn(chatId, {
       name: chat.name,
@@ -1509,6 +1505,9 @@ function registerAdminPanelRoutes(app, deps) {
       allowMemberInvites: Boolean(Number(chat.allow_member_invites || 0)),
       groupAvatarUrl: null,
     }));
+    if (String(chat.group_avatar_url || "").trim()) {
+      removeAvatarByUrl(chat.group_avatar_url);
+    }
     adminSave();
     emitChatEvent(chatId, { type: "chat_updated", chatId });
     res.json({ ok: true, avatarUrl: null });

@@ -54,9 +54,9 @@ export function createMongoFileJobs({ mongoRepository: R, storageProvider, fs, p
   return {
     chunkArray, computeExpiryIso, cleanupDeletedFiles: deleteUnusedFiles,
     async cleanupMissingMessageFiles() {
-      const files = await s.many("chat_message_files", { storage_driver: "local" });
-      const missing = files.filter((file) => file.stored_name && !fs.existsSync(path.join(uploadRootDir, path.basename(file.stored_name))));
-      return missing.length ? removeRelated(missing) : { deletedMessageIds: [], deletedByChat: new Map(), changed: false };
+      // A missing file may indicate a temporarily unavailable volume or an
+      // incomplete restore. Never delete its message while reading a chat.
+      return { deletedMessageIds: [], deletedByChat: new Map(), changed: false };
     },
     async cleanupExpiredMessageFiles() {
       if (!(Number(getSetting("MESSAGE_FILE_RETENTION")) > 0)) return { removedMessages: 0, removedFiles: 0 };

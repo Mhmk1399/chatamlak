@@ -191,12 +191,12 @@ describe("non-nullable int settings still reject 0", () => {
 // ─── resetSetting restores the correct default ───────────────────────────────
 
 describe("resetSetting — restores nullable int defaults", () => {
-  test("MESSAGE_FILE_RETENTION resets to defaultVal (7)", () => {
+  test("MESSAGE_FILE_RETENTION resets to defaultVal (0)", () => {
     const { dbRun, dbSave } = makeDbStubs();
     setSetting("MESSAGE_FILE_RETENTION", "0", dbRun, dbSave);
     expect(getSetting("MESSAGE_FILE_RETENTION")).toBe(0);
     resetSetting("MESSAGE_FILE_RETENTION", dbRun, dbSave);
-    expect(getSetting("MESSAGE_FILE_RETENTION")).toBe(7);
+    expect(getSetting("MESSAGE_FILE_RETENTION")).toBe(0);
   });
 
   test("MESSAGE_TEXT_RETENTION resets to defaultVal (0)", () => {

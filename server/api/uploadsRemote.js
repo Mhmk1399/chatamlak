@@ -984,7 +984,7 @@ export function registerRemoteUploadRoutes(app, deps) {
               height: fileHeight,
               durationSeconds: fileDuration,
               blurhash: f.blurhash || null,
-              expiresAt: f.expires_at || f.expiresAt || null,
+              expiresAt: Number(deps.getSetting?.("MESSAGE_FILE_RETENTION")) > 0 ? f.expires_at || f.expiresAt || null : null,
               storageDriver: driver || null,
               storageKey: sKey || null,
               thumbStorageKey: thumbKey || null,

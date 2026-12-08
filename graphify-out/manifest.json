@@ -1510,8 +1510,8 @@
     "semantic_hash": ""
   },
   "server/api/index.js": {
-    "mtime": 1795602491.955997,
-    "ast_hash": "685f02f3759d56dd23eef28aed2e465c",
+    "mtime": 1796647517.9636438,
+    "ast_hash": "5bf4656e318af2fe0d4a8c1b274a07c2",
     "semantic_hash": ""
   },
   "server/api/messages.js": {
@@ -1570,8 +1570,8 @@
     "semantic_hash": ""
   },
   "server/index.js": {
-    "mtime": 1795864351.274962,
-    "ast_hash": "1e4d16750f1760eedd96fbb2c84ccc4e",
+    "mtime": 1796647975.5453215,
+    "ast_hash": "30105523d66d849f84b23e8b6ce29a6c",
     "semantic_hash": ""
   },
   "server/lib/appMeta.js": {
@@ -4802,6 +4802,26 @@
   "client/test/utils/bundleBoundaries.test.js": {
     "mtime": 1796562148.7449782,
     "ast_hash": "f1c5cd3becfa45876627f44a65287ba8",
+    "semantic_hash": ""
+  },
+  "server/api/workspaceWidget.js": {
+    "mtime": 1796647517.9623227,
+    "ast_hash": "f8efbdf48db7d256fb7322539fa41877",
+    "semantic_hash": ""
+  },
+  "server/lib/webServiceAuth.js": {
+    "mtime": 1796647975.543048,
+    "ast_hash": "1f9aa5509cb2f451095ec5d71fd2fa9f",
+    "semantic_hash": ""
+  },
+  "server/test/api/workspaceWidget.test.js": {
+    "mtime": 1796647439.3200686,
+    "ast_hash": "3bc288f71e420effe07ecedf1c453a01",
+    "semantic_hash": ""
+  },
+  "server/test/lib/webServiceAuth.test.js": {
+    "mtime": 1796647921.0447764,
+    "ast_hash": "967d79f3240895f48721ba52452e4f3c",
     "semantic_hash": ""
   }
 }

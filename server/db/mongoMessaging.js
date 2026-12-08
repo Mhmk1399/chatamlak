@@ -3,7 +3,7 @@ import { hydrateListingCard } from "../lib/listingCard.js";
 import { sessionDeviceId, sessionTokenMatches } from "../lib/sessionTokens.js";
 const now = () => new Date().toISOString();
 const all = (...filters) => ({ $and: filters });
-export function createMessagingRepository(s, R, encryption, visibleFilter) {
+export function createMessagingRepository(s, R, encryption, visibleFilter, getSetting = () => 1) {
   async function visibleIds(userId, chatId, ids) {
     return (
       await s.many(
@@ -45,7 +45,7 @@ export function createMessagingRepository(s, R, encryption, visibleFilter) {
                   width: file.width_px,
                   height: file.height_px,
                   durationSeconds: file.duration_seconds,
-                  expiresAt: file.expires_at,
+                  expiresAt: Number(getSetting("MESSAGE_FILE_RETENTION")) > 0 ? file.expires_at : null,
                   processing: Boolean(
                     file.processing_status &&
                     !["ready", "failed"].includes(file.processing_status),
@@ -450,7 +450,7 @@ export function createMessagingRepository(s, R, encryption, visibleFilter) {
           $match: {
             $and: [
               mime,
-              { $or: [{ expires_at: null }, { expires_at: { $gt: now() } }] },
+              ...(Number(getSetting("MESSAGE_FILE_RETENTION")) > 0 ? [{ $or: [{ expires_at: null }, { expires_at: { $gt: now() } }] }] : []),
             ],
           },
         },

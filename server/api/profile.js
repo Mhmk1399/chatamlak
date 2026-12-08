@@ -168,16 +168,15 @@ function registerProfileRoutes(app, deps) {
 
     const nextAvatarUrl = String(avatarUrl || "").trim() || null;
     const currentAvatarUrl = String(currentUser.avatar_url || "").trim() || null;
-    if (currentAvatarUrl && currentAvatarUrl !== nextAvatarUrl) {
-      removeAvatarByUrl(currentAvatarUrl);
-    }
-
     await updateUserProfile(
       currentUser.id,
       trimmed,
       nickname?.trim() || null,
       nextAvatarUrl,
     );
+    if (currentAvatarUrl && currentAvatarUrl !== nextAvatarUrl) {
+      removeAvatarByUrl(currentAvatarUrl);
+    }
 
     const rawUpdated = findUserById(currentUser.id);
     const updated = rawUpdated && typeof rawUpdated.then === "function" ? await rawUpdated : rawUpdated;
@@ -306,16 +305,15 @@ function registerProfileRoutes(app, deps) {
       }
     }
 
-    if (String(user.avatar_url || "").trim() && user.avatar_url !== avatarUrl) {
-      removeAvatarByUrl(user.avatar_url);
-    }
-
     await updateUserProfile(
       user.id,
       user.username,
       user.nickname || null,
       avatarUrl,
     );
+    if (String(user.avatar_url || "").trim() && user.avatar_url !== avatarUrl) {
+      removeAvatarByUrl(user.avatar_url);
+    }
 
     const fileName = path.basename(avatarUrl);
     if (fileName && typeof removePendingPresignedUploads === "function") {

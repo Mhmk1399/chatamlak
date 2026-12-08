@@ -7,6 +7,7 @@ import { ensureMongoMediaJobSchema, createMongoMediaJobRepository } from './db/m
 import { createMongoRepository } from './db/mongoRepository.js';
 import { ensureSystemSecrets, syncSecretsFromDatabase } from './lib/secrets.js';
 import { readDbConfig } from './settings/env.js';
+import { getSetting } from './lib/appSettings.js';
 export { isRemoteMessageClientRequestId, isRemoteMessageRow } from './db/mongoRepository.js';
 const serverDir = path.dirname(fileURLToPath(import.meta.url));
 const projectRootDir = path.resolve(serverDir, '..');
@@ -17,7 +18,7 @@ const { client, db } = await connectMongo();
 await ensureMongoMediaJobSchema(db);
 await ensureMongoSchema(db);
 if (await db.collection('migration_runs').findOne({ status: 'importing' })) { await client.close(); throw new Error('A SQL import is incomplete. Resume db:import-sql with the same source before starting the app.'); }
-export const mongoRepository = createMongoRepository({ db, client });
+export const mongoRepository = createMongoRepository({ db, client, getSetting });
 export const mediaJobRepository = createMongoMediaJobRepository({ db });
 await ensureSystemSecrets({ dbGetRow: mongoRepository.getRow, dbRun: mongoRepository.run, projectRootDir });
 await syncSecretsFromDatabase({ dbGetRow: mongoRepository.getRow, projectRootDir, serverDir });

@@ -208,7 +208,7 @@ const DashboardTab = forwardRef(function DashboardTab({ stats, onStatsChange }, 
   const diskTotal = displaySys?.storage?.diskTotalBytes ?? 0;
   const diskUsed = displaySys?.storage?.diskUsedBytes ?? 0;
   const diskPct = diskTotal > 0 ? Math.round((diskUsed / diskTotal) * 100) : 0;
-  const uploadsSize = displaySys?.storage?.uploadsSizeBytes ?? 0;
+  const databaseSize = displaySys?.storage?.dbSizeBytes;
 
   const gaugeColor = (pct) =>
     pct > 85 ? "rose" : pct > 65 ? "orange" : "emerald";
@@ -298,9 +298,9 @@ const DashboardTab = forwardRef(function DashboardTab({ stats, onStatsChange }, 
   const infoCards = [
     {
       label: "Database Size",
-      value: displaySys ? fmtBytes(uploadsSize) : "—",
+      value: databaseSize != null ? fmtBytes(databaseSize) : "—",
       icon: Database,
-      hint: "Total size of uploaded files on disk",
+      hint: "Database storage size",
     },
     {
       label: "Process RSS",

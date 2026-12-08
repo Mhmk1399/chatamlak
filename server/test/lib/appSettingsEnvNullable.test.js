@@ -50,10 +50,10 @@ describe("getSetting — nullable int with env var = 0", () => {
     expect(getSetting("MESSAGE_FILE_RETENTION")).toBe(14);
   });
 
-  test("MESSAGE_FILE_RETENTION unset → getSetting returns defaultVal (7)", () => {
+  test("MESSAGE_FILE_RETENTION unset → getSetting returns defaultVal (0)", () => {
     delete process.env.MESSAGE_FILE_RETENTION;
     loadSettings(() => []);
-    expect(getSetting("MESSAGE_FILE_RETENTION")).toBe(7);
+    expect(getSetting("MESSAGE_FILE_RETENTION")).toBe(0);
   });
 });
 

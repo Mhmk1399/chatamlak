@@ -4,10 +4,21 @@ import request from "supertest";
 import { prepareLegacyImport, importLegacyData } from "../../db/mongoImport.js";
 import { createSessionHelpers } from "../../lib/sessions.js";
 import { makeApp } from "../helpers/makeApp.js";
+import { createMongoRepository } from "../../db/mongoRepository.js";
 
-import { R, db, alice, bob, group } from './helpers.js';
+import { R, db, client, alice, bob, group } from './helpers.js';
 
 describe("native MongoDB repositories on a real replica set", () => {
+  test("keeps previously expired messages and media visible when retention is disabled", async () => {
+    const chat = await group();
+    const past = new Date(Date.now() - 86400000).toISOString();
+    const message = await R.createMessage(chat, alice, "still available", null, past);
+    await R.createMessageFiles(message, [{ kind: "media", originalName: "photo.jpg", storedName: "photo.jpg", mimeType: "image/jpeg", expiresAt: past }]);
+    const retained = createMongoRepository({ db, client, getSetting: () => 0 });
+    expect((await retained.getMessages(chat, { viewerUserId: bob })).messages.map((row) => row.id)).toContain(message);
+    expect((await retained.messagingDb.media(bob, chat)).files).toHaveLength(1);
+    expect((await retained.messagingDb.messageChanges(bob, chat, [message]))[0].files[0].expiresAt).toBeNull();
+  });
   test("counts unread icon badges consistently with muted-chat preferences", async () => {
     const chat = await group(); await R.createMessage(chat, bob, "Unread report");
     expect(await R.getTotalUnreadCount(alice)).toBe(1);
