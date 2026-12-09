@@ -36,4 +36,14 @@ describe("CRM task Web client", () => {
     })).rejects.toMatchObject({ code: "CRM_IDEMPOTENCY_REQUIRED", status: 400 });
     expect(fetchImpl).not.toHaveBeenCalled();
   });
+
+  it("returns and logs a safe correlation ID after a network failure without leaking the request", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const client = createCrmTaskClient({ endpoint: "https://web.example.test/api/internal/v1/crm/tasks", serviceToken: "secret-".repeat(6), fetchImpl: vi.fn(async () => { throw new Error("sensitive network detail"); }) });
+      await expect(client.createTask({ command: { secret: "private-content" }, actorAuthorization: "private-proof", idempotencyKey: "chat:crm:retry-01", correlationId: "trace-safe-123" })).rejects.toMatchObject({ code: "CRM_PROVIDER_UNAVAILABLE", status: 503, requestId: "trace-safe-123" });
+      expect(JSON.stringify(log.mock.calls)).toContain("trace-safe-123");
+      expect(JSON.stringify(log.mock.calls)).not.toMatch(/private-content|private-proof|sensitive network detail/);
+    } finally { log.mockRestore(); }
+  });
 });

@@ -1,4 +1,11 @@
 export const faUi = {
+  "Tracking ID": "شناسه پیگیری",
+  "Assign to": "مسئول انجام",
+  "Choose a team member": "انتخاب همکار",
+  "Could not load team members. Try again.": "دریافت همکاران انجام نشد. دوباره تلاش کنید.",
+  "No eligible direct team members are available.": "همکار مجازی در تیم مستقیم شما برای اختصاص وظیفه وجود ندارد.",
+  "Only the first 200 team members are shown. Use the Web panel for others.": "فقط ۲۰۰ همکار اول نمایش داده می‌شوند. برای سایر همکاران از پنل سایت استفاده کنید.",
+  "Could not confirm task creation. Your details are still here. Try again.": "تأیید ثبت وظیفه دریافت نشد. اطلاعات شما حفظ شده است؛ دوباره تلاش کنید.",
   "Drag the header down to close, or use Close.": "برای بستن، سربرگ را به پایین بکشید یا دکمهٔ بستن را بزنید.",
   "Expand sheet": "نمایش تمام‌قد",
   "Show half-height sheet": "نمایش نیم‌صفحه",

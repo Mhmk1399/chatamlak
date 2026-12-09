@@ -63,10 +63,17 @@ function registerApiRoutes(app, deps) {
       return next(error);
     }
     res.set("Cache-Control", "private, no-store");
+    const candidate = error.requestId || req.crmCorrelationId;
+    const requestId = typeof candidate === "string" && /^[A-Za-z0-9._:-]{1,128}$/.test(candidate) ? candidate : null;
+    if (requestId) res.set("X-Correlation-Id", requestId);
+    if (req.crmCorrelationId && error.status >= 500 && !error.crmLogged) {
+      console.error(JSON.stringify({ service: "ouj-chat", event: "crm.request.failed", requestId, code: safeErrorCode(error, "CRM_REQUEST_FAILED"), status: error.status }));
+    }
     return res.status(error.status).json({
       error: {
         code: error.code,
-        message: error.message || "The request was denied.",
+        message: req.crmCorrelationId && error.status >= 500 ? "The Web CRM service is unavailable." : error.message || "The request was denied.",
+        ...(requestId ? { requestId } : {}),
       },
     });
   });

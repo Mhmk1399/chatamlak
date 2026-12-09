@@ -256,7 +256,7 @@ describe("support runtime composition", () => {
     await runtime.close();
   });
 
-  test("caches passive staff checks but bypasses the cache for reply, assign, and resolve", async () => {
+  test("rechecks Web status for passive and active staff actions", async () => {
     let storedSession = null;
     const supportDb = {
       revokeSupportSessionsByWebUserId: vi.fn(async () => 0),
@@ -330,14 +330,14 @@ describe("support runtime composition", () => {
     await runtime.apiDeps.supportSessionService.authenticate(issued.credential, {
       requiredAction: "staff:list",
     });
-    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
 
     for (const requiredAction of ["send", "staff:assign", "staff:resolve"]) {
       await runtime.apiDeps.supportSessionService.authenticate(issued.credential, {
         requiredAction,
       });
     }
-    expect(fetchImpl).toHaveBeenCalledTimes(4);
+    expect(fetchImpl).toHaveBeenCalledTimes(5);
 
     delete storedSession.identity_issued_at;
     delete storedSession.bootstrap_jti;
@@ -349,7 +349,7 @@ describe("support runtime composition", () => {
       "authorization_removed",
       expect.any(String),
     );
-    expect(fetchImpl).toHaveBeenCalledTimes(4);
+    expect(fetchImpl).toHaveBeenCalledTimes(5);
     await runtime.close();
   });
 });

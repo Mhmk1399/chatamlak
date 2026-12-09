@@ -139,6 +139,12 @@ function registerAdminPanelRoutes(app, deps) {
     fs,
   } = deps;
 
+  // Web is the authority for federated identities. A historic local Chat role
+  // cannot outlive the current Web permission; local accounts keep their
+  // existing Chat role policy.
+  const permitsFederatedAdmin = (session) => session?.auth_kind !== "web_federated" ||
+    (Array.isArray(session.web_scopes) && session.web_scopes.includes("chat:admin"));
+
   const resolveMaybePromise = async (value) =>
     value && typeof value.then === "function" ? await value : value;
 
@@ -293,10 +299,13 @@ function registerAdminPanelRoutes(app, deps) {
       }
 
       // 2. Session check
-      const rawSession = getSessionFromRequest(req);
+      const rawSession = getSessionFromRequest(req, { forceRefresh: true });
       const session = rawSession && typeof rawSession.then === "function" ? await rawSession : rawSession;
       if (!session || !session.id) {
         return res.status(401).json({ error: "Not authenticated" });
+      }
+      if (!permitsFederatedAdmin(session)) {
+        return res.status(403).json({ error: "Admin access required" });
       }
 
       // 3. Token validation
@@ -335,7 +344,7 @@ function registerAdminPanelRoutes(app, deps) {
   app.use("/api/admin", async (req, res, next) => {
     if (req.path === "/db-tools" || req.path === "/claim") return next();
     try {
-      const rawSession = getSessionFromRequest(req);
+      const rawSession = getSessionFromRequest(req, { forceRefresh: true });
       const session = rawSession && typeof rawSession.then === "function"
         ? await rawSession
         : rawSession;
@@ -346,7 +355,7 @@ function registerAdminPanelRoutes(app, deps) {
       const isAdmin = rawIsAdmin && typeof rawIsAdmin.then === "function"
         ? await rawIsAdmin
         : rawIsAdmin;
-      if (!isAdmin) {
+      if (!isAdmin || !permitsFederatedAdmin(session)) {
         return res.status(403).json({ error: "Admin access required" });
       }
       req.adminSession = session;

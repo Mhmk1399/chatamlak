@@ -5,9 +5,9 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --font-display: 'Fraunces', serif;
-  --font-body: 'DM Sans', system-ui, sans-serif;
-  --font-fa: 'Vazirmatn', 'DM Sans', system-ui, sans-serif;
+  --font-display: 'Owj Vazir', Tahoma, sans-serif;
+  --font-body: 'Owj Vazir', Tahoma, sans-serif;
+  --font-fa: 'Owj Vazir', Tahoma, sans-serif;
 
   --shadow-glow: 0 20px 60px -30px rgba(102,48,141, 0.8);
 }
@@ -38,7 +38,7 @@
 }
 
 @utility font-fa {
-  font-family: 'Vazirmatn', 'DM Sans', system-ui, sans-serif;
+  font-family: 'Owj Vazir', Tahoma, sans-serif;
 }
 
 @utility color-swatch {
@@ -59,46 +59,41 @@
 
 @layer base {
   @font-face {
-    font-family: 'DM Sans';
-    src: url('../src/assets/fonts/dm-sans/dm-sans-v17-latin-regular.woff2')
-      format('woff2');
+    font-family: 'Owj Vazir';
+    src: url('./assets/fonts/owj-vazir/Vazir-Thin.woff2') format('woff2');
+    font-weight: 100;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: 'Owj Vazir';
+    src: url('./assets/fonts/owj-vazir/Vazir-Light.woff2') format('woff2');
+    font-weight: 300;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: 'Owj Vazir';
+    src: url('./assets/fonts/owj-vazir/Vazir.woff2') format('woff2');
     font-weight: 400;
     font-style: normal;
     font-display: swap;
   }
 
   @font-face {
-    font-family: 'DM Sans';
-    src: url('../src/assets/fonts/dm-sans/dm-sans-v17-latin-italic.woff2')
-      format('woff2');
-    font-weight: 400;
-    font-style: italic;
-    font-display: swap;
-  }
-
-  @font-face {
-    font-family: 'DM Sans';
-    src: url('../src/assets/fonts/dm-sans/dm-sans-v17-latin-700.woff2')
-      format('woff2');
-    font-weight: 700;
+    font-family: 'Owj Vazir';
+    src: url('./assets/fonts/owj-vazir/Vazir-Medium.woff2') format('woff2');
+    font-weight: 500;
     font-style: normal;
     font-display: swap;
   }
 
   @font-face {
-    font-family: 'Vazirmatn';
-    src: url('../src/assets/fonts/vazirmatn/vazirmatn-v16-arabic_latin-regular.woff2')
-      format('woff2');
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-  }
-
-  @font-face {
-    font-family: 'Vazirmatn';
-    src: url('../src/assets/fonts/vazirmatn/vazirmatn-v16-arabic_latin-700.woff2')
-      format('woff2');
-    font-weight: 700;
+    font-family: 'Owj Vazir';
+    src: url('./assets/fonts/owj-vazir/Vazir-Bold.woff2') format('woff2');
+    font-weight: 700 900;
     font-style: normal;
     font-display: swap;
   }
@@ -124,7 +119,7 @@
 
   body {
     margin: 0;
-    font-family: 'DM Sans', system-ui, sans-serif;
+    font-family: var(--font-body);
     background-color: var(--ouj-canvas);
     overscroll-behavior: none;
     user-select: none;
@@ -139,7 +134,7 @@
 @layer base {
   :lang(fa),
   [lang="fa"] {
-    font-family: 'Vazirmatn', 'DM Sans', system-ui, sans-serif;
+    font-family: var(--font-fa);
   }
 }
 

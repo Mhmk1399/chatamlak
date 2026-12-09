@@ -24,7 +24,9 @@ export async function fetchMyListings({ query, transaction, page }, signal) {
     signal, cache: "no-store",
   });
   if (!response.ok) {
-    throw Object.assign(new Error("Could not load listings"), { status: response.status });
+    const body = await response.json().catch(() => ({}));
+    const candidate = body?.error?.requestId || response.headers.get("X-Correlation-Id") || "";
+    throw Object.assign(new Error("Could not load listings"), { status: response.status, requestId: /^[A-Za-z0-9._:-]{1,128}$/.test(candidate) ? candidate : "" });
   }
   const data = await response.json();
   if (!Array.isArray(data?.listings) || !Number.isInteger(data.pagination?.currentPage)

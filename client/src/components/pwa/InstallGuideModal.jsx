@@ -4,7 +4,7 @@ import { Close } from "../../icons/lucide.js";
 export default function InstallGuideModal({
   open,
   onClose,
-  iconSrc = "/icons/icon-192.png",
+  iconSrc = "/ouj-icons/icon-192.png",
   isDesktop = false,
 }) {
   useAppLocale();

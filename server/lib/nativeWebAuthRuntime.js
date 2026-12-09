@@ -36,12 +36,6 @@ function safeRedirectUri(env, allowHttp) {
   return new URL("/auth/web/callback", publicUrl).toString();
 }
 
-function authorizationFresh(session, nowMs) {
-  const checked = Date.parse(String(session.web_authorization_checked_at || ""));
-  const seconds = Math.max(0, Math.min(60, Number(session.web_authorization_cache_seconds || 0)));
-  return Number.isFinite(checked) && checked + seconds * 1_000 > nowMs;
-}
-
 export function createNativeWebAuthRuntime({
   env = process.env,
   appEnv = env.APP_ENV || env.NODE_ENV || "development",
@@ -152,7 +146,7 @@ export function createNativeWebAuthRuntime({
     };
   }
 
-  async function validateSession(session, { token, forceRefresh = false } = {}) {
+  async function validateSession(session, { token } = {}) {
     if (!session || session.auth_kind !== "web_federated") return session;
     const nowMs = Number(now());
     if (
@@ -162,7 +156,7 @@ export function createNativeWebAuthRuntime({
       await deleteSession(token).catch?.(() => {});
       throw new NativeWebAuthError("WEB_IDENTITY_SESSION_EXPIRED", "The Web session has expired.", 401);
     }
-    if (!forceRefresh && authorizationFresh(session, nowMs)) return session;
+    // Account revocation must apply even when a previous decision was cached.
     try {
       const authorization = await client.status({
         subject: session.web_subject,

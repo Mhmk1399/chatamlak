@@ -44,6 +44,44 @@ const operatorHeaders = (requestBuilder) =>
     .set("Cookie", "sid=admin-session")
     .set("x-ouj-chat-operator-token", TEST_OPERATOR_TOKEN);
 
+describe("federated Web role enforcement", () => {
+  test("denies an old Chat admin role when the current Web scope no longer grants chat admin", async () => {
+    const getSessionFromRequest = vi.fn(async () => ({ id: "a0000000-0000-4000-8000-000000000001", auth_kind: "web_federated", web_scopes: ["chat:access"] }));
+    const { app } = makeAdminApp({ getSessionFromRequest });
+    const result = await request(app).get("/api/admin/system").set("Cookie", "sid=admin-session");
+    expect(result.status).toBe(403);
+    expect(getSessionFromRequest).toHaveBeenCalledWith(expect.anything(), { forceRefresh: true });
+  });
+
+  test("allows a federated admin only when both current Web scope and Chat role allow it", async () => {
+    const getSessionFromRequest = vi.fn(async () => ({ id: "a0000000-0000-4000-8000-000000000001", auth_kind: "web_federated", web_scopes: ["chat:access", "chat:admin"] }));
+    const { app } = makeAdminApp({ getSessionFromRequest, mongoRepository: { health: async () => ({ storageSize: 1 }) } });
+    expect((await request(app).get("/api/admin/system").set("Cookie", "sid=admin-session")).status).toBe(200);
+  });
+
+  test("requires the local Chat role even when Web grants admin scope", async () => {
+    const getSessionFromRequest = vi.fn(async () => ({ id: "a0000000-0000-4000-8000-000000000001", auth_kind: "web_federated", web_scopes: ["chat:access", "chat:admin"] }));
+    const { app } = makeAdminApp({ getSessionFromRequest, isUserAdmin: () => false });
+    expect((await request(app).get("/api/admin/system")).status).toBe(403);
+  });
+
+  test("does not claim local admin for a federated user missing the current Web permission", async () => {
+    const getSessionFromRequest = vi.fn(async () => ({ id: "a0000000-0000-4000-8000-000000000001", auth_kind: "web_federated", web_scopes: ["chat:access"] }));
+    const setUserRole = vi.fn();
+    const { app } = makeAdminApp({ getSessionFromRequest, setUserRole, isLoopbackRequest: () => true });
+    expect((await request(app).post("/api/admin/claim").send({ token: "anything" })).status).toBe(403);
+    expect(setUserRole).not.toHaveBeenCalled();
+  });
+
+  test("fails closed when the Web identity authority is unavailable", async () => {
+    const getSessionFromRequest = vi.fn(async () => { throw Object.assign(new Error("unavailable"), { status: 503, code: "WEB_IDENTITY_UNAVAILABLE" }); });
+    const isUserAdmin = vi.fn(() => true);
+    const { app } = makeAdminApp({ getSessionFromRequest, isUserAdmin });
+    expect((await request(app).get("/api/admin/system")).status).toBe(503);
+    expect(isUserAdmin).not.toHaveBeenCalled();
+  });
+});
+
 describe("GET /api/admin/system", () => {
   test("reports MongoDB size and does not invent a size when its health probe fails", async () => {
     const health = vi.fn().mockResolvedValueOnce({ storageSize: 12345 }).mockRejectedValueOnce(new Error("unavailable"));

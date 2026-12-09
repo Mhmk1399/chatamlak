@@ -127,6 +127,21 @@ describe("native Web auth runtime", () => {
     expect(setup.deleteSession).toHaveBeenCalledWith("opaque-session");
   });
 
+  it("rejects a disabled user even when the previous authorization is still cached", async () => {
+    const fetchImpl = vi.fn(async () => new Response(JSON.stringify({ error: { code: "ACCOUNT_DISABLED" } }), { status: 403 }));
+    const setup = fixture(fetchImpl);
+    await expect(setup.runtime.validateSession({
+      session_id: "session-1", auth_kind: "web_federated",
+      web_subject: "507f1f77bcf86cd799439011", web_scopes: ["chat:access"],
+      web_authorization_established_at: "2026-11-23T08:00:00.000Z",
+      web_session_expires_at: "2099-11-23T09:00:00.000Z",
+      web_authorization_checked_at: "2026-11-23T08:00:01.000Z",
+      web_authorization_cache_seconds: 60,
+    }, { token: "opaque-session" })).rejects.toMatchObject({ code: "ACCOUNT_DISABLED" });
+    expect(fetchImpl).toHaveBeenCalledOnce();
+    expect(setup.deleteSession).toHaveBeenCalledWith("opaque-session");
+  });
+
   it("clears a delegated CRM proof when Web no longer returns one", async () => {
     const setup = fixture(vi.fn(async () => new Response(JSON.stringify(authorization({
       crmActorAuthorization: null,

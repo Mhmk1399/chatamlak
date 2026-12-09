@@ -54,7 +54,7 @@ export function createWebSocketGateway({
   maxMessagesPerWindow = Number(process.env.WS_MESSAGE_RATE_LIMIT) || 120,
   messageRateWindowMs = Number(process.env.WS_MESSAGE_RATE_WINDOW_MS) || 60_000,
   authTimeoutMs = Number(process.env.WS_AUTH_TIMEOUT_MS) || 5_000,
-  sessionRevalidateIntervalMs = Number(process.env.WS_SESSION_REVALIDATE_MS) || 60_000,
+  sessionRevalidateIntervalMs = Number(process.env.WS_SESSION_REVALIDATE_MS) || 15_000,
   trustProxy = ["1", "true", "yes"].includes(
     String(process.env.WS_TRUST_PROXY || "").trim().toLowerCase(),
   ),
@@ -66,7 +66,7 @@ export function createWebSocketGateway({
   const effectiveAuthTimeoutMs = boundedInteger(authTimeoutMs, 5_000, 100, 30_000);
   const effectiveSessionRevalidateMs = boundedInteger(
     sessionRevalidateIntervalMs,
-    60_000,
+    15_000,
     1_000,
     5 * 60_000,
   );
@@ -418,6 +418,21 @@ export function createWebSocketGateway({
             ws._callSignalQueue = (ws._callSignalQueue || Promise.resolve()).then(
               async () => {
                 try {
+                  if (typeof getSessionFromToken === "function") {
+                    const token = rawSessionTokensBySocket.get(ws);
+                    let verified;
+                    try {
+                      verified = token && await getSessionFromToken(token, { touch: false, forceRefresh: true });
+                    } catch (_) {
+                      ws.close(1008, "Session expired or revoked");
+                      return;
+                    }
+                    if (!verified?.username || String(verified.username).toLowerCase() !== username) {
+                      ws.close(1008, "Session expired or revoked");
+                      return;
+                    }
+                    currentSession = verified;
+                  }
                   let response;
                   if (signalType === "start") {
                     response = await callManager.startCall({

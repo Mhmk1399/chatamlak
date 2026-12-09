@@ -4,6 +4,20 @@ import { createWebSocketGateway } from "../../lib/websocketGateway.js";
 
 describe("WebSocket Gateway Call Signaling", () => {
   const CHAT_ID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  test("rejects call actions from a session revoked after the socket connected", async () => {
+    const callManager = { startCall: vi.fn(), cleanupUserCalls: vi.fn() };
+    const gateway = createWebSocketGateway({ callManager, getSessionFromToken: vi.fn(async () => null) });
+    const ws = new EventEmitter();
+    ws.readyState = 1;
+    ws.send = vi.fn();
+    ws.close = vi.fn();
+    gateway.wss.emit("connection", ws, { headers: { cookie: "sid=revoked" } }, { username: "alice" });
+    ws.emit("message", Buffer.from(JSON.stringify({ action: "call_signal", signalType: "start", chatId: CHAT_ID, data: { type: "voice" } })));
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(callManager.startCall).not.toHaveBeenCalled();
+    expect(ws.close).toHaveBeenCalledWith(1008, "Session expired or revoked");
+    gateway.close();
+  });
   test("handles call_signal messages and delegates to callManager", async () => {
     const callManager = {
       startCall: vi.fn(async () => ({ status: 200, call: {} })),

@@ -49,7 +49,7 @@ export function createSseHub({
   listChatMembers,
   recordEvent,
   validateSessionToken,
-  sessionRevalidateIntervalMs = Number(process.env.SSE_SESSION_REVALIDATE_MS) || 60_000,
+  sessionRevalidateIntervalMs = Number(process.env.SSE_SESSION_REVALIDATE_MS) || 15_000,
 }) {
   const sseClientsByUsername = new Map();
   const sessionTokenIdsByClient = new WeakMap();
@@ -71,7 +71,7 @@ export function createSseHub({
   }
   const effectiveSessionRevalidateMs = Math.max(
     1_000,
-    Math.min(5 * 60_000, Number(sessionRevalidateIntervalMs) || 60_000),
+    Math.min(5 * 60_000, Number(sessionRevalidateIntervalMs) || 15_000),
   );
   const sessionRevalidateTimer = typeof validateSessionToken === "function"
     ? setInterval(() => {

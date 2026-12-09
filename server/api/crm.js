@@ -4,6 +4,12 @@ import { buildCrmTaskCommandV1 } from "../lib/crmTaskCommand.js";
 const fail = (code, message, status = 400) => { throw Object.assign(new Error(message), { code, status }); };
 
 export function registerCrmRoutes(app, deps = {}) {
+  app.use("/api/integrations/crm", (req, res, next) => {
+    const candidate = req.get("x-correlation-id") || "";
+    req.crmCorrelationId = /^[A-Za-z0-9._:-]{1,128}$/.test(candidate) ? candidate : crypto.randomUUID();
+    res.set("X-Correlation-Id", req.crmCorrelationId);
+    next();
+  });
   async function currentActor(req, res) {
     res.set("Cache-Control", "private, no-store");
     const session = await deps.getSessionFromRequest?.(req, { forceRefresh: true });
@@ -17,6 +23,7 @@ export function registerCrmRoutes(app, deps = {}) {
   for (const [path, action, allowed] of [
     ["my-listings", "readListings", ["page", "limit", "query", "transaction"]],
     ["work-report", "readWorkReport", ["templateCursor", "reportCursor"]],
+    ["task-recipients", "readTaskRecipients", []],
   ]) {
     app.get("/api/integrations/crm/" + path, async (req, res) => {
       const actorAuthorization = await currentActor(req, res);
@@ -25,7 +32,7 @@ export function registerCrmRoutes(app, deps = {}) {
         fail("CRM_QUERY_INVALID", "The requested filter is invalid.");
       }
       if (!deps.crmTaskClient?.[action]) fail("CRM_PROVIDER_UNAVAILABLE", "The Web service is unavailable.", 503);
-      res.json(await deps.crmTaskClient[action]({ actorAuthorization, query }));
+      res.json(await deps.crmTaskClient[action]({ actorAuthorization, query, correlationId: req.crmCorrelationId }));
     });
   }
 
@@ -40,7 +47,7 @@ export function registerCrmRoutes(app, deps = {}) {
     const idempotencyKey = req.get("idempotency-key") || "";
     if (!/^[A-Za-z0-9._:-]{8,128}$/.test(idempotencyKey)) fail("CRM_IDEMPOTENCY_REQUIRED", "A stable idempotency key is required.");
     if (!deps.crmTaskClient?.submitWorkReport) fail("CRM_PROVIDER_UNAVAILABLE", "The Web service is unavailable.", 503);
-    res.json(await deps.crmTaskClient.submitWorkReport({ actorAuthorization, body, idempotencyKey }));
+    res.json(await deps.crmTaskClient.submitWorkReport({ actorAuthorization, body, idempotencyKey, correlationId: req.crmCorrelationId }));
   });
 
   app.post("/api/integrations/crm/tasks", async (req, res) => {
@@ -63,7 +70,7 @@ export function registerCrmRoutes(app, deps = {}) {
     const idempotencyKey = String(req.headers["idempotency-key"] || "").trim();
     const command = buildCrmTaskCommandV1({ conversationId, task: req.body.task });
     if (!deps.crmTaskClient?.createTask) fail("CRM_PROVIDER_UNAVAILABLE", "The Web CRM service is unavailable.", 503);
-    const correlationId = String(req.headers["x-correlation-id"] || crypto.randomUUID()).slice(0, 128);
+    const correlationId = req.crmCorrelationId;
     const result = await deps.crmTaskClient.createTask({
       command,
       actorAuthorization: session.crm_actor_authorization,

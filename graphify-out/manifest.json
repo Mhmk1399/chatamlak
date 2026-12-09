@@ -25,8 +25,8 @@
     "semantic_hash": ""
   },
   "client/src/App.jsx": {
-    "mtime": 1796558092.3191495,
-    "ast_hash": "cd1ad9a68ebbdf863820004c5380cb1f",
+    "mtime": 1796743988.3708503,
+    "ast_hash": "c56bf994b445cbc51730278e565260f1",
     "semantic_hash": ""
   },
   "client/src/api/appMetaApi.js": {
@@ -80,8 +80,8 @@
     "semantic_hash": ""
   },
   "client/src/components/admin/DashboardTab.jsx": {
-    "mtime": 1793687240.4967573,
-    "ast_hash": "527662b36d8a90e2ec479f970b76f685",
+    "mtime": 1796717377.0670166,
+    "ast_hash": "c9ae4c67c0af36e003892bd73c5fb829",
     "semantic_hash": ""
   },
   "client/src/components/admin/LogsTab.jsx": {
@@ -350,13 +350,13 @@
     "semantic_hash": ""
   },
   "client/src/components/pwa/InstallBar.jsx": {
-    "mtime": 1795952634.0431256,
-    "ast_hash": "bf7dc67c4fd5e44c0924919bce482e77",
+    "mtime": 1796743988.3708503,
+    "ast_hash": "dd339477e4c9d91a67bff9eaaca61cb5",
     "semantic_hash": ""
   },
   "client/src/components/pwa/InstallGuideModal.jsx": {
-    "mtime": 1795953103.0691302,
-    "ast_hash": "bd7c2a4b5d56dd37888a29e1dab53a56",
+    "mtime": 1796743988.3708503,
+    "ast_hash": "a55a4c7c35b014dfc36a32b7c506c1be",
     "semantic_hash": ""
   },
   "client/src/components/settings/common/CategoryButton.jsx": {
@@ -1204,226 +1204,6 @@
     "ast_hash": "95297463333e7ab5a6890c06534ab527",
     "semantic_hash": ""
   },
-  "docs/.vitepress/.temp/AGENTS.md.js": {
-    "mtime": 1793691343.7099447,
-    "ast_hash": "b411fe404bbd03dbc2dbf37c67482070",
-    "semantic_hash": ""
-  },
-  "docs/.vitepress/.temp/Admin-Panel.md.js": {
-    "mtime": 1793691343.709602,
-    "ast_hash": "5feb665b33d5cb5eec91e9e640167bcd",
-    "semantic_hash": ""
-  },
-  "docs/.vitepress/.temp/CDN-Setup.md.js": {
-    "mtime": 1793691343.709602,
-    "ast_hash": "201a9b1c4f5e63bc3717df9cf1fa72b0",
-    "semantic_hash": ""
-  },
-  "docs/.vitepress/.temp/Chat-Features.md.js": {
-    "mtime": 1793691343.710457,
-    "ast_hash": "b4269d308a12d56f5514eba2a176997d",
-    "semantic_hash": ""
-  },
-  "docs/.vitepress/.temp/Cloud-Deployment.md.js": {
-    "mtime": 1793691343.7114794,
-    "ast_hash": "46518a6277e4c7c2ea0a5432b8dd2b93",
-    "semantic_hash": ""
-  },
-  "docs/.vitepress/.temp/Database-Commands.md.js": {
-    "mtime": 1793691343.710457,
-    "ast_hash": "70b6055a35c9d997ea3ed845a0c773e7",
-    "semantic_hash": ""
-  },
-  "docs/.vitepress/.temp/Deployment-Script.md.js": {
-    "mtime": 1793691343.7114794,
-    "ast_hash": "2455973235bf7acb3db9e4f5ef2b571e",
-    "semantic_hash": ""
-  },
-  "docs/.vitepress/.temp/Environment-Variables.md.js": {
-    "mtime": 1793691343.7114794,
-    "ast_hash": "fdfc07e76cd8a79c42586d26ff7d52e1",
-    "semantic_hash": ""
-  },
-  "docs/.vitepress/.temp/Installation-Docker.md.js": {
-    "mtime": 1793691343.7114794,
-    "ast_hash": "3d028f611d7d60b0d97587472f617972",
-    "semantic_hash": ""
-  },
-  "docs/.vitepress/.temp/Manual-Installation.md.js": {
-    "mtime": 1793691343.7114794,
-    "ast_hash": "84373569ebf95708193442827cd104ea",
-    "semantic_hash": ""
-  },
-  "docs/.vitepress/.temp/Media-Worker.md.js": {
-    "mtime": 1793691343.7130125,
-    "ast_hash": "e234080c29d51dbc6b962722c637eeb7",
-    "semantic_hash": ""
-  },
-  "docs/.vitepress/.temp/Nginx-Configuration.md.js": {
-    "mtime": 1793691343.7130125,
-    "ast_hash": "f886ff65613f822ff4998619f08fec16",
-    "semantic_hash": ""
-  },
-  "docs/.vitepress/.temp/Object-Storage.md.js": {
-    "mtime": 1793691343.7130125,
-    "ast_hash": "b7ed7ca9cbedfb4f9ee1c899a1656626",
-    "semantic_hash": ""
-  },
-  "docs/.vitepress/.temp/Push-Notification-Proxy.md.js": {
-    "mtime": 1793691343.7130125,
-    "ast_hash": "48dff784eff502a16e16d372247a8ba3",
-    "semantic_hash": ""
-  },
-  "docs/.vitepress/.temp/Remote-Channel-Setup.md.js": {
-    "mtime": 1793691343.7377858,
-    "ast_hash": "98e666d52603f3ca621cca162255f6c3",
-    "semantic_hash": ""
-  },
-  "docs/.vitepress/.temp/SSL-Certificates.md.js": {
-    "mtime": 1793691343.7140305,
-    "ast_hash": "1fd47009af64aba4ffb88a637281d779",
-    "semantic_hash": ""
-  },
-  "docs/.vitepress/.temp/Subpath-Hosting.md.js": {
-    "mtime": 1793691343.7140305,
-    "ast_hash": "6eb414aa325d7650e797c7eb344b7e22",
-    "semantic_hash": ""
-  },
-  "docs/.vitepress/.temp/Troubleshooting.md.js": {
-    "mtime": 1793691343.7330222,
-    "ast_hash": "b3f0d28cb9335e9e0e3852cf5e7d2e00",
-    "semantic_hash": ""
-  },
-  "docs/.vitepress/.temp/Updating.md.js": {
-    "mtime": 1793691343.7140305,
-    "ast_hash": "3261adad4686440a3149e7181012ec61",
-    "semantic_hash": ""
-  },
-  "docs/.vitepress/.temp/Voice-Video-Calls.md.js": {
-    "mtime": 1793691343.7140305,
-    "ast_hash": "dadcd8ec8aad3b5a175a9a23f086c5cf",
-    "semantic_hash": ""
-  },
-  "docs/.vitepress/.temp/app.js": {
-    "mtime": 1793691343.7300043,
-    "ast_hash": "126dcf74da8695784b8fd83d9b6bb66b",
-    "semantic_hash": ""
-  },
-  "docs/.vitepress/.temp/fa_Admin-Panel.md.js": {
-    "mtime": 1793691343.7160637,
-    "ast_hash": "762e14737648bb4043f06b2018a1317c",
-    "semantic_hash": ""
-  },
-  "docs/.vitepress/.temp/fa_CDN-Setup.md.js": {
-    "mtime": 1793691343.7160637,
-    "ast_hash": "61edef455736a267e167020cdb7e1aec",
-    "semantic_hash": ""
-  },
-  "docs/.vitepress/.temp/fa_Chat-Features.md.js": {
-    "mtime": 1793691343.7140305,
-    "ast_hash": "db77e79266566f612b99284d62da14d4",
-    "semantic_hash": ""
-  },
-  "docs/.vitepress/.temp/fa_Cloud-Deployment.md.js": {
-    "mtime": 1793691343.7160637,
-    "ast_hash": "f630cad25ad29ea4adc76881e856b109",
-    "semantic_hash": ""
-  },
-  "docs/.vitepress/.temp/fa_Database-Commands.md.js": {
-    "mtime": 1793691343.7160637,
-    "ast_hash": "bf0fce1c34a36e49b3caf23c2f9c5755",
-    "semantic_hash": ""
-  },
-  "docs/.vitepress/.temp/fa_Deployment-Script.md.js": {
-    "mtime": 1793691343.7206311,
-    "ast_hash": "03742495136a2e2c8728878be291a499",
-    "semantic_hash": ""
-  },
-  "docs/.vitepress/.temp/fa_Environment-Variables.md.js": {
-    "mtime": 1793691343.7206311,
-    "ast_hash": "f36f2b6a5bd0f4a77b595b0df78faa88",
-    "semantic_hash": ""
-  },
-  "docs/.vitepress/.temp/fa_Installation-Docker.md.js": {
-    "mtime": 1793691343.7206311,
-    "ast_hash": "68f31fda4053cba14c655e2e9376d9af",
-    "semantic_hash": ""
-  },
-  "docs/.vitepress/.temp/fa_Manual-Installation.md.js": {
-    "mtime": 1793691343.7206311,
-    "ast_hash": "dcffd691027507fdff9bc240c907114d",
-    "semantic_hash": ""
-  },
-  "docs/.vitepress/.temp/fa_Media-Worker.md.js": {
-    "mtime": 1793691343.7241938,
-    "ast_hash": "2f4f2ffddcce013d352c84003c8c2b62",
-    "semantic_hash": ""
-  },
-  "docs/.vitepress/.temp/fa_Nginx-Configuration.md.js": {
-    "mtime": 1793691343.7241938,
-    "ast_hash": "204abbdefd89d54ad9f4dc6ef492324c",
-    "semantic_hash": ""
-  },
-  "docs/.vitepress/.temp/fa_Object-Storage.md.js": {
-    "mtime": 1793691343.726238,
-    "ast_hash": "4ebed64cfa7526746f463acb1d2a9722",
-    "semantic_hash": ""
-  },
-  "docs/.vitepress/.temp/fa_Push-Notification-Proxy.md.js": {
-    "mtime": 1793691343.726238,
-    "ast_hash": "4eaffdad7aba349879708fea37ca7b18",
-    "semantic_hash": ""
-  },
-  "docs/.vitepress/.temp/fa_Remote-Channel-Setup.md.js": {
-    "mtime": 1793691343.726238,
-    "ast_hash": "f97ff55cc708388a075e5ac295ff9ec2",
-    "semantic_hash": ""
-  },
-  "docs/.vitepress/.temp/fa_SSL-Certificates.md.js": {
-    "mtime": 1793691343.726238,
-    "ast_hash": "d8b656ad797b294cb2925303923efe1c",
-    "semantic_hash": ""
-  },
-  "docs/.vitepress/.temp/fa_Subpath-Hosting.md.js": {
-    "mtime": 1793691343.726238,
-    "ast_hash": "f4246bf2671e9dc3ee2dbb2e0faf5dbd",
-    "semantic_hash": ""
-  },
-  "docs/.vitepress/.temp/fa_Troubleshooting.md.js": {
-    "mtime": 1793691343.726238,
-    "ast_hash": "5ea1074d93b7eeffb9dcdb0c32d940c2",
-    "semantic_hash": ""
-  },
-  "docs/.vitepress/.temp/fa_Updating.md.js": {
-    "mtime": 1793691343.726238,
-    "ast_hash": "7246b6d081bc315a45955e305f6ac1d4",
-    "semantic_hash": ""
-  },
-  "docs/.vitepress/.temp/fa_Voice-Video-Calls.md.js": {
-    "mtime": 1793691343.726238,
-    "ast_hash": "36346d55f36319bc631322ce280f8ff6",
-    "semantic_hash": ""
-  },
-  "docs/.vitepress/.temp/fa_index.md.js": {
-    "mtime": 1793691343.726238,
-    "ast_hash": "b41751a9b851a53ce24d7c5a355baaac",
-    "semantic_hash": ""
-  },
-  "docs/.vitepress/.temp/index.md.js": {
-    "mtime": 1793691343.7300043,
-    "ast_hash": "84ce89fff7c51608a20c59b09988ac7a",
-    "semantic_hash": ""
-  },
-  "docs/.vitepress/.temp/package.json": {
-    "mtime": 1793691343.7377858,
-    "ast_hash": "7718f3e31c0325c6c871b6683a8a8fe3",
-    "semantic_hash": ""
-  },
-  "docs/.vitepress/.temp/plugin-vue_export-helper.1tPrXgE0.js": {
-    "mtime": 1793691343.7300043,
-    "ast_hash": "ae7568f7b7ea3413d58bcfc1815116b4",
-    "semantic_hash": ""
-  },
   "docs/.vitepress/config.mjs": {
     "mtime": 1795602491.2385902,
     "ast_hash": "d71bf9af116c00d462e99708327fc578",
@@ -1475,8 +1255,8 @@
     "semantic_hash": ""
   },
   "server/api/adminPanel.js": {
-    "mtime": 1795602491.8356414,
-    "ast_hash": "f0736fac03a81223c10e2a3cb527787e",
+    "mtime": 1796731689.8038254,
+    "ast_hash": "143c894dc49476a3b09f2fc9a3ada04f",
     "semantic_hash": ""
   },
   "server/api/adminRemoteChannel.js": {
@@ -1500,8 +1280,8 @@
     "semantic_hash": ""
   },
   "server/api/chats.js": {
-    "mtime": 1795602491.9153938,
-    "ast_hash": "e9997ac254b6142ccf57f5d9cef1dcc6",
+    "mtime": 1796716950.0356116,
+    "ast_hash": "9a98193047fd047342f36b32c9d1bab2",
     "semantic_hash": ""
   },
   "server/api/health.js": {
@@ -1510,13 +1290,13 @@
     "semantic_hash": ""
   },
   "server/api/index.js": {
-    "mtime": 1796647517.9636438,
-    "ast_hash": "5bf4656e318af2fe0d4a8c1b274a07c2",
+    "mtime": 1796735188.8447073,
+    "ast_hash": "068731ae8f0a037892668e4b4252ea4a",
     "semantic_hash": ""
   },
   "server/api/messages.js": {
-    "mtime": 1795864320.7903602,
-    "ast_hash": "b55e1d63bf53b35fb67e438d003359f0",
+    "mtime": 1796716613.66825,
+    "ast_hash": "68e4d92e4d079a37bdc30988433c1e9b",
     "semantic_hash": ""
   },
   "server/api/messaging.js": {
@@ -1530,8 +1310,8 @@
     "semantic_hash": ""
   },
   "server/api/profile.js": {
-    "mtime": 1795602492.134251,
-    "ast_hash": "ed0b17dfea885364622b5444831eeaca",
+    "mtime": 1796716950.033593,
+    "ast_hash": "62cc9856b6bbb4ce699e10f56a9e4bb7",
     "semantic_hash": ""
   },
   "server/api/push.js": {
@@ -1555,13 +1335,13 @@
     "semantic_hash": ""
   },
   "server/api/uploadsRemote.js": {
-    "mtime": 1795602492.2526782,
-    "ast_hash": "284f1e35f30bc1d5d8f959ec9c697a91",
+    "mtime": 1796716599.6785533,
+    "ast_hash": "2646bfb4dbda2e2153bfb3486b7a629c",
     "semantic_hash": ""
   },
   "server/db.js": {
-    "mtime": 1795602492.2991765,
-    "ast_hash": "fe0134ed961ffccabc84546b04d9a6c2",
+    "mtime": 1796716550.258082,
+    "ast_hash": "bf2f8ae0db8725274bf8410158594525",
     "semantic_hash": ""
   },
   "server/db/knex.js": {
@@ -1580,8 +1360,8 @@
     "semantic_hash": ""
   },
   "server/lib/appSettings.js": {
-    "mtime": 1794210066.3722875,
-    "ast_hash": "0c38d77731992c0ab06d522873be824e",
+    "mtime": 1796716550.2473564,
+    "ast_hash": "6c1f2fa113f1e296574a669fece998e6",
     "semantic_hash": ""
   },
   "server/lib/bucketCors.js": {
@@ -2205,8 +1985,8 @@
     "semantic_hash": ""
   },
   "server/test/api/adminPanel.test.js": {
-    "mtime": 1795602493.8888881,
-    "ast_hash": "5de2165b341c003cb821581caefc0d27",
+    "mtime": 1796732897.7505658,
+    "ast_hash": "d80cc86df9e3b9d681b128e54ab853f5",
     "semantic_hash": ""
   },
   "server/test/api/adminPanelAsync.test.js": {
@@ -2245,8 +2025,8 @@
     "semantic_hash": ""
   },
   "server/test/api/avatar_dual_upload.test.js": {
-    "mtime": 1795602493.89245,
-    "ast_hash": "6782ddd9e7745c7b19d1da1a636c48db",
+    "mtime": 1796716885.058997,
+    "ast_hash": "25c43d0909b55cf95053d5f6f41aa880",
     "semantic_hash": ""
   },
   "server/test/api/calls.test.js": {
@@ -2435,13 +2215,13 @@
     "semantic_hash": ""
   },
   "server/test/lib/appSettingsEnvNullable.test.js": {
-    "mtime": 1793612233.8297157,
-    "ast_hash": "5cd1ca428ff0cc2242a24631cbf5fe17",
+    "mtime": 1796716630.4512513,
+    "ast_hash": "ba88ee3cac6241d3410da4dbf9dab3e3",
     "semantic_hash": ""
   },
   "server/test/lib/appSettingsNullable.test.js": {
-    "mtime": 1795602494.0852652,
-    "ast_hash": "1178f9c8cc227ee83f7b28774a36c67d",
+    "mtime": 1796716630.450209,
+    "ast_hash": "d71c0196cef773024db5dcb1bc6db61f",
     "semantic_hash": ""
   },
   "server/test/lib/bucketCors.test.js": {
@@ -2850,8 +2630,8 @@
     "semantic_hash": ""
   },
   "DESIGN.md": {
-    "mtime": 1796559325.2239819,
-    "ast_hash": "39a4e38f4ec1856c2542f59b64ecb64a",
+    "mtime": 1796818664.2426257,
+    "ast_hash": "8a63c2513f5dd2240edb4883ec06c9c0",
     "semantic_hash": ""
   },
   "README.fa_IR.md": {
@@ -2905,8 +2685,8 @@
     "semantic_hash": ""
   },
   "docs/Chat-Features.md": {
-    "mtime": 1795889660.7540536,
-    "ast_hash": "1239d81bdaaea9a1d8faf9b2deaa9a7b",
+    "mtime": 1796735145.6132648,
+    "ast_hash": "0afe697bf66e442a513889ba10d7c2e2",
     "semantic_hash": ""
   },
   "docs/Cloud-Deployment.md": {
@@ -3000,8 +2780,8 @@
     "semantic_hash": ""
   },
   "docs/fa/Chat-Features.md": {
-    "mtime": 1795889660.7615633,
-    "ast_hash": "d650a62316e0fdb62075949b099cc087",
+    "mtime": 1796735145.618074,
+    "ast_hash": "93cd2825bafb456d2c3107e947ff12ba",
     "semantic_hash": ""
   },
   "docs/fa/Cloud-Deployment.md": {
@@ -3325,8 +3105,8 @@
     "semantic_hash": ""
   },
   "client/src/i18n/fa-ui.js": {
-    "mtime": 1795952705.9106114,
-    "ast_hash": "d669a13d8fab25084a7970a39659057c",
+    "mtime": 1796734971.2381086,
+    "ast_hash": "9cd27123d1520105bf874d4144e2d3de",
     "semantic_hash": ""
   },
   "client/test/e2e/ouj-brand-flow.mjs": {
@@ -3480,8 +3260,8 @@
     "semantic_hash": ""
   },
   "server/db/mongoMessaging.js": {
-    "mtime": 1795864320.7903602,
-    "ast_hash": "779a1a537a1c17a902439af215d9bf33",
+    "mtime": 1796716550.2630847,
+    "ast_hash": "99a17dd4e968404416e7f4dea251ff5e",
     "semantic_hash": ""
   },
   "server/db/mongoRemote.js": {
@@ -3490,8 +3270,8 @@
     "semantic_hash": ""
   },
   "server/db/mongoRepository.js": {
-    "mtime": 1795864261.170526,
-    "ast_hash": "0b601f12d260a1590d0dd86f0461f8ba",
+    "mtime": 1796716550.2610855,
+    "ast_hash": "8889f675fa1cf586cf4c6edb83132ebc",
     "semantic_hash": ""
   },
   "server/db/mongoSchema.js": {
@@ -3510,8 +3290,8 @@
     "semantic_hash": ""
   },
   "server/lib/mongoFileJobs.js": {
-    "mtime": 1793699220.9482892,
-    "ast_hash": "39b2146a1018afa2a86e8c68089dfa74",
+    "mtime": 1796716550.2570827,
+    "ast_hash": "555da4e5a3220b29e49e0e9caf3f6409",
     "semantic_hash": ""
   },
   "server/lib/mongoRetention.js": {
@@ -3545,8 +3325,8 @@
     "semantic_hash": ""
   },
   "server/test/mongo/helpers.js": {
-    "mtime": 1795602494.5354917,
-    "ast_hash": "228e25394e6cab6458e6b7f84f5d5c9d",
+    "mtime": 1796716406.6998038,
+    "ast_hash": "591dc28a59c517feb1bc429e1c2ab59f",
     "semantic_hash": ""
   },
   "server/test/mongo/regressions.test.js": {
@@ -3555,8 +3335,8 @@
     "semantic_hash": ""
   },
   "server/test/mongo/repository.test.js": {
-    "mtime": 1795602494.6514962,
-    "ast_hash": "88a5d0974a7b4bb63f0eacacd9cd18e1",
+    "mtime": 1796716406.7110522,
+    "ast_hash": "d3a72a142d2c0cb5bbad886b2a15374f",
     "semantic_hash": ""
   },
   "server/test/scripts/mongoCli.test.js": {
@@ -4060,13 +3840,13 @@
     "semantic_hash": ""
   },
   "client/src/api/myListings.js": {
-    "mtime": 1795864393.6287546,
-    "ast_hash": "4fc7534af511a87d842055b727c6dc11",
+    "mtime": 1796734677.1245918,
+    "ast_hash": "50f50d3b4d315b7f65a4e8c5e013a24a",
     "semantic_hash": ""
   },
   "client/src/components/chat/business/DailyWorkReport.jsx": {
-    "mtime": 1795893589.947616,
-    "ast_hash": "152098363cc41c00c4fe06d34644eed3",
+    "mtime": 1796734693.970716,
+    "ast_hash": "77ad4328cf4bbcb7d467796a7b17f08a",
     "semantic_hash": ""
   },
   "client/src/components/chat/business/ListingCard.jsx": {
@@ -4075,8 +3855,8 @@
     "semantic_hash": ""
   },
   "client/src/components/chat/business/MyListings.jsx": {
-    "mtime": 1795864387.34159,
-    "ast_hash": "97c0ea87d88bb861c0edd6bc9fd1bb2d",
+    "mtime": 1796734677.1265943,
+    "ast_hash": "c66968726122b1520996fc6f90bbcd61",
     "semantic_hash": ""
   },
   "client/src/components/common/DynamicSelect.jsx": {
@@ -4085,8 +3865,8 @@
     "semantic_hash": ""
   },
   "client/src/components/modals/CrmTaskModal.jsx": {
-    "mtime": 1795952748.905203,
-    "ast_hash": "b0e0201dfdc70e856c159ae696b7c612",
+    "mtime": 1796734971.2370365,
+    "ast_hash": "7562e504b80f3ddef41e7fc7ab1c3d6c",
     "semantic_hash": ""
   },
   "client/src/utils/crmTaskIdempotency.js": {
@@ -4115,8 +3895,8 @@
     "semantic_hash": ""
   },
   "client/test/components/modals/CrmTaskModal.test.jsx": {
-    "mtime": 1795952645.287868,
-    "ast_hash": "2edfbcbc2bde64ce15b38bab8db2b299",
+    "mtime": 1796734989.47907,
+    "ast_hash": "cf19b22402cf08f02e310d533ec5d2e6",
     "semantic_hash": ""
   },
   "client/test/e2e/call-two-users.mjs": {
@@ -4210,8 +3990,8 @@
     "semantic_hash": ""
   },
   "server/api/crm.js": {
-    "mtime": 1795862970.7214553,
-    "ast_hash": "9dc762dec1d92fc094b5cd38250bd4c6",
+    "mtime": 1796734911.7359219,
+    "ast_hash": "349da42cefadd90491fbbda79aa1a4e3",
     "semantic_hash": ""
   },
   "server/api/guestLink.js": {
@@ -4250,8 +4030,8 @@
     "semantic_hash": ""
   },
   "server/lib/crmTaskClient.js": {
-    "mtime": 1795862947.4026606,
-    "ast_hash": "11421f86e8026ae9dc0d8b75d7ee9495",
+    "mtime": 1796735188.8447073,
+    "ast_hash": "763a72b2b3ae1d84751acba21623c497",
     "semantic_hash": ""
   },
   "server/lib/crmTaskCommand.js": {
@@ -4365,8 +4145,8 @@
     "semantic_hash": ""
   },
   "server/test/api/composerBusiness.test.js": {
-    "mtime": 1795892741.554591,
-    "ast_hash": "8d238c57d04038cae7ec7dc255bda583",
+    "mtime": 1796735153.5583804,
+    "ast_hash": "52696a76db103674f4115445bba7e6b3",
     "semantic_hash": ""
   },
   "server/test/api/crm.test.js": {
@@ -4445,8 +4225,8 @@
     "semantic_hash": ""
   },
   "server/test/lib/crmTaskClient.test.js": {
-    "mtime": 1795602494.0955253,
-    "ast_hash": "2c03fc2b4dde11f91cc9e14201bd88aa",
+    "mtime": 1796734272.8429258,
+    "ast_hash": "bfbbf579b0c3507061e174e649e67d60",
     "semantic_hash": ""
   },
   "server/test/lib/crmTaskCommand.test.js": {
@@ -4805,8 +4585,8 @@
     "semantic_hash": ""
   },
   "server/api/workspaceWidget.js": {
-    "mtime": 1796647517.9623227,
-    "ast_hash": "f8efbdf48db7d256fb7322539fa41877",
+    "mtime": 1796729323.3390975,
+    "ast_hash": "581b383baec2c7083eaea1463f900544",
     "semantic_hash": ""
   },
   "server/lib/webServiceAuth.js": {
@@ -4815,13 +4595,23 @@
     "semantic_hash": ""
   },
   "server/test/api/workspaceWidget.test.js": {
-    "mtime": 1796647439.3200686,
-    "ast_hash": "3bc288f71e420effe07ecedf1c453a01",
+    "mtime": 1796730024.379572,
+    "ast_hash": "c92db23300ec1de96d9024341dbead9c",
     "semantic_hash": ""
   },
   "server/test/lib/webServiceAuth.test.js": {
     "mtime": 1796647921.0447764,
     "ast_hash": "967d79f3240895f48721ba52452e4f3c",
+    "semantic_hash": ""
+  },
+  "server/test/lib/mongoRetentionSafety.test.js": {
+    "mtime": 1796716345.719545,
+    "ast_hash": "99646743320c5a29e8af0567b934256a",
+    "semantic_hash": ""
+  },
+  "client/test/utils/installBranding.test.js": {
+    "mtime": 1796743940.3617415,
+    "ast_hash": "394a92eca568d64a211aeb277992e260",
     "semantic_hash": ""
   }
 }

@@ -77,4 +77,33 @@ describe("admin workspace widget API", () => {
       .send({ webSubject: "507f1f77bcf86cd799439011" });
     expect(response.body.unreadCount).toBe(999_999);
   });
+
+  it("returns only bounded unread conversation metadata belonging to the linked user", async () => {
+    const { app, deps } = fixture({ listChatsForUser: vi.fn(async () => [
+      { id: "2d579e0e-379d-4c28-a7c6-2855959e9a47", name: "تیم", unread_count: 2, muted: 0, last_message: "private message" },
+      { id: "0ff6fcea-0eca-4b6a-9c44-74fa77606174", name: "ساکت", unread_count: 10, muted: 1 },
+      { id: "bad-id", unread_count: 8 },
+    ]) });
+    const response = await request(app).post("/internal/v1/widget/conversations").send({ webSubject: "507f1f77bcf86cd799439011" });
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ version: 1, linked: true, unreadCount: 2, conversations: [{ id: "2d579e0e-379d-4c28-a7c6-2855959e9a47", title: "تیم", unreadCount: 2 }] });
+    expect(JSON.stringify(response.body)).not.toContain("private message");
+    expect(deps.listChatsForUser).toHaveBeenCalledWith("chat-user-1");
+  });
+  it("fails closed and returns no conversations for an unlinked identity", async () => {
+    const denied = fixture({ verifyWebServiceRequest: vi.fn(async () => null), listChatsForUser: vi.fn() });
+    expect((await request(denied.app).post("/internal/v1/widget/conversations").send({ webSubject: "507f1f77bcf86cd799439011" })).status).toBe(401);
+    expect(denied.deps.listChatsForUser).not.toHaveBeenCalled();
+    const unlinked = fixture({ findPlatformIdentityLinkByWebUserId: vi.fn(async () => null), listChatsForUser: vi.fn() });
+    const response = await request(unlinked.app).post("/internal/v1/widget/conversations").send({ webSubject: "507f1f77bcf86cd799439011" });
+    expect(response.body).toEqual({ version: 1, linked: false, unreadCount: 0, conversations: [] });
+    expect(unlinked.deps.listChatsForUser).not.toHaveBeenCalled();
+  });
+  it("caps the returned list while keeping the total for all unmuted conversations", async () => {
+    const rows = Array.from({ length: 25 }, (_, index) => ({ id: `00000000-0000-4000-8000-${String(index).padStart(12, "0")}`, name: `گفتگو ${index}`, unread_count: 2 }));
+    const { app } = fixture({ listChatsForUser: vi.fn(async () => rows) });
+    const response = await request(app).post("/internal/v1/widget/conversations").send({ webSubject: "507f1f77bcf86cd799439011" });
+    expect(response.body.conversations).toHaveLength(20);
+    expect(response.body.unreadCount).toBe(50);
+  });
 });

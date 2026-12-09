@@ -1172,7 +1172,7 @@ export default function App() {
       <InstallBar
         ref={installBarRef}
         show={showInstallBar}
-        iconSrc="/icons/icon-192.png"
+        iconSrc="/ouj-icons/icon-192.png"
         onDismiss={() => {
           setShowInstallBanner(false)
           setShowIosInstallBanner(false)
@@ -1205,7 +1205,7 @@ export default function App() {
 
       <InstallGuideModal
         open={showInstallGuide}
-        iconSrc="/icons/icon-192.png"
+        iconSrc="/ouj-icons/icon-192.png"
         isDesktop={isDesktopViewport}
         onClose={() => setShowInstallGuide(false)}
       />

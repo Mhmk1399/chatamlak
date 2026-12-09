@@ -38,6 +38,14 @@ With the separator focused, **ArrowLeft/ArrowRight** change the width in **16 px
 
 Desktop filters form a vertical rail for **All**, **Unread**, **Groups**, **Channels**, **Archived** and your server-saved folders. On mobile, the list or open conversation uses the full width, and filters occupy one horizontally scrollable row. Counts use existing conversation data; custom folder names remain exactly as you entered them in either interface language.
 
+### Unread conversations in the Owj Web work center
+
+The Web work center can show a short list of your unread conversations and open the chosen conversation in Ouj Chat. This requires an active link between your Web and Chat accounts. Opening a conversation does not grant access: Chat still checks the signed-in account and its membership. If Chat is unavailable, Web should show that the status is unavailable rather than report zero unread messages. Message read state remains owned by Chat.
+
+The server-to-server contract is `POST /internal/v1/widget/conversations`, authenticated using the existing signed service request with `chat:widget:unread` scope. The JSON request contains only `webSubject`. Version 1 responds with `version`, `linked`, `unreadCount`, and at most 20 `conversations`, each containing `id`, `title`, and `unreadCount`. Muted conversations are excluded. The total `unreadCount` covers all unmuted conversations, not just the first 20. Chat resolves the active identity link and returns only conversations available to that Chat account. The title is the conversation's saved name, limited to 120 characters with control characters removed; the name itself may contain sensitive information and must only be displayed to that authenticated user. Message text, attachment contents, credentials and separate contact information are not included. The endpoint is internal and must not be exposed as an unauthenticated browser API.
+
+Web can navigate to `/chat?chatId=<conversation-uuid>`; Chat handles the deep link after its normal sign-in and authorization checks. Deploy the additive Chat endpoint before depending on it in Web. A missing endpoint or failed service call requires an unavailable state and retry, not a fabricated empty list. Enabling this integration does not itself mark a message as read or prove a push was delivered.
+
 The conversation uses one **72 px** header: mobile Back, avatar/title/status at the start of the current writing direction, then Search, voice/group-call controls and the three-dot menu as available. Video, media, pin/archive, folder assignment, profile, mute, wallpaper, delete and **Chat tools** are reached through that menu according to the conversation and your permissions. Deleting still requires the existing confirmation. Topic and pinned-message strips appear only when relevant content exists, keeping general actions in the header menu.
 
 ## My listings and daily work report
@@ -49,6 +57,16 @@ Open the **paperclip attachment menu** in a conversation and choose **My listing
 - In a supervisor report, choose an activity and its actions, then add the advisors involved. Under **Advisor performance**, select each advisor and enter their listing and promotion counts. Select **Promoted, count unknown** when only the promotion itself can be confirmed.
 
 Web checks your account’s permissions and stores submitted reports. Opening a listing or submitting a report leaves the conversation draft and messages untouched.
+
+If the listings or work-report service cannot be reached, the panel shows an error and offers a retry. When available, a tracking ID is shown for support; it does not by itself confirm whether a request completed.
+
+## Create a CRM task from chat
+
+Open **Chat tools → Create CRM task** in a conversation, enter the task and choose a recipient from the active, authorized direct team members returned by Owj Web. If the recipient list cannot be loaded, use **Retry**; if it is empty, no eligible recipient is available. The list shows at most 200 members; use the Web panel for others. Web checks authorization again when the task is submitted, so selection alone does not grant permission. On confirmed success, the form displays the Web task ID.
+
+If a request fails, times out, or returns an invalid response, task creation may be unconfirmed. Keep the form details and retry the **same request** in the same browser tab; the client retains its idempotency key and reuses it for the same conversation and unchanged task data. Changing the recipient or task data creates a different request. Up to eight keys are held in `sessionStorage` for at most 24 hours, subject to browser storage availability and limits; closing the tab, clearing its storage, or exceeding that limit can remove a key. This mechanism does not preserve the form contents after closing or reloading, and it does not guarantee recovery after the key is lost. If a tracking ID appears with an error, provide it to support.
+
+Service failures can be logged as structured records with a tracking ID, error code and status, without credentials or message contents. Log collection and retention depend on the deployment environment; a visible tracking ID does not guarantee that a log is available indefinitely.
 
 ## Drafts
 

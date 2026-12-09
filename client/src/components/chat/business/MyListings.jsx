@@ -79,6 +79,7 @@ export default function MyListings({ onShareListing }) {
     </p>
     {error && <div className="ouj-business-empty">
       <p role="alert">{t(denied ? "An authorized Owj account is required to view your listings." : "Could not load your listings. Please try again.")}</p>
+      {error.requestId && <p>{t("Tracking ID")}: <code dir="ltr">{error.requestId}</code></p>}
       <button type="button" onClick={() => setCriteria({ ...criteria })}>{t("Retry")}</button>
     </div>}
     {data && (data.listings.length ? <div className="property-picker-list">

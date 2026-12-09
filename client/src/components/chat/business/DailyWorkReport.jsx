@@ -24,6 +24,8 @@ async function requestReport(url, options) {
     error.status = response.status;
     const result = await response.json().catch(() => ({}));
     error.code = result.code || result.error?.code;
+    const candidate = result.error?.requestId || response.headers.get("X-Correlation-Id") || "";
+    if (/^[A-Za-z0-9._:-]{1,128}$/.test(candidate)) error.requestId = candidate;
     throw error;
   }
   return response.json();
@@ -96,6 +98,7 @@ export default function DailyWorkReport({ accountKey, draftRef }) {
   const [data, setData] = useState(null);
   const [load, setLoad] = useState({ query: "" });
   const [loadError, setLoadError] = useState("");
+  const [trackingId, setTrackingId] = useState("");
   const [loading, setLoading] = useState(true);
   const [selectedId, setSelectedId] = useState("");
   const [drafts, setDrafts] = useState({});
@@ -132,6 +135,7 @@ export default function DailyWorkReport({ accountKey, draftRef }) {
       setLoading(false);
     }).catch(cause => {
       if (controller.signal.aborted) return;
+      setTrackingId(cause.requestId || "");
       setLoadError(accessMessage(cause.status) || "Could not load your work reports."); setLoading(false);
     });
     return () => controller.abort();
@@ -140,7 +144,7 @@ export default function DailyWorkReport({ accountKey, draftRef }) {
   const template = data?.templates.find(item => item.id === selectedId) || data?.templates[0];
   const answers = drafts[template?.id] || {};
   function startLoad(next) {
-    setLoadError(""); setLoading(true); setLoad(next);
+    setLoadError(""); setTrackingId(""); setLoading(true); setLoad(next);
   }
   function changeTemplate(id) {
     if (draftRef && accountKey) draftRef.current = { accountKey, day: data.today, selectedId: id, drafts };
@@ -179,7 +183,7 @@ export default function DailyWorkReport({ accountKey, draftRef }) {
       }
       normalized[field.key] = number ?? value;
     }
-    inFlight.current = true; setSaving(true); setError(""); setBadField(null);
+    inFlight.current = true; setSaving(true); setError(""); setTrackingId(""); setBadField(null);
     const body = { templateId: template.id, reportDay: data.today, answers: normalized };
     try {
       const intent = await getCrmTaskIntent({ conversationId: "work-report", task: { accountKey, day: data.today, ...body } });
@@ -197,6 +201,7 @@ export default function DailyWorkReport({ accountKey, draftRef }) {
       if (report.reportDay !== data.today) startLoad({ query: "" });
       else setData(previous => ({ ...previous, reports: [report, ...previous.reports.filter(item => item.id !== report.id)] }));
     } catch (cause) {
+      setTrackingId(cause.requestId || "");
       if (cause.code === "REPORT_DAY_CHANGED") startLoad({ query: "", keepAnswers: true });
       const message = accessMessage(cause.status) || (cause.code === "REPORT_DAY_CHANGED" ? "The report date changed. Review your answers and submit for the new day."
         : cause.status === 404 ? "This report form is no longer available. Reopen reports to refresh."
@@ -226,7 +231,7 @@ export default function DailyWorkReport({ accountKey, draftRef }) {
                   invalid={badField === field.key} disabled={saving} metadata={data.supervisorReport} onChange={value => updateAnswer(field.key, value)} />
               </div>)}
             </fieldset>
-            {error && <p className="ouj-report-error" role="alert">{error}</p>}
+            {error && <div className="ouj-report-error" role="alert"><p>{error}</p>{trackingId && <p>{t("Tracking ID")}: <code dir="ltr">{trackingId}</code></p>}</div>}
             <button className="ouj-report-submit" type="submit" disabled={saving || (loading && !load.query)}>{t(saving ? "Submitting report…" : "Submit report")}</button>
           </form>}
       </> : <p>{t("No report form is assigned to you.")}</p>}
@@ -234,6 +239,7 @@ export default function DailyWorkReport({ accountKey, draftRef }) {
     </>}
     {loading && <p role="status">{t("Loading work reports…")}</p>}
     {loadError && <div><p role="alert" className="ouj-report-error">{t(loadError)}</p>
+      {trackingId && <p>{t("Tracking ID")}: <code dir="ltr">{trackingId}</code></p>}
       <button type="button" className={toolButton} onClick={() => startLoad({ ...load })}>{t("Retry")}</button></div>}
     {!loading && !loadError && (data?.nextTemplateCursor || data?.nextReportCursor) && <button type="button" className={toolButton}
       onClick={() => startLoad({ query: "?" + new URLSearchParams({ templateCursor: data.nextTemplateCursor || "end", reportCursor: data.nextReportCursor || "end" }), day: data.today })}>

@@ -11,6 +11,8 @@ export function createCrmTaskClient({ endpoint, serviceToken, fetchImpl = global
     typeof serviceToken === "string" && serviceToken.trim().length >= 32;
 
   async function request({ path, method, query, body, actorAuthorization, idempotencyKey, correlationId = randomUUID() }) {
+    correlationId = typeof correlationId === "string" && /^[A-Za-z0-9._:-]{1,128}$/.test(correlationId) ? correlationId : randomUUID();
+    try {
     if (!configured || typeof fetchImpl !== "function") fail("CRM_PROVIDER_UNAVAILABLE", "The Web CRM service is unavailable.");
     if (typeof actorAuthorization !== "string" || !actorAuthorization.trim()) fail("CRM_ACTOR_AUTHORIZATION_REQUIRED", "A current delegated Web actor proof is required.", 403);
     if (method === "POST" && (typeof idempotencyKey !== "string" || !/^[A-Za-z0-9._:-]{8,128}$/.test(idempotencyKey))) fail("CRM_IDEMPOTENCY_REQUIRED", "A stable idempotency key is required.", 400);
@@ -55,13 +57,24 @@ export function createCrmTaskClient({ endpoint, serviceToken, fetchImpl = global
     } finally {
       clearTimeout(timeout);
     }
+    } catch (error) {
+      const failure = error instanceof PlatformContractError ? error : new PlatformContractError("CRM_PROVIDER_UNAVAILABLE", "The Web CRM service is unavailable.", 503);
+      failure.requestId = correlationId;
+      if (failure.status >= 500) {
+        const code = /^[A-Za-z0-9._:-]{1,100}$/.test(failure.code) ? failure.code : "CRM_PROVIDER_UNAVAILABLE";
+        console.error(JSON.stringify({ service: "ouj-chat", event: "crm.upstream.failed", requestId: correlationId, code, status: failure.status }));
+        failure.crmLogged = true;
+      }
+      throw failure;
+    }
   }
   return {
     async createTask({ command, actorAuthorization, idempotencyKey, correlationId } = {}) {
       return validateCrmTaskResultV1(await request({ method: "POST", body: command, actorAuthorization, idempotencyKey, correlationId }));
     },
-    readListings: ({ actorAuthorization, query }) => request({ path: "/api/internal/v1/chat/my-listings", method: "GET", actorAuthorization, query }),
-    readWorkReport: ({ actorAuthorization, query }) => request({ path: "/api/internal/v1/chat/work-report", method: "GET", actorAuthorization, query }),
-    submitWorkReport: ({ actorAuthorization, body, idempotencyKey }) => request({ path: "/api/internal/v1/chat/work-report", method: "POST", actorAuthorization, body, idempotencyKey }),
+    readListings: ({ actorAuthorization, query, correlationId }) => request({ path: "/api/internal/v1/chat/my-listings", method: "GET", actorAuthorization, query, correlationId }),
+    readWorkReport: ({ actorAuthorization, query, correlationId }) => request({ path: "/api/internal/v1/chat/work-report", method: "GET", actorAuthorization, query, correlationId }),
+    readTaskRecipients: ({ actorAuthorization, query, correlationId }) => request({ path: "/api/internal/v1/chat/task-recipients", method: "GET", actorAuthorization, query, correlationId }),
+    submitWorkReport: ({ actorAuthorization, body, idempotencyKey, correlationId }) => request({ path: "/api/internal/v1/chat/work-report", method: "POST", actorAuthorization, body, idempotencyKey, correlationId }),
   };
 }

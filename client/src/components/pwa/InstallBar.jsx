@@ -3,7 +3,7 @@ import { forwardRef } from "react";
 import { Close, Download } from "../../icons/lucide.js";
 
 const InstallBar = forwardRef(function InstallBar(
-  { show, onDismiss, onInstall, iconSrc = "/ouj-logo.png" },
+  { show, onDismiss, onInstall, iconSrc = "/ouj-icons/icon-192.png" },
   ref,
 ) {
   useAppLocale();
@@ -35,7 +35,7 @@ const InstallBar = forwardRef(function InstallBar(
           <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-2xl border border-brand-200 bg-brand-50 shadow-xs dark:border-brand-500/30 dark:bg-slate-900">
             <img
               src={iconSrc}
-              alt={localize("Ouj Real Estate logo")}
+              alt=""
               className="h-full w-full object-contain p-1"
             />
           </div>

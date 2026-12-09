@@ -205,7 +205,8 @@ export function createSupportRuntime({
     serviceCredential: outboundServiceToken,
     fetchImpl,
     now,
-    cacheTtlMs: Math.min(60_000, Math.max(0, Number(env.OWJ_IDENTITY_STATUS_CACHE_MS) || 60_000)),
+    // Registered users and staff must lose access when Web disables them.
+    cacheTtlMs: 0,
     maxConcurrentRequests: Math.min(
       64,
       Math.max(1, Number(env.OWJ_IDENTITY_STATUS_MAX_CONCURRENCY) || 16),
