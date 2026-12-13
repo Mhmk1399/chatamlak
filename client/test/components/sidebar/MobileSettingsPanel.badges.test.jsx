@@ -70,6 +70,13 @@ const BASE_PROPS = {
 const MOBILE_VIEWPORT = { width: 390, height: 844 };
 const DESKTOP_VIEWPORT = { width: 1280, height: 800 };
 
+test("mobile settings do not expose release notes", async () => {
+  await page.viewport(MOBILE_VIEWPORT.width, MOBILE_VIEWPORT.height);
+  render(<MobileSettingsPanel {...BASE_PROPS} user={makeUser()} />);
+  await expect.element(page.getByRole("button", { name: "What's new" })).not.toBeInTheDocument();
+  await expect.element(page.getByRole("button", { name: "About" })).toBeInTheDocument();
+});
+
 for (const [label, viewport] of [
   ["mobile", MOBILE_VIEWPORT],
   ["desktop", DESKTOP_VIEWPORT],

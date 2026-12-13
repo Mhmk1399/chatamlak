@@ -1,16 +1,16 @@
-# Graph Report - chatamlak  (2026-12-09)
+# Graph Report - chatamlak  (2026-12-12)
 
 ## Corpus Check
-- 846 files · ~881,919 words
+- 846 files · ~881,097 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 4927 nodes · 10384 edges · 332 communities (289 shown, 43 thin omitted)
+- 4922 nodes · 10369 edges · 337 communities (293 shown, 44 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 34 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ac1f01c5`
+- Built from commit: `e9124f3b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -320,11 +320,16 @@
 - [[_COMMUNITY_Community 325|Community 325]]
 - [[_COMMUNITY_Community 326|Community 326]]
 - [[_COMMUNITY_Community 328|Community 328]]
+- [[_COMMUNITY_Community 329|Community 329]]
 - [[_COMMUNITY_Community 331|Community 331]]
+- [[_COMMUNITY_Community 332|Community 332]]
+- [[_COMMUNITY_Community 334|Community 334]]
+- [[_COMMUNITY_Community 335|Community 335]]
+- [[_COMMUNITY_Community 336|Community 336]]
 
 ## God Nodes (most connected - your core abstractions)
-1. `t()` - 221 edges
-2. `useLocale()` - 179 edges
+1. `t()` - 220 edges
+2. `useLocale()` - 178 edges
 3. `dbKnex` - 126 edges
 4. `makeApp()` - 92 edges
 5. `apiFetch()` - 90 edges
@@ -343,45 +348,45 @@
   server/test/api/fileRetentionTimer.test.js → client/test/e2e/guest-link-platform-flow.mjs
 - `loginCookie()` --calls--> `request()`  [INFERRED]
   server/test/api/profile.test.js → client/test/e2e/guest-link-platform-flow.mjs
-- `loginCookie()` --calls--> `request()`  [INFERRED]
-  server/test/api/uuid-integration.test.js → client/test/e2e/guest-link-platform-flow.mjs
+- `patchChatAndMoveToFront()` --calls--> `updateChat()`  [INFERRED]
+  client/src/hooks/chat/useChatEvents.js → server/db.js
 
 ## Import Cycles
 - None detected.
 
-## Communities (332 total, 43 thin omitted)
+## Communities (337 total, 44 thin omitted)
 
 ### Community 0 - "Community 0"
-Cohesion: 0.11
-Nodes (17): createMongoRepository(), createMongoStore(), createPlatformIdentityRepository(), fail(), PlatformIdentityLinkError, NOW, repository(), TOKEN_USES (+9 more)
+Cohesion: 0.13
+Nodes (13): connectionHint(), connectMongo(), config, state, createMongoStore(), ALLOWED_FIELDS, executePlatformIdentityMigration(), planPlatformIdentityMigration() (+5 more)
 
 ### Community 1 - "Community 1"
-Cohesion: 0.26
+Cohesion: 0.29
 Nodes (7): createNativeWebAuthRuntime(), enabled(), resolveNativeAuthMode(), safeRedirectUri(), env, fixture(), url()
 
 ### Community 2 - "Community 2"
-Cohesion: 0.08
-Nodes (47): AdminGroupModal(), emptyFormFor(), NewGroupModal, OwnerPicker(), AdminUserModal(), AuthFormFields(), SIGNAL_LEVELS, CallsPanel() (+39 more)
+Cohesion: 0.07
+Nodes (22): ChatRow, ChatsListPanel(), ChatsLoadingSkeleton(), DiscoveredCommunityRow, DiscoveredUserRow, EmptyChats(), getChatName(), getLastMessagePreview() (+14 more)
 
 ### Community 3 - "Community 3"
 Cohesion: 0.04
-Nodes (66): getMessagesUploadUrl(), getSseStreamUrl(), Harness(), useActiveChatState(), useAppActivity(), ChatAppearanceContext, useChatAppearance(), useChatCacheStats() (+58 more)
+Nodes (61): getMessagesUploadUrl(), getSseStreamUrl(), Harness(), useActiveChatState(), useAppActivity(), ChatAppearanceContext, useChatAppearance(), useChatScroll() (+53 more)
 
 ### Community 4 - "Community 4"
 Cohesion: 0.03
-Nodes (75): isLoopbackRequest(), parseUploadFileMetadata(), buildTimestampSchedule(), adminDeleteChat(), adminDeleteUser(), createChat(), createSession(), deleteChatById() (+67 more)
+Nodes (75): isLoopbackRequest(), parseUploadFileMetadata(), buildTimestampSchedule(), adminDeleteChat(), adminDeleteUser(), createSession(), deleteChatById(), deleteSession() (+67 more)
 
 ### Community 5 - "Community 5"
 Cohesion: 0.05
-Nodes (77): deleteUserAvatar(), uploadUserAvatar(), apiFetch(), claimAdminPrivileges(), createChannelChat(), createChat(), createCrmTask(), createDmChat() (+69 more)
+Nodes (73): deleteUserAvatar(), uploadUserAvatar(), apiFetch(), claimAdminPrivileges(), createChannelChat(), createChat(), createCrmTask(), createDmChat() (+65 more)
 
 ### Community 6 - "Community 6"
-Cohesion: 0.13
+Cohesion: 0.14
 Nodes (19): encryptedMediumBuffer, encryptedSmallBuffer, largePlain, mediumEncryptedFile, mediumPlain, mediumPlainFile, smallEncryptedFile, smallPlain (+11 more)
 
 ### Community 7 - "Community 7"
-Cohesion: 0.19
-Nodes (8): BusinessPreviewSheet(), ListingCard(), originLabels, transactions, filters, initialCriteria, MyListings(), loadSheet()
+Cohesion: 0.17
+Nodes (21): CACHE_STORES, copyRetiredOutbox(), deleteDatabase(), idbClearStore(), idbDelete(), idbGetAllEntries(), idbGetStats(), idbSet() (+13 more)
 
 ### Community 9 - "Community 9"
 Cohesion: 0.04
@@ -389,19 +394,19 @@ Nodes (24): build_domain_groups(), compare_offline_source_version(), detect_publ
 
 ### Community 10 - "Community 10"
 Cohesion: 0.04
-Nodes (62): normalizeSqlForPostgres(), adminCountChats(), adminCountUsers(), claimNextRemoteChannelQueueItem(), createMessageFiles(), createOrReuseMessage(), dbGetSetting(), enqueueRemoteChannelQueueItem() (+54 more)
+Nodes (61): normalizeSqlForPostgres(), addAllEligibleChatMembers(), adminCountChats(), adminCountUsers(), claimNextRemoteChannelQueueItem(), createMessageFiles(), createOrReuseMessage(), dbGetSetting() (+53 more)
 
 ### Community 11 - "Community 11"
-Cohesion: 0.12
-Nodes (11): AnchoredMenu(), LanguageSwitcher(), ThemeSwitcher(), SidebarHeader(), BASE_PROPS, BASE_PROPS, BASE_PROPS, mockUser (+3 more)
+Cohesion: 0.16
+Nodes (13): BASE_PROPS, ChatWindowPanel(), FocusedMediaModal, loadFocusedMediaModal(), BASE_PROPS, useFloatingDayChip(), useFocusedMedia(), FocusedMediaModal() (+5 more)
 
 ### Community 12 - "Community 12"
 Cohesion: 0.13
 Nodes (38): bootstrap_data_command_launcher(), configure_coturn(), configure_lego_ip_ssl(), configure_lego_renewal_timer(), configure_manual_ssl_files(), configure_nginx(), configure_selfsigned_ssl(), configure_ssl_if_needed() (+30 more)
 
 ### Community 13 - "Community 13"
-Cohesion: 0.04
-Nodes (50): mapCallRow(), dialog(), empty, message, open(), placementCases, reaction(), user (+42 more)
+Cohesion: 0.10
+Nodes (25): CallsPanel(), mapCallRow(), MISSED_STATUSES, SAMPLE_CALLS, dialog(), empty, message, open() (+17 more)
 
 ### Community 14 - "Community 14"
 Cohesion: 0.20
@@ -424,16 +429,16 @@ Cohesion: 0.05
 Nodes (42): bugs, url, devDependencies, concurrently, conventional-changelog-conventionalcommits, railway, semantic-release, @semantic-release/changelog (+34 more)
 
 ### Community 19 - "Community 19"
-Cohesion: 0.09
-Nodes (46): dbKnex, addChatMember(), adminBanUser(), adminClearAllMessages(), adminResetDatabase(), adminTransaction(), bootstrapAdminUsers(), bulkAddMemberToChats() (+38 more)
+Cohesion: 0.08
+Nodes (48): dbKnex, addChatMember(), adminBanUser(), adminClearAllMessages(), adminResetDatabase(), adminTransaction(), bootstrapAdminUsers(), bulkAddMemberToChats() (+40 more)
 
 ### Community 20 - "Community 20"
-Cohesion: 0.07
-Nodes (53): emptyStats, ensureWaveformCacheLoaded(), persistWaveformCache(), CACHE_STORES, copyRetiredOutbox(), deleteDatabase(), idbClearStore(), idbDelete() (+45 more)
+Cohesion: 0.10
+Nodes (36): emptyStats, useChatCacheStats(), ensureWaveformCacheLoaded(), persistWaveformCache(), idbGet(), buildChannelSeenCacheKey(), buildChatListCacheKey(), buildMessagesCacheKey() (+28 more)
 
 ### Community 21 - "Community 21"
 Cohesion: 0.07
-Nodes (17): makeManager(), makeManager(), oujChatItem, createRemoteChannelManager(), errorMessage(), extractTelegramPostText(), fetchOujChatJson(), firstTextFromMessages() (+9 more)
+Nodes (16): makeManager(), makeManager(), oujChatItem, createRemoteChannelManager(), extractTelegramPostText(), fetchOujChatJson(), firstTextFromMessages(), getOujChatProxyDispatcher() (+8 more)
 
 ### Community 22 - "Community 22"
 Cohesion: 0.29
@@ -444,28 +449,32 @@ Cohesion: 0.29
 Nodes (7): بازیابی آفلاین, بررسی دیتابیس, دستورهای دیتابیس, مدیریت دیگر, مرجع سریع, ورود دادهٔ SQL قدیمی, پشتیبان‌گیری
 
 ### Community 24 - "Community 24"
-Cohesion: 0.07
-Nodes (30): resources, AppContextMenu(), loadMessageMenu(), StandardContextMenu(), BASE_ITEM, DESKTOP_VIEWPORT, MOBILE_VIEWPORT, ForwardChatGridItem() (+22 more)
+Cohesion: 0.05
+Nodes (48): AuthStatusBanner(), useChatAppearanceContext(), CategoryButton(), InlineError(), AppContextMenu(), loadMessageMenu(), StandardContextMenu(), BASE_ITEM (+40 more)
 
 ### Community 25 - "Community 25"
-Cohesion: 0.19
-Nodes (14): getWebSocketUrl(), useChatEvents(), compareMessages(), getLocale(), normalizeMessageForRender(), formatBytesAsMb(), formatChatCardTimestamp(), formatCompactCount() (+6 more)
+Cohesion: 0.20
+Nodes (13): getWebSocketUrl(), useChatEvents(), compareMessages(), getLocale(), formatBytesAsMb(), formatChatCardTimestamp(), formatCompactCount(), formatDayLabel() (+5 more)
 
 ### Community 26 - "Community 26"
 Cohesion: 0.21
 Nodes (9): pushTelemetry(), readPerfTelemetry(), readTelemetry(), usePerfTelemetry(), writeTelemetry(), APP_CONFIG, listeners, setMessageMaxChars() (+1 more)
 
 ### Community 27 - "Community 27"
-Cohesion: 0.12
-Nodes (37): parseTelegramProxy(), appendMissingEnvValues(), ask(), commandExists(), createPromptInterface(), defaultEnvPath, envExamplePath, formatEnvString() (+29 more)
+Cohesion: 0.11
+Nodes (38): errorMessage(), parseTelegramProxy(), appendMissingEnvValues(), ask(), commandExists(), createPromptInterface(), defaultEnvPath, envExamplePath (+30 more)
 
 ### Community 28 - "Community 28"
-Cohesion: 0.09
-Nodes (17): CallScreen, CallEndHarness(), CameralessPeerScreenHarness(), MediaIntegrityHarness(), NoCameraHarness(), NoCameraOfferHarness(), NoCameraScreenHarness(), RejectHarness() (+9 more)
+Cohesion: 0.14
+Nodes (16): CallEndHarness(), CameralessPeerScreenHarness(), MediaIntegrityHarness(), NoCameraHarness(), NoCameraOfferHarness(), NoCameraScreenHarness(), RejectHarness(), RejectScreenHarness() (+8 more)
 
 ### Community 29 - "Community 29"
 Cohesion: 0.05
 Nodes (41): scripts, db:backfill, db:backup, db:chat:add, db:chat:create, db:chat:delete, db:chat:edit, db:chat:inspect (+33 more)
+
+### Community 30 - "Community 30"
+Cohesion: 0.09
+Nodes (27): EnvLockBadge(), GROUP_CHILDREN, GROUP_MASTER, GROUP_META, NumberInput(), SECRET_ROWS, SecretCard(), SETTING_ICON_ANIM (+19 more)
 
 ### Community 31 - "Community 31"
 Cohesion: 0.27
@@ -504,7 +513,7 @@ Cohesion: 0.07
 Nodes (27): command, enabled, type, RENDER_API_KEY, RENDER_API_TOKEN, formatter, enabled, headers (+19 more)
 
 ### Community 40 - "Community 40"
-Cohesion: 0.25
+Cohesion: 0.23
 Nodes (6): getVapidKeyLength(), toBase64(), urlBase64ToUint8Array(), useChatNotifications(), Harness(), user
 
 ### Community 41 - "Community 41"
@@ -520,8 +529,8 @@ Cohesion: 0.07
 Nodes (20): migration001InitialSchema, migration002LegacyChatRename, migration004MessageFileMetadata, migration005DmDefaultName, migration009GroupColor, migration011ChatMutes, migration013MessageReads, migration016UserBans (+12 more)
 
 ### Community 44 - "Community 44"
-Cohesion: 0.15
-Nodes (17): checkAppVersion(), fetchAppInfo(), imageFiles, mixedFiles, objectBody, typicalMessage, useAppReleaseInfo(), normalizeMessageBody() (+9 more)
+Cohesion: 0.14
+Nodes (18): checkAppVersion(), fetchAppInfo(), imageFiles, mixedFiles, objectBody, typicalMessage, useAppReleaseInfo(), SettingsMenuActions() (+10 more)
 
 ### Community 45 - "Community 45"
 Cohesion: 0.33
@@ -537,19 +546,19 @@ Nodes (26): apply_ownership(), backup_database(), clone_repo(), dir_has_entries(
 
 ### Community 48 - "Community 48"
 Cohesion: 0.06
-Nodes (27): BASE_PROPS, destroyPooledAudio(), formatSeconds(), loadAudioWaveform(), queueWaveformDecode(), trimVoiceAudioPool(), VOICE_AUDIO_LAST_USED_AT, VOICE_AUDIO_POOL (+19 more)
+Nodes (31): BASE_PROPS, destroyPooledAudio(), formatSeconds(), loadAudioWaveform(), queueWaveformDecode(), trimVoiceAudioPool(), VOICE_AUDIO_LAST_USED_AT, VOICE_AUDIO_POOL (+23 more)
 
 ### Community 49 - "Community 49"
-Cohesion: 0.12
-Nodes (13): registerCallRoutes(), registerChatRoutes(), registerRemoteChannelRoutes(), createCallManager(), normalizeOujChatSource(), normalizeTelegramSource(), resolveOujChatSource(), validateUuidBody() (+5 more)
+Cohesion: 0.19
+Nodes (11): registerCallRoutes(), registerChatRoutes(), registerRemoteChannelRoutes(), createCallManager(), normalizeOujChatSource(), normalizeTelegramSource(), resolveOujChatSource(), validateUuidBody() (+3 more)
 
 ### Community 50 - "Community 50"
 Cohesion: 0.06
 Nodes (35): Calls, Realtime (نیازمند restart), Secrets (فقط مالک), آپلود فایل, تب اقدامات, تب تنظیمات, تب داشبورد, تب سرویس‌ها (+27 more)
 
 ### Community 51 - "Community 51"
-Cohesion: 0.15
-Nodes (17): createRedisClient(), createRedisSessionStore(), digest(), isStoredSessionToken(), sessionDeviceId(), sessionTokenLookupValues(), sessionTokenMatches(), sessionTokenStorageValue() (+9 more)
+Cohesion: 0.10
+Nodes (19): hydrateListingCard(), createRedisClient(), createRedisSessionStore(), digest(), isStoredSessionToken(), sessionDeviceId(), sessionTokenLookupValues(), sessionTokenMatches() (+11 more)
 
 ### Community 52 - "Community 52"
 Cohesion: 0.32
@@ -572,8 +581,8 @@ Cohesion: 0.24
 Nodes (12): pendingLogins, registerAdminRemoteChannelRoutes(), getTelegramClientConnectionOptions(), clearTelegramSession(), isEnvSecretSet(), readEnv(), readStored(), resolveMaybePromise() (+4 more)
 
 ### Community 57 - "Community 57"
-Cohesion: 0.17
-Nodes (18): resolveExpectedSecret(), _cache, coerce(), DEFS_BY_KEY, getAllSettings(), getSetting(), isEnvExplicitlySet(), loadSettings() (+10 more)
+Cohesion: 0.16
+Nodes (18): _cache, coerce(), DEFS_BY_KEY, getAllSettings(), getSetting(), isEnvExplicitlySet(), loadSettings(), resetSetting() (+10 more)
 
 ### Community 58 - "Community 58"
 Cohesion: 0.05
@@ -584,8 +593,8 @@ Cohesion: 0.05
 Nodes (38): آگهی‌های من و گزارش کار روزانه, اتصال مجدد و همگام‌سازی, ایموجی در پیام‌ها, تاریخ، ساعت و تقویم شمسی, تاریخچهٔ طولانی و عملکرد, تماس صوتی و تصویری گروهی, جست‌وجوی پیام, دریافت پس‌زمینه و پشتیبانی پلتفرم (+30 more)
 
 ### Community 60 - "Community 60"
-Cohesion: 0.09
-Nodes (18): registerCrmRoutes(), registerGuestLinkRoutes(), registerHealthRoutes(), registerApiRoutes(), registerMessagingRoutes(), clearTransactionCookie(), cookieOptions(), registerNativeAuthRoutes() (+10 more)
+Cohesion: 0.08
+Nodes (22): registerCrmRoutes(), registerGuestLinkRoutes(), registerHealthRoutes(), registerApiRoutes(), registerMessagingRoutes(), clearTransactionCookie(), cookieOptions(), registerNativeAuthRoutes() (+14 more)
 
 ### Community 61 - "Community 61"
 Cohesion: 0.10
@@ -596,32 +605,32 @@ Cohesion: 0.10
 Nodes (20): Admin panel issues, App won't start / 502 Bad Gateway, DNS resolution problems, Docker build issues, File uploads failing, Fixing 502 Bad Gateway in cloud environments {#fixing-502-bad-gateway-in-cloud-environments}, Installation stuck downloading packages, MongoDB connection and transaction errors {#mongodb-connection-errors} (+12 more)
 
 ### Community 63 - "Community 63"
-Cohesion: 0.04
-Nodes (43): formatDuration(), BASE_PROPS, ChatWindowPanel(), FocusedMediaModal, loadFocusedMediaModal(), defaults, listings, openPreview() (+35 more)
+Cohesion: 0.05
+Nodes (30): AuthFormFields(), defaults, listings, openPreview(), openPicker(), setup(), releases, BASE_PROPS (+22 more)
 
 ### Community 64 - "Community 64"
 Cohesion: 0.09
 Nodes (20): fetchMyListings(), shareMyListing(), DailyWorkReport(), dayFormat, displayDate(), ReportField(), requestReport(), SubmittedReports() (+12 more)
 
 ### Community 65 - "Community 65"
-Cohesion: 0.10
-Nodes (12): createAdminRepository(), createMessagingRepository(), createRemoteRepository(), now(), addEligibleChatMemberships(), alive(), isRemoteMessageClientRequestId(), isRemoteMessageRow() (+4 more)
+Cohesion: 0.13
+Nodes (14): createAdminRepository(), createAppearanceRepository(), createMongoMaintenance(), createMessagingRepository(), createRemoteRepository(), now(), addEligibleChatMemberships(), alive() (+6 more)
 
 ### Community 66 - "Community 66"
-Cohesion: 0.16
-Nodes (13): cleanBaseUrl(), dispatchMirrorJob(), isLoopbackAddress(), resolveWebhookBase(), baseJob, makeRegistry(), createMirrorJobRegistry(), dispatchMirrorMedia() (+5 more)
+Cohesion: 0.26
+Nodes (8): cleanBaseUrl(), dispatchMirrorJob(), isLoopbackAddress(), resolveWebhookBase(), baseJob, makeRegistry(), createMirrorJobRegistry(), dispatchMirrorMedia()
 
 ### Community 67 - "Community 67"
-Cohesion: 0.13
-Nodes (15): storageEncryption, args, dataDir, ffprobeAvailable, limitArg, parseGifDimensions(), parseImageDimensions(), parseJpegDimensions() (+7 more)
+Cohesion: 0.14
+Nodes (13): args, dataDir, ffprobeAvailable, limitArg, parseGifDimensions(), parseImageDimensions(), parseJpegDimensions(), parsePngDimensions() (+5 more)
 
 ### Community 68 - "Community 68"
-Cohesion: 0.08
-Nodes (16): AuthFooter(), AuthHeader(), AuthOverlay(), AuthStatusBanner(), useChatAppearanceContext(), InlineError(), ThemeButton(), formatLocalDate() (+8 more)
+Cohesion: 0.48
+Nodes (4): ThemeButton(), baseProps(), GaugeIcon(), LayoutDashboardIcon()
 
 ### Community 70 - "Community 70"
-Cohesion: 0.07
-Nodes (34): backfillAllUuids(), backfillNullUuids(), backfillNullUuidsPg(), convertFkColumnPg(), dropPrimaryKeyPg(), migration036UuidPrimaryKeys, postgresUp(), sqliteUp() (+26 more)
+Cohesion: 0.08
+Nodes (35): generateUuid(), backfillAllUuids(), backfillNullUuids(), backfillNullUuidsPg(), convertFkColumnPg(), dropPrimaryKeyPg(), migration036UuidPrimaryKeys, postgresUp() (+27 more)
 
 ### Community 71 - "Community 71"
 Cohesion: 0.12
@@ -688,16 +697,16 @@ Cohesion: 0.67
 Nodes (3): cli(), execute, serverDir
 
 ### Community 88 - "Community 88"
-Cohesion: 0.09
-Nodes (26): messagingRequest(), drag(), open(), pointer(), today(), useToolData(), options, PersianDateField() (+18 more)
+Cohesion: 0.07
+Nodes (48): PwToggle(), messagingRequest(), ChatHeaderActions(), base, today(), QUICK_REACTIONS, useMessageActions(), EMPTY (+40 more)
 
 ### Community 89 - "Community 89"
 Cohesion: 0.22
 Nodes (3): failures, suffix, uploads
 
 ### Community 90 - "Community 90"
-Cohesion: 0.15
-Nodes (9): known, readLegacyPostgres(), readLegacySqlite(), createInspector(), adminActions, args, offlineRequired(), serverDir (+1 more)
+Cohesion: 0.16
+Nodes (10): getFlagValue(), getPositionalArgs(), main(), NICKNAME_MAX, USERNAME_MAX, ALLOWED_STATUSES, main(), NICKNAME_MAX (+2 more)
 
 ### Community 91 - "Community 91"
 Cohesion: 0.16
@@ -724,8 +733,8 @@ Cohesion: 0.25
 Nodes (8): <img src="./docs/public/ouj-chat-icon.png" alt="گفتگوی اوج" width="64"> گفتگوی اوج, حمایت, قابلیت‌های کلیدی, قدردانی از پدیدآورندگان متن‌باز, لایسنس, مستندات, مشارکت, نصب سریع
 
 ### Community 98 - "Community 98"
-Cohesion: 0.13
-Nodes (15): ALLOWED_CONTEXT_FIELDS, decodeCursor(), fail(), idempotencyKey(), normalizeContext(), registerSupportRoutes(), requireConversationId(), STAFF_STATUSES (+7 more)
+Cohesion: 0.16
+Nodes (11): ALLOWED_CONTEXT_FIELDS, decodeCursor(), fail(), idempotencyKey(), normalizeContext(), requireConversationId(), STAFF_STATUSES, stringField() (+3 more)
 
 ### Community 99 - "Community 99"
 Cohesion: 0.33
@@ -744,8 +753,8 @@ Cohesion: 0.22
 Nodes (4): assets, errors, requests, suffix
 
 ### Community 103 - "Community 103"
-Cohesion: 0.62
-Nodes (5): extractAudioWaveform(), extractImageMetadataAndThumbnail(), extractMediaPreprocessMetadata(), extractVideoMetadataAndThumbnail(), parseWaveformSamples()
+Cohesion: 0.38
+Nodes (9): prepareFilesForMessage(), presignUploadFile(), uploadFile(), uploadFileToPresignedUrl(), extractAudioWaveform(), extractImageMetadataAndThumbnail(), extractMediaPreprocessMetadata(), extractVideoMetadataAndThumbnail() (+1 more)
 
 ### Community 104 - "Community 104"
 Cohesion: 0.25
@@ -789,11 +798,11 @@ Nodes (4): 8.1 Routes and pages, 8.2 Major user features, 8.3 State, fetch, and 
 
 ### Community 114 - "Community 114"
 Cohesion: 0.11
-Nodes (26): registerMessageRoutes(), appWithFile(), JPEG_HEAD, listingPreview(), readOwnedListing(), safePhoto(), sharesListing(), validListingRef() (+18 more)
+Nodes (23): registerMessageRoutes(), appWithFile(), JPEG_HEAD, listingPreview(), readOwnedListing(), safePhoto(), sharesListing(), validListingRef() (+15 more)
 
 ### Community 115 - "Community 115"
-Cohesion: 0.10
-Nodes (17): isMissingKeyError(), isPrivateIpv4(), isPrivateIpv6(), jobQueue, PORT, projectRootDir, server, storage (+9 more)
+Cohesion: 0.11
+Nodes (18): isLoopbackUrl(), isPrivateIpv4(), isPrivateIpv6(), jobQueue, PORT, projectRootDir, server, storage (+10 more)
 
 ### Community 116 - "Community 116"
 Cohesion: 0.25
@@ -812,8 +821,8 @@ Cohesion: 0.39
 Nodes (6): applyPresenceUpdate(), applyProfileUpdate(), isValidUuid(), normalizeStatus(), normalizeUuid(), parsePresenceDate()
 
 ### Community 121 - "Community 121"
-Cohesion: 0.07
-Nodes (31): createKnexInstance(), dataDir, dbPath, projectRootDir, serverDir, serverRootDir, main(), getPositionalArgs() (+23 more)
+Cohesion: 0.13
+Nodes (17): createKnexInstance(), dataDir, dbPath, projectRootDir, serverDir, serverRootDir, main(), avatarUploadsDir (+9 more)
 
 ### Community 122 - "Community 122"
 Cohesion: 0.15
@@ -832,12 +841,12 @@ Cohesion: 0.22
 Nodes (23): createPostgresMaintenance(), main(), main(), confirmAction(), getCliArgs(), hasForceYes(), chunkArray(), detectRunningServer() (+15 more)
 
 ### Community 130 - "Community 130"
-Cohesion: 0.12
-Nodes (11): loginAndGetCookie(), makeAppWithUser(), loginCookie(), getMessages(), loginAndGetCookie(), loginCookie(), ALICE, loginCookie() (+3 more)
+Cohesion: 0.08
+Nodes (17): loginAndGetCookie(), makeAppWithUser(), loginCookie(), getMessages(), loginAndGetCookie(), makeAppWithUser(), makeDeleteApp(), makeEditApp() (+9 more)
 
 ### Community 131 - "Community 131"
-Cohesion: 0.13
-Nodes (13): boundedInteger(), createSupportEventHub(), createSupportRealtime(), createSupportWebSocketGateway(), isSupportOriginAllowed(), normalizeOrigins(), SupportRealtimeError, configuredOrigins() (+5 more)
+Cohesion: 0.16
+Nodes (7): configuredOrigins(), configuredUrl(), createSupportRuntime(), enabled(), required(), NOW, createSupportSessionStore()
 
 ### Community 133 - "Community 133"
 Cohesion: 0.14
@@ -876,8 +885,8 @@ Cohesion: 0.16
 Nodes (13): ACTIONS, ACTOR_KINDS, boundedDuration(), createSupportSessionService(), fail(), normalizeActions(), normalizeAssertionReference(), normalizePrincipal() (+5 more)
 
 ### Community 142 - "Community 142"
-Cohesion: 0.30
-Nodes (9): registerAuthRoutes(), createAppearanceRepository(), normalizeChatAppearance(), clearSavedSessionUser(), fetchSessionUser(), getSavedSessionUser(), getStorage(), normalizeSessionUser() (+1 more)
+Cohesion: 0.33
+Nodes (8): registerAuthRoutes(), normalizeChatAppearance(), clearSavedSessionUser(), fetchSessionUser(), getSavedSessionUser(), getStorage(), normalizeSessionUser(), saveSessionUser()
 
 ### Community 143 - "Community 143"
 Cohesion: 0.29
@@ -928,48 +937,48 @@ Cohesion: 0.10
 Nodes (21): 0. Operating principle, 10. Minimum tests and acceptance checks for each change, 11. Change-control rules for growing later, 1. Facts, planned changes, and discovery, 2. Repository boundaries and database ownership, 3. Identity, authentication, authorization, and user actions, 5. Resource budget and performance on the CURRENT VPS, 6. Database and query rules (+13 more)
 
 ### Community 162 - "Community 162"
-Cohesion: 0.13
-Nodes (14): importLegacyData(), refs, createMongoMaintenance(), COLLECTION_KEYS, documentDefaults(), ensureMongoSchema(), IDENTITY_COLLECTIONS_WITH_NAMED_KEYS, migrateMongoSchemaV4() (+6 more)
+Cohesion: 0.09
+Nodes (21): known, readLegacyPostgres(), readLegacySqlite(), importLegacyData(), refs, COLLECTION_KEYS, documentDefaults(), ensureMongoSchema() (+13 more)
 
 ### Community 163 - "Community 163"
-Cohesion: 0.22
-Nodes (18): normalizeGroupUsername(), normalizeHexColor(), normalizeVisibility(), parseListValue(), resolveChatRow(), resolveUserRow(), toSql(), main() (+10 more)
+Cohesion: 0.31
+Nodes (16): registerAdminRoutes(), normalizeChatType(), normalizeGroupUsername(), normalizeHexColor(), normalizeVisibility(), parseListValue(), resolveChatRow(), resolveUserRow() (+8 more)
 
 ### Community 164 - "Community 164"
 Cohesion: 0.25
 Nodes (9): EmojiCatalog, loadEmojiPicker(), localizeEmojiData(), insertEmojiAtSelection(), preferenceKey(), readEmojiPreferences(), saveEmojiPreferences(), tones (+1 more)
 
 ### Community 165 - "Community 165"
-Cohesion: 0.40
-Nodes (3): BASE_PROPS, DESKTOP_VIEWPORT, MOBILE_VIEWPORT
+Cohesion: 0.17
+Nodes (7): createPlatformIdentityRepository(), fail(), PlatformIdentityLinkError, NOW, repository(), TOKEN_USES, value()
 
 ### Community 167 - "Community 167"
-Cohesion: 0.26
-Nodes (8): registerAdminRoutes(), registerMongoAdminRoutes(), normalizeChatType(), createInviteToken(), createMongoAdminActions(), makeHarness(), initAutoAddWorker(), userEvents
+Cohesion: 0.40
+Nodes (5): registerMongoAdminRoutes(), createMongoAdminActions(), makeHarness(), initAutoAddWorker(), userEvents
 
 ### Community 168 - "Community 168"
-Cohesion: 0.14
-Nodes (12): makeAuditApp(), makeAdminApp(), makeAdminApp(), temporaryPaths, makeAdminApp(), ENV_KEYS, savedEnv, setupAdminApp() (+4 more)
+Cohesion: 0.18
+Nodes (7): Field(), Modal(), PwToggle(), RemoteChannelSetupModal(), ServiceRow(), ServicesTab, StatusBadge()
 
 ### Community 169 - "Community 169"
 Cohesion: 0.12
 Nodes (17): 1. Core Principles, 2. Tech Stack & UI Framework, 3. Typography & Fonts, 4. Color Palette & Dark Mode, 5. Component Patterns & Styling Conventions, 6. Code Style & Architecture Rules for AI Models, Avatars & Status Indicators, Buttons & Interactive Controls (+9 more)
 
 ### Community 170 - "Community 170"
-Cohesion: 0.08
-Nodes (28): put(), setup(), createAdminApp(), createTestApp(), ALICE, fixture(), loginAndGetCookie(), makeAppWithUser() (+20 more)
+Cohesion: 0.09
+Nodes (28): makeAuditApp(), makeAdminApp(), makeAdminApp(), temporaryPaths, makeAdminApp(), ENV_KEYS, savedEnv, setupAdminApp() (+20 more)
 
 ### Community 172 - "Community 172"
-Cohesion: 0.27
-Nodes (11): decryptFileToTempPath(), encryptBuffer(), FILE_MAGIC, isEncryptedFileBuffer(), LEGACY_FILE_MAGIC, resolveKey(), writeEncryptedFile(), encryptThumbnail() (+3 more)
+Cohesion: 0.25
+Nodes (7): boundedInteger(), createSupportEventHub(), createSupportRealtime(), createSupportWebSocketGateway(), isSupportOriginAllowed(), normalizeOrigins(), SupportRealtimeError
 
 ### Community 173 - "Community 173"
 Cohesion: 0.17
 Nodes (10): createWebIdentityVerifier(), decodeJson(), fail(), numericDate(), requiredString(), stringList(), NOW, verifier() (+2 more)
 
 ### Community 174 - "Community 174"
-Cohesion: 0.05
-Nodes (67): choose(), nickname(), submit(), upload(), username(), PwToggle(), ContactNameImport(), errorMessage() (+59 more)
+Cohesion: 0.03
+Nodes (58): choose(), nickname(), submit(), upload(), username(), ContactNameImport(), errorMessage(), AuthFooter() (+50 more)
 
 ### Community 175 - "Community 175"
 Cohesion: 0.13
@@ -980,16 +989,16 @@ Cohesion: 0.40
 Nodes (5): اعمال تغییرات {#apply-changes}, متغیرهای آزمون و ورود دیتابیس, متغیرهای محیطی, محیط production در Compose {#production-compose-environment}, مقادیر قابل پیکربندی
 
 ### Community 177 - "Community 177"
-Cohesion: 0.18
-Nodes (15): registerRemoteMirrorRoutes(), fixtureDirectory, createWebServiceRequestVerifier(), secret, WEB_SERVICE_SCOPES, createServiceAuthHeaders(), createServiceReplayGuard(), headerValue() (+7 more)
+Cohesion: 0.14
+Nodes (19): registerRemoteMirrorRoutes(), fixtureDirectory, dispatchMediaWorkerJob(), isLocalWorkerAddress(), logDispatchFailure(), sendTranscodeRequest(), createWebServiceRequestVerifier(), secret (+11 more)
 
 ### Community 178 - "Community 178"
 Cohesion: 0.50
 Nodes (3): cwd, execute, options
 
 ### Community 180 - "Community 180"
-Cohesion: 0.14
-Nodes (13): createCrmTaskClient(), ALLOWED_PRIORITIES, ALLOWED_TASK_FIELDS, ALLOWED_TYPES, buildCrmTaskCommandV1(), fail(), normalizedSteps(), PlatformContractError (+5 more)
+Cohesion: 0.20
+Nodes (11): createCrmTaskClient(), ALLOWED_PRIORITIES, ALLOWED_TASK_FIELDS, ALLOWED_TYPES, buildCrmTaskCommandV1(), fail(), normalizedSteps(), PlatformContractError (+3 more)
 
 ### Community 181 - "Community 181"
 Cohesion: 0.12
@@ -1012,8 +1021,8 @@ Cohesion: 0.15
 Nodes (3): createGroupCallSession(), Peer, TrackedPeer
 
 ### Community 188 - "Community 188"
-Cohesion: 0.32
-Nodes (7): args, getDiskUsageInfo(), kind, limit, positional, printSnapshot(), toMB()
+Cohesion: 0.25
+Nodes (8): createInspector(), args, getDiskUsageInfo(), kind, limit, positional, printSnapshot(), toMB()
 
 ### Community 190 - "Community 190"
 Cohesion: 0.36
@@ -1024,8 +1033,8 @@ Cohesion: 0.67
 Nodes (3): HTTPS, فقط HTTP, پیکربندی Nginx
 
 ### Community 193 - "Community 193"
-Cohesion: 0.26
-Nodes (9): awaitImportPlaceholder, makeMediaApp(), registerStoredNameRoute(), authorizeMessageFileAccess(), getSessionActorId(), isExplicitlyPublicChannel(), resolveMaybePromise(), setMessageMediaCacheHeaders() (+1 more)
+Cohesion: 0.25
+Nodes (7): registerStoredNameRoute(), authorizeMessageFileAccess(), getSessionActorId(), isExplicitlyPublicChannel(), resolveMaybePromise(), setMessageMediaCacheHeaders(), createUploadTools()
 
 ### Community 194 - "Community 194"
 Cohesion: 0.12
@@ -1075,10 +1084,6 @@ Nodes (4): 0.11.2, Bug Fixes, Improvements, New Features
 Cohesion: 0.67
 Nodes (3): 0.12.2, Bug Fixes, New Features
 
-### Community 208 - "Community 208"
-Cohesion: 0.22
-Nodes (4): connectionHint(), connectMongo(), config, state
-
 ### Community 209 - "Community 209"
 Cohesion: 0.13
 Nodes (14): Backend پشتیبانی, Topology محلی Docker, الزامات مهاجرت و Rollout در Production, امنیت Realtime و نشست, بیانیه Git و Deployment, تحویل Sprint 2 در Owj Chat, تغییرات Identity Adapter, دفتر Milestoneها (+6 more)
@@ -1120,20 +1125,20 @@ Cohesion: 0.20
 Nodes (8): assert(), browserRequest(), CALL_HARNESS_ID, contexts, encode(), signIn(), waitForSession(), webToken()
 
 ### Community 220 - "Community 220"
-Cohesion: 0.29
-Nodes (8): getNpmOriginalArgs(), parseNpmOriginalArgs(), buildTimestampSchedule(), main(), MESSAGE_MAX_CHARS, pickRandom(), resolveUserId(), SAMPLE_MESSAGES
+Cohesion: 0.25
+Nodes (9): storageEncryption, getNpmOriginalArgs(), parseNpmOriginalArgs(), buildTimestampSchedule(), main(), MESSAGE_MAX_CHARS, pickRandom(), resolveUserId() (+1 more)
 
 ### Community 222 - "Community 222"
 Cohesion: 0.40
 Nodes (5): Apply Changes, Configurable values, Database test and import variables, Environment Variables, Production Compose environment {#production-compose-environment}
 
 ### Community 223 - "Community 223"
-Cohesion: 0.17
-Nodes (15): registerRemoteChannelTickRoutes(), ensureLocalWorkerRunning(), isLocalWorkerHealthy(), resolveWorkerScriptPath(), stopLocalWorker(), createPushService(), writePushLog(), boundedText() (+7 more)
+Cohesion: 0.16
+Nodes (16): registerRemoteChannelTickRoutes(), resolveExpectedSecret(), ensureLocalWorkerRunning(), isLocalWorkerHealthy(), resolveWorkerScriptPath(), stopLocalWorker(), createPushService(), writePushLog() (+8 more)
 
 ### Community 227 - "Community 227"
-Cohesion: 0.57
-Nodes (4): VoicePlaybackControls(), readVoiceSpeed(), VOICE_SPEEDS, writeVoiceSpeed()
+Cohesion: 0.38
+Nodes (8): cleanString(), createStorage(), logDeleteFailure(), projectRootDir, resolveDataDir(), safeStorageErrorCode(), toBool(), workerDir
 
 ### Community 228 - "Community 228"
 Cohesion: 0.33
@@ -1168,12 +1173,12 @@ Cohesion: 0.17
 Nodes (16): copyWithFallback(), detectLegacyLayout(), isLegacyKey(), mapLegacyToNewKey(), migrateLegacyStorageLayout(), safeList(), storageErrorCode(), warnMigrationFailure() (+8 more)
 
 ### Community 241 - "Community 241"
-Cohesion: 0.29
-Nodes (15): faststartVideo(), generateThumbnail(), probeVideoDetails(), probeVideoMetadata(), runBin(), transcodeVideo(), downloadWithRetry(), fetchWithTimeout() (+7 more)
+Cohesion: 0.23
+Nodes (16): faststartVideo(), generateThumbnail(), probeVideoDetails(), probeVideoMetadata(), runBin(), transcodeVideo(), downloadWithRetry(), fetchWithTimeout() (+8 more)
 
 ### Community 244 - "Community 244"
-Cohesion: 0.05
-Nodes (57): ActionRow(), ActionsTab, CheckUpdateRow(), StatusBadge(), CompactSelect(), CustomSelect(), EmptyState(), Field() (+49 more)
+Cohesion: 0.04
+Nodes (75): ActionRow(), ActionsTab, CheckUpdateRow(), StatusBadge(), CompactSelect(), CustomSelect(), EmptyState(), FilterDropdown() (+67 more)
 
 ### Community 245 - "Community 245"
 Cohesion: 0.18
@@ -1296,8 +1301,8 @@ Cohesion: 0.29
 Nodes (6): Chat ↔ Web SSO end-to-end report, Commands, Current permission model, Limits, Negative and lifecycle evidence, Result
 
 ### Community 296 - "Community 296"
-Cohesion: 0.33
-Nodes (5): createWorkerServer(), createWorkerServer(), boundedInteger(), createWorkerServer(), parseAllowedOrigins()
+Cohesion: 0.28
+Nodes (6): createWorkerServer(), createWorkerServer(), boundedInteger(), createWorkerServer(), hasEncryptedMagic(), parseAllowedOrigins()
 
 ### Community 297 - "Community 297"
 Cohesion: 0.67
@@ -1346,6 +1351,10 @@ Nodes (5): Actual Web blocker, Commands and evidence, Cross-host guest-history b
 ### Community 308 - "Community 308"
 Cohesion: 0.67
 Nodes (3): 0.13.2, Bug Fixes, New Features
+
+### Community 310 - "Community 310"
+Cohesion: 0.22
+Nodes (6): removeAvatarFiles(), args, force, hasAll, normalizeSelectors(), selectors
 
 ### Community 311 - "Community 311"
 Cohesion: 0.40
@@ -1399,29 +1408,41 @@ Nodes (3): 0.9.0, Improvements, New Features
 Cohesion: 0.50
 Nodes (3): AdminClaimCard(), AdminPage(), loadAdminPage()
 
+### Community 329 - "Community 329"
+Cohesion: 0.40
+Nodes (3): CHAT, USERS, addChatMembers()
+
 ### Community 331 - "Community 331"
 Cohesion: 0.40
 Nodes (3): BASE_PROPS, DESKTOP_VIEWPORT, MOBILE_VIEWPORT
 
+### Community 332 - "Community 332"
+Cohesion: 0.47
+Nodes (5): getCachedMention(), mentionCache, now(), pending, resolveMention()
+
+### Community 334 - "Community 334"
+Cohesion: 0.40
+Nodes (4): fixture(), input, listing, ref
+
 ## Knowledge Gaps
-- **1661 isolated node(s):** `name`, `private`, `license`, `type`, `url` (+1656 more)
+- **1660 isolated node(s):** `name`, `private`, `license`, `type`, `url` (+1655 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **43 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **44 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `updateChat()` connect `Community 19` to `Community 10`, `Community 3`, `Community 100`?**
-  _High betweenness centrality (0.098) - this node is a cross-community bridge._
+  _High betweenness centrality (0.091) - this node is a cross-community bridge._
 - **Why does `patchChatAndMoveToFront()` connect `Community 3` to `Community 19`?**
-  _High betweenness centrality (0.088) - this node is a cross-community bridge._
-- **Why does `t()` connect `Community 174` to `Community 64`, `Community 2`, `Community 227`, `Community 68`, `Community 164`, `Community 3`, `Community 7`, `Community 40`, `Community 133`, `Community 11`, `Community 13`, `Community 45`, `Community 48`, `Community 244`, `Community 88`, `Community 24`, `Community 25`, `Community 63`?**
+  _High betweenness centrality (0.087) - this node is a cross-community bridge._
+- **Why does `t()` connect `Community 174` to `Community 64`, `Community 2`, `Community 3`, `Community 68`, `Community 164`, `Community 133`, `Community 168`, `Community 40`, `Community 11`, `Community 13`, `Community 45`, `Community 48`, `Community 244`, `Community 25`, `Community 88`, `Community 24`, `Community 30`, `Community 63`?**
   _High betweenness centrality (0.061) - this node is a cross-community bridge._
 - **What connects `name`, `private`, `license` to the rest of the system?**
-  _1661 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _1660 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**
-  _Cohesion score 0.1053763440860215 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.12615384615384614 - nodes in this community are weakly interconnected._
 - **Should `Community 2` be split into smaller, more focused modules?**
-  _Cohesion score 0.07883420926899187 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.0728744939271255 - nodes in this community are weakly interconnected._
 - **Should `Community 3` be split into smaller, more focused modules?**
-  _Cohesion score 0.03815261044176707 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.04089581304771178 - nodes in this community are weakly interconnected._

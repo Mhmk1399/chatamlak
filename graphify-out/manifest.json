@@ -339,11 +339,6 @@
     "ast_hash": "5111b38659f740181b04921330119ab5",
     "semantic_hash": ""
   },
-  "client/src/components/modals/WhatsNewModal.jsx": {
-    "mtime": 1795952748.9185433,
-    "ast_hash": "41552c027f662f0896cf59ba0f1f446f",
-    "semantic_hash": ""
-  },
   "client/src/components/navigation/MobileTabMenu.jsx": {
     "mtime": 1795952634.041513,
     "ast_hash": "01f7afe469fb9fd01975f117f2dd0318",
@@ -380,8 +375,8 @@
     "semantic_hash": ""
   },
   "client/src/components/settings/menus/SettingsMenuActions.jsx": {
-    "mtime": 1793719675.524575,
-    "ast_hash": "a5960398a538d66537d1250929506199",
+    "mtime": 1797080023.776037,
+    "ast_hash": "c12e003d5f2296826e1ca50e79c5b8fc",
     "semantic_hash": ""
   },
   "client/src/components/settings/modals/DesktopSettingsModal.jsx": {
@@ -405,8 +400,8 @@
     "semantic_hash": ""
   },
   "client/src/components/settings/panels/MobileSettingsPanel.jsx": {
-    "mtime": 1795953103.066123,
-    "ast_hash": "2da253d59c105eb9d34cf9a86c10139d",
+    "mtime": 1797080151.8078952,
+    "ast_hash": "4359a0b8800681bfcc330483cf17bba9",
     "semantic_hash": ""
   },
   "client/src/components/settings/panels/NotificationsSettingsPanel.jsx": {
@@ -435,8 +430,8 @@
     "semantic_hash": ""
   },
   "client/src/components/sidebar/layout/ChatSidebar.jsx": {
-    "mtime": 1796562036.2693553,
-    "ast_hash": "312714b341dc6673289888846b09d7c4",
+    "mtime": 1797080023.7866364,
+    "ast_hash": "db7b823264dcb69ca5c5471d655c5da8",
     "semantic_hash": ""
   },
   "client/src/components/sidebar/list/ChatsListPanel.jsx": {
@@ -560,8 +555,8 @@
     "semantic_hash": ""
   },
   "client/src/hooks/useAppReleaseInfo.js": {
-    "mtime": 1794210066.5858245,
-    "ast_hash": "2e96f7ff2767af1132324a08171fa76a",
+    "mtime": 1797080023.7746036,
+    "ast_hash": "f9d34ea0ab55846bd63e28636992e93b",
     "semantic_hash": ""
   },
   "client/src/hooks/useContextMenuTrigger.js": {
@@ -615,8 +610,8 @@
     "semantic_hash": ""
   },
   "client/src/pages/ChatPage.jsx": {
-    "mtime": 1796562148.7427204,
-    "ast_hash": "1018e64448ef0f7b72cc5a9491f1bdef",
+    "mtime": 1797080151.918686,
+    "ast_hash": "69ca0f59caf17eaf643fb0f7cfe01c28",
     "semantic_hash": ""
   },
   "client/src/pages/InvitePage.jsx": {
@@ -980,8 +975,8 @@
     "semantic_hash": ""
   },
   "client/test/components/sidebar/MobileSettingsPanel.badges.test.jsx": {
-    "mtime": 1793612233.5692298,
-    "ast_hash": "d5438a55da98e34d84e0956c6dd672dd",
+    "mtime": 1797080311.8670459,
+    "ast_hash": "e5abfcdbe88712a3092fbc9575453ed2",
     "semantic_hash": ""
   },
   "client/test/components/sidebar/SidebarFooter.test.jsx": {
@@ -1485,8 +1480,8 @@
     "semantic_hash": ""
   },
   "server/lib/sse.js": {
-    "mtime": 1795602493.4813814,
-    "ast_hash": "a583524fc48b627628e852d84e327c99",
+    "mtime": 1796827969.5920527,
+    "ast_hash": "77048e59917fd34eae2de0807b60da53",
     "semantic_hash": ""
   },
   "server/lib/storageEncryption.js": {
@@ -1575,8 +1570,8 @@
     "semantic_hash": ""
   },
   "server/lib/websocketGateway.js": {
-    "mtime": 1795602493.7814846,
-    "ast_hash": "9d9bfeeafd3ac394a8b5016e2cac2ca6",
+    "mtime": 1796827986.5100963,
+    "ast_hash": "11fe56ab3b5926dd91aee02470f2b47d",
     "semantic_hash": ""
   },
   "server/lib/workers/autoAddWorker.js": {
@@ -2400,8 +2395,8 @@
     "semantic_hash": ""
   },
   "server/test/lib/websocketGateway.call.test.js": {
-    "mtime": 1795602494.4624307,
-    "ast_hash": "465e9ad0269a70ecccaf6a99c59ecca8",
+    "mtime": 1796827938.955048,
+    "ast_hash": "e59a61db6745a5ea612625a8c4e87db6",
     "semantic_hash": ""
   },
   "server/test/lib/websocketGateway.test.js": {
@@ -4065,8 +4060,8 @@
     "semantic_hash": ""
   },
   "server/lib/nativeWebAuthRuntime.js": {
-    "mtime": 1795863009.0832787,
-    "ast_hash": "a28a86c5c39b8a5753f9fc4adb74e19f",
+    "mtime": 1796827801.5687177,
+    "ast_hash": "527f15c501171fde7850305e4a05a21a",
     "semantic_hash": ""
   },
   "server/lib/nativeWebIdentityClient.js": {
@@ -4110,8 +4105,8 @@
     "semantic_hash": ""
   },
   "server/lib/supportRuntime.js": {
-    "mtime": 1795602493.6438403,
-    "ast_hash": "9592d64af91ae30fe7c09ffaff9687e3",
+    "mtime": 1796828386.385686,
+    "ast_hash": "27b3f9167a1d1494abd8e2d2f7a22c89",
     "semantic_hash": ""
   },
   "server/lib/supportSessionStore.js": {
@@ -4240,8 +4235,8 @@
     "semantic_hash": ""
   },
   "server/test/lib/nativeWebAuthRuntime.test.js": {
-    "mtime": 1795602494.2170076,
-    "ast_hash": "25a75584fc93c51c630a55a0e2f10cd0",
+    "mtime": 1796827704.5472362,
+    "ast_hash": "920e38629e58b5ed60105b6791ad8b7f",
     "semantic_hash": ""
   },
   "server/test/lib/nativeWebIdentityClient.test.js": {
@@ -4305,8 +4300,8 @@
     "semantic_hash": ""
   },
   "server/test/lib/supportRuntime.test.js": {
-    "mtime": 1795602494.3327336,
-    "ast_hash": "b70a7ecfab214ed761b15d7dafcb775c",
+    "mtime": 1796828363.0659993,
+    "ast_hash": "9607b2bf152bcaeca575136522489e97",
     "semantic_hash": ""
   },
   "server/test/lib/supportSessionStore.test.js": {
@@ -4612,6 +4607,11 @@
   "client/test/utils/installBranding.test.js": {
     "mtime": 1796743940.3617415,
     "ast_hash": "394a92eca568d64a211aeb277992e260",
+    "semantic_hash": ""
+  },
+  "client/test/components/sidebar/releaseNotice.test.jsx": {
+    "mtime": 1797079878.62319,
+    "ast_hash": "ed72534aff7587dcd01ebf15b9ddc14a",
     "semantic_hash": ""
   }
 }

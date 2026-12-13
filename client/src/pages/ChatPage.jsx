@@ -201,8 +201,6 @@ const loadNotificationsSettingsModal = () =>
       default: module.NotificationsSettingsModal,
     }),
   );
-const loadWhatsNewModal = () =>
-  import("../components/modals/WhatsNewModal.jsx");
 const loadCallScreen = () =>
   import("../components/call/CallScreen.jsx").then((module) => ({
     default: module.CallScreen,
@@ -221,7 +219,6 @@ const NewCallModal = lazy(loadNewCallModal);
 const NewGroupModal = lazy(loadNewGroupModal);
 const DesktopSettingsModal = lazy(loadDesktopSettingsModal);
 const NotificationsSettingsModal = lazy(loadNotificationsSettingsModal);
-const WhatsNewModal = lazy(loadWhatsNewModal);
 const CallScreen = lazy(loadCallScreen);
 const AppContextMenu = lazy(loadAppContextMenu);
 const ChatToolsDialog = lazy(
@@ -237,7 +234,6 @@ const CRITICAL_CHUNKS = [
   loadNewGroupModal,
   loadDesktopSettingsModal,
   loadNotificationsSettingsModal,
-  loadWhatsNewModal,
 ];
 const LAZY_CHUNKS = [
   loadChatProfileModal,
@@ -891,7 +887,6 @@ function ChatPageView({ model }) {
     discoverSaved,
     discoverUsers,
     dismissPermissionsPrompt,
-    dismissWhatsNew,
     displayInitials,
     displayName,
     displayedGroupInviteLink,
@@ -939,7 +934,6 @@ function ChatPageView({ model }) {
     handleOpenNewCall,
     handleOpenProfileChat,
     handleOpenSettings,
-    handleOpenWhatsNew,
     handlePasswordSave,
     handleProfileRemoteChannelStatusChange,
     handleProfileSave,
@@ -1132,7 +1126,6 @@ function ChatPageView({ model }) {
     userColor,
     userScrolledUp,
     visibleChats,
-    whatsNewOpen,
   } = model;
   return (
     <ChatAppearanceContext.Provider value={chatAppearance}>
@@ -1251,7 +1244,6 @@ function ChatPageView({ model }) {
             onOpenOwnProfile={openOwnProfileModal}
             settingsButtonRef={settingsButtonRef}
             displayInitials={displayInitials}
-            onOpenWhatsNew={handleOpenWhatsNew}
             adminPanelEnabled={adminPanelEnabled}
             permissionsPrompt={permissionsPrompt}
             insecureConnection={
@@ -1727,20 +1719,6 @@ function ChatPageView({ model }) {
                 appInfo={appInfo}
                 appInfoLoading={appInfoLoading}
                 appInfoError={appInfoError}
-                onOpenWhatsNew={handleOpenWhatsNew}
-              />
-            </Suspense>
-          )}
-          {whatsNewOpen && !permissionSetupOpen && (
-            <Suspense fallback={null}>
-              <WhatsNewModal
-                open={whatsNewOpen}
-                version={appInfo?.version || ""}
-                changelog={
-                  appInfo?.currentChangelog || appInfo?.changelog || ""
-                }
-                changelogSections={appInfo?.changelogSections || []}
-                onClose={() => dismissWhatsNew(true)}
               />
             </Suspense>
           )}
@@ -2019,9 +1997,6 @@ export default function ChatPage({
     appInfo,
     appInfoLoading,
     appInfoError,
-    whatsNewOpen,
-    openWhatsNew,
-    dismissWhatsNew,
   } = useAppReleaseInfo();
   const { isAppActive } = useAppActivity();
   const { isMobileViewport } = useMobileViewport();
@@ -4108,10 +4083,6 @@ export default function ChatPage({
   };
 
   const handleOpenSettings = () => setShowSettings((previous) => !previous);
-  const handleOpenWhatsNew = () => {
-    setShowSettings(false);
-    openWhatsNew();
-  };
   const exitSearchMode = () => {
     setChatsSearchFocused(false);
     setChatsSearchQuery("");
@@ -8249,7 +8220,6 @@ export default function ChatPage({
         confirmDeleteCallOpen ||
         confirmLeaveOpen ||
         notificationsModalOpen ||
-        whatsNewOpen ||
         settingsPanel ||
         contextMenu ||
         permissionSetupOpen ||
@@ -8272,7 +8242,6 @@ export default function ChatPage({
     confirmDeleteCallOpen,
     confirmLeaveOpen,
     notificationsModalOpen,
-    whatsNewOpen,
     settingsPanel,
     contextMenu,
     permissionSetupOpen,
@@ -8506,7 +8475,6 @@ export default function ChatPage({
     discoverSaved,
     discoverUsers,
     dismissPermissionsPrompt,
-    dismissWhatsNew,
     displayInitials,
     displayName,
     displayedGroupInviteLink,
@@ -8554,7 +8522,6 @@ export default function ChatPage({
     handleOpenNewCall,
     handleOpenProfileChat,
     handleOpenSettings,
-    handleOpenWhatsNew,
     handlePasswordSave,
     handleProfileRemoteChannelStatusChange,
     handleProfileSave,
@@ -8747,7 +8714,6 @@ export default function ChatPage({
     userColor,
     userScrolledUp,
     visibleChats,
-    whatsNewOpen,
   };
   return <ChatPageView model={viewModel} />;
 }

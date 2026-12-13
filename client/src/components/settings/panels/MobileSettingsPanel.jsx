@@ -13,7 +13,6 @@ import {
   LogOut,
   Moon,
   Pencil,
-  Rocket,
   ShieldCheck,
   Sun,
   Trash,
@@ -142,7 +141,6 @@ export function MobileSettingsPanel({
   appInfo,
   appInfoLoading,
   appInfoError,
-  onOpenWhatsNew,
   adminPanelEnabled = true,
   onNavigateChats,
   onNavigateCalls,
@@ -680,12 +678,6 @@ export function MobileSettingsPanel({
               </MobileMenuCard>
 
               <MobileMenuCard>
-                <MobileMenuRow
-                  label={localize("What's new")}
-                  icon={<Rocket size={22} className="icon-anim-lift" />}
-                  onClick={() => onOpenWhatsNew?.()}
-                  showArrow={false}
-                />
                 <MobileMenuRow
                   label={localize("About")}
                   icon={<Info size={22} className="icon-anim-pop" />}

@@ -129,7 +129,6 @@ export default function ChatSidebar({
   onDeleteChats,
   onOpenOwnProfile,
   displayInitials,
-  onOpenWhatsNew,
   adminPanelEnabled = true,
   permissionsPrompt = null,
   insecureConnection = false,
@@ -523,7 +522,6 @@ export default function ChatSidebar({
                 appInfo={appInfo}
                 appInfoLoading={appInfoLoading}
                 appInfoError={appInfoError}
-                onOpenWhatsNew={onOpenWhatsNew}
                 adminPanelEnabled={adminPanelEnabled}
                 onNavigateChats={handleNavigateChats}
                 onNavigateCalls={handleNavigateCalls}

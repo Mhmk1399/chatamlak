@@ -6,7 +6,6 @@ import {
   Info,
   LogOut,
   ImageIcon,
-  Rocket,
   ShieldCheck,
   User,
 } from "../../../icons/lucide.js";
@@ -26,7 +25,6 @@ export function SettingsMenuActions({
   _onToggleNotifications,
   onOpenNotifications,
   onOpenSavedMessages,
-  onOpenWhatsNew,
   userRole,
   adminPanelEnabled = true,
 }) {
@@ -104,12 +102,6 @@ export function SettingsMenuActions({
 
       {divider}
 
-      <button
-        type="button"
-        onClick={() => onOpenWhatsNew?.()}
-        className={`${buttonBase} ${accentHover}`}
-      >
-        <Rocket size={18} className={`${iconCls} icon-anim-lift`} />{localize("What's new")}</button>
       <button
         type="button"
         onClick={() => setSettingsPanel("about")}
