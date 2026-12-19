@@ -40,7 +40,7 @@ const InstallBar = forwardRef(function InstallBar(
             />
           </div>
           <div className="flex flex-col">
-            <span className="text-sm font-semibold text-brand-700 dark:text-brand-200">{localize("Ouj Chat")}</span>
+            <span className="text-sm font-semibold text-brand-700 dark:text-brand-200">{localize("Ouj Melk Chat")}</span>
           </div>
         </div>
         <button

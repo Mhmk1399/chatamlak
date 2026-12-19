@@ -8,6 +8,7 @@ import { fetchAppInfo } from './api/appMetaApi.js'
 import { setNameLimits } from './utils/nameLimits.js'
 import { setChatPageConfig } from './settings/chatPageConfig.js'
 import InstallBar from './components/pwa/InstallBar.jsx'
+import PushBanner from './components/pwa/PushBanner.jsx'
 import InstallGuideModal from './components/pwa/InstallGuideModal.jsx'
 import { INSTALL_GUIDE_EVENT, PERMISSION_SETUP_EVENT, markSignupPermissionsPending } from './utils/devicePermissions.js'
 import { normalizeUuid } from './utils/uuidUtils.js'
@@ -115,7 +116,7 @@ export default function App() {
       window.history.replaceState({}, '', url.pathname + url.search + url.hash)
     }
   }, [])
-  useEffect(() => { document.title = t('Ouj Chat') }, [locale])
+  useEffect(() => { document.title = t('Ouj Melk Chat') }, [locale])
   async function recoverFromStaleShell() {
     if (typeof window === 'undefined') return
     if (window.sessionStorage.getItem(CHUNK_RECOVERY_ATTEMPT_KEY) === '1') return
@@ -799,8 +800,8 @@ export default function App() {
         const messages = {
           account_link_required: 'Account link required. Contact an administrator to link your existing Chat history.',
           session_expired: 'This sign-in request expired. Start again.',
-          service_unavailable: 'Owj Web sign-in is temporarily unavailable. Try again.',
-          access_denied: 'Your Owj Web account does not currently have access to Chat.',
+          service_unavailable: 'Ouj Melk Web sign-in is temporarily unavailable. Try again.',
+          access_denied: 'Your Ouj Melk Web account does not currently have access to Chat.',
         }
         setAuthStatus(messages[nextState])
       })
@@ -884,7 +885,7 @@ export default function App() {
       })
       const body = await response.json().catch(() => ({}))
       if (!response.ok || typeof body.authorizationUrl !== 'string' || !body.form) {
-        const error = new Error(body?.error?.message || 'Owj Web sign-in is temporarily unavailable. Try again.')
+        const error = new Error(body?.error?.message || 'Ouj Melk Web sign-in is temporarily unavailable. Try again.')
         error.status = response.status
         throw error
       }
@@ -905,7 +906,7 @@ export default function App() {
     } catch (error) {
       setWebAuthState('service_unavailable')
       setAuthStatus(Number(error?.status) === 403
-        ? 'Your Owj Web account does not currently have access to Chat.'
+        ? 'Your Ouj Melk Web account does not currently have access to Chat.'
         : error.message)
       setAuthLoading(false)
     }
@@ -1108,7 +1109,7 @@ export default function App() {
                   authMode="federated"
                   onWebSignIn={handleWebSignIn}
                   webAuthState={webAuthState}
-                  title="Signing in with Owj"
+                  title="Signing in with Ouj Melk"
                   subtitle="Verifying your Web identity"
                 />
               )}
@@ -1169,6 +1170,7 @@ export default function App() {
         </div>
       </div>
 
+      {user?.id && <PushBanner key={user.id} accountId={user.id} />}
       <InstallBar
         ref={installBarRef}
         show={showInstallBar}

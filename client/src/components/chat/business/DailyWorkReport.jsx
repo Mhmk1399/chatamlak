@@ -33,7 +33,7 @@ async function requestReport(url, options) {
 
 function accessMessage(status) {
   if (status === 403) return "You do not have access to work reports.";
-  if (status === 401) return "Sign in with your Owj account to open work reports.";
+  if (status === 401) return "Sign in with your Ouj Melk account to open work reports.";
   return null;
 }
 

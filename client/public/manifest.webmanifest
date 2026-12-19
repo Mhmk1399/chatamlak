@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "گفتگوی اوج",
-  "short_name": "اوج",
-  "description": "فضای همکاری تیم املاک اوج",
+  "name": "گفتگوی اوج ملک",
+  "short_name": "چت اوج ملک",
+  "description": "فضای همکاری تیم اوج ملک",
   "lang": "fa",
   "dir": "rtl",
   "start_url": "/",

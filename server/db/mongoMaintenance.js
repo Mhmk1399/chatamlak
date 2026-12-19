@@ -22,7 +22,7 @@ export function createMongoMaintenance(store) {
     async restoreDatabase(buffer) {
       let archive;
       try { archive = BSON.EJSON.parse(gunzipSync(buffer, { maxOutputLength: 1024 * 1024 * 1024 }).toString("utf8")); }
-      catch { throw new Error("The uploaded file is not a valid Ouj MongoDB backup."); }
+      catch { throw new Error("The uploaded file is not a valid Ouj Melk MongoDB backup."); }
       if (archive.format !== FORMAT || archive.version !== 1 || !archive.collections || typeof archive.collections !== "object") throw new Error("Unsupported MongoDB backup format.");
       const allowed = new Set([...Object.keys(COLLECTION_KEYS), "counters"]);
       if (Object.keys(archive.collections).length !== allowed.size || [...allowed].some((name) => !Object.hasOwn(archive.collections, name))) throw new Error("Incomplete MongoDB backup; no data has been replaced.");

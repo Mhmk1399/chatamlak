@@ -55,7 +55,7 @@ describe("Server boot", () => {
     try {
       expect(result.code).toBe(1);
       expect(result.stderr).toContain("MONGODB_URI is empty");
-      expect(result.stdout).not.toContain("Ouj Chat server running");
+      expect(result.stdout).not.toContain("Ouj Melk Chat server running");
       expect(result.stderr).not.toMatch(/ReferenceError/);
     } finally {
       fs.rmSync(result.dataDir, { recursive: true, force: true });

@@ -475,9 +475,11 @@ export function useChatNotifications({
     };
     document.addEventListener("visibilitychange", handleVisibility);
     window.addEventListener("focus", handleFocus);
+    window.addEventListener("online", handleFocus);
     return () => {
       document.removeEventListener("visibilitychange", handleVisibility);
       window.removeEventListener("focus", handleFocus);
+      window.removeEventListener("online", handleFocus);
     };
   }, [maybeRefreshPushSubscription]);
 

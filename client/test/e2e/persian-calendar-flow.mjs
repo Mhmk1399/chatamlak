@@ -5,7 +5,7 @@ import { today, toZoned } from "@internationalized/date";
 // Use only a separately started local instance with a dedicated test database.
 const baseURL = process.env.OUJ_CHAT_E2E_BASE_URL;
 if (!baseURL || !["localhost", "127.0.0.1"].includes(new URL(baseURL).hostname)) {
-  throw new Error("Set OUJ_CHAT_E2E_BASE_URL to an isolated local Ouj Chat instance.");
+  throw new Error("Set OUJ_CHAT_E2E_BASE_URL to an isolated local Ouj Melk Chat instance.");
 }
 const browser = await chromium.launch();
 const context = await browser.newContext({ baseURL, timezoneId: "America/Los_Angeles", viewport: { width: 390, height: 844 } });

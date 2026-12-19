@@ -9,11 +9,11 @@ export default function BrandIdentity({ compact = false }) {
         <p
           className={`${compact ? "text-sm" : "text-lg"} truncate font-bold text-slate-800 dark:text-slate-100`}
         >
-          {t("Ouj Chat")}
+          {t("Ouj Melk Chat")}
         </p>
         {!compact && (
           <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-            {t("Ouj Real Estate team workspace")}
+            {t("Ouj Melk team workspace")}
           </p>
         )}
       </div>

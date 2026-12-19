@@ -1,22 +1,22 @@
 # Media Worker
 
-Ouj Chat includes a dedicated, lightweight HTTP push **Media Worker** microservice (`worker/`) designed to offload CPU-intensive video transcoding, faststart optimization, thumbnail generation, and metadata extraction from the primary chat server. It has no database, but its accepted-job queue is process memory and is therefore not durable across a worker restart.
+Ouj Melk Chat includes a dedicated, lightweight HTTP push **Media Worker** microservice (`worker/`) designed to offload CPU-intensive video transcoding, faststart optimization, thumbnail generation, and metadata extraction from the primary chat server. It has no database, but its accepted-job queue is process memory and is therefore not durable across a worker restart.
 
 Whether deployed as a built-in background process or as a standalone cloud microservice across separate machines or container instances, the Media Worker ensures fast, reliable media processing without degrading real-time chat responsiveness.
 
 ## Overview & Key Capabilities
 
-- **Stateless & Database-Agnostic**: The Media Worker does not connect directly to MongoDB. All communication with Ouj Chat occurs over HTTP REST endpoints (`POST /transcode`) and webhook callbacks (`POST /api/uploads/webhook/processed`). MongoDB metadata updates are handled by the main application after its callback.
+- **Stateless & Database-Agnostic**: The Media Worker does not connect directly to MongoDB. All communication with Ouj Melk Chat occurs over HTTP REST endpoints (`POST /transcode`) and webhook callbacks (`POST /api/uploads/webhook/processed`). MongoDB metadata updates are handled by the main application after its callback.
 - **Dual Storage Engine Support**: Native support for both local filesystem storage (`STORAGE_DRIVER=local`) and S3-compatible remote object storage (`STORAGE_DRIVER=remote` — Cloudflare R2, AWS S3, MinIO, ArvanCloud, Wasabi, etc.).
 - **Intelligent Transcoding**:
   - Automatically probes video format, codecs, dimensions, and duration using `ffprobe`.
   - Converts incompatible or high-bitrate video formats (MKV, AVI, WebM, HEVC, ProRes, etc.) into universally supported web-compatible H.264 video with AAC audio (`.mp4`).
   - **Smart Faststart Optimization**: If the uploaded video is already web-ready (H.264/AAC with `yuv420p` in an MP4 container), CPU-heavy re-encoding is skipped, applying faststart stream copy (`-movflags +faststart`) so playback starts instantly in client browsers without buffering.
 - **Thumbnail Extraction**: Automatically extracts high-quality JPEG thumbnails (`<storageKey>-thumb.jpg`) from the first seconds of video for fast message previews and placeholders.
-- **Metadata Extraction**: Measures video dimensions (width and height) and duration in seconds, reporting them to the Ouj Chat backend for instant client layout rendering.
+- **Metadata Extraction**: Measures video dimensions (width and height) and duration in seconds, reporting them to the Ouj Melk Chat backend for instant client layout rendering.
 - **Orphan File Cleanup**: Upon successful transcoding, the worker automatically deletes the original raw video from remote storage to prevent duplicate storage consumption.
-- **Application Envelope Encryption**: When Ouj Chat's encryption-at-rest (`STORAGE_ENCRYPTION_MODE=local`) is enabled, the worker decrypts files in memory using `STORAGE_ENCRYPTION_KEY`, processes the video, and re-encrypts the output before saving.
-- **Retried Webhook Callbacks**: Uses exponential backoff retries (up to 5 attempts) to notify the Ouj Chat server after processing. These retries tolerate brief network interruptions, but are not a durable outbox and do not survive a worker restart.
+- **Application Envelope Encryption**: When Ouj Melk Chat's encryption-at-rest (`STORAGE_ENCRYPTION_MODE=local`) is enabled, the worker decrypts files in memory using `STORAGE_ENCRYPTION_KEY`, processes the video, and re-encrypts the output before saving.
+- **Retried Webhook Callbacks**: Uses exponential backoff retries (up to 5 attempts) to notify the Ouj Melk Chat server after processing. These retries tolerate brief network interruptions, but are not a durable outbox and do not survive a worker restart.
 
 ## Architecture & Workflow
 
@@ -29,7 +29,7 @@ Whether deployed as a built-in background process or as a standalone cloud micro
        │ 2. Notify Server                                            │ 4. Read raw /
        ▼                                                             │    Upload processed /
 ┌──────────────┐          3. POST /transcode              ┌──────────┴──────────┐
-│   Ouj Chat   │ ───────────────────────────────────────> │ Ouj Chat Media Worker│
+│   Ouj Melk Chat   │ ───────────────────────────────────────> │ Ouj Melk Chat Media Worker│
 │   Backend    │ <─────────────────────────────────────── │    (HTTP Push)       │
 └──────────────┘        5. POST /api/uploads/webhook/     └─────────────────────┘
                                 processed (with retries)
@@ -38,21 +38,21 @@ Whether deployed as a built-in background process or as a standalone cloud micro
 ### Execution Steps
 
 1. **Media Upload**: The client uploads media either directly to the local server or via a presigned URL to S3-compatible object storage.
-2. **Dispatch**: Ouj Chat dispatches a `POST /transcode` request to the Media Worker containing the file identifier, storage key, encryption settings, and optional callback URLs.
+2. **Dispatch**: Ouj Melk Chat dispatches a `POST /transcode` request to the Media Worker containing the file identifier, storage key, encryption settings, and optional callback URLs.
 3. **Queueing**: The worker returns `202 Accepted` only after its bounded asynchronous queue accepts the job. A full queue returns `503` with `Retry-After`; concurrency and waiting depth are independently bounded. Acceptance is not durable persistence: a process restart loses queued/in-flight work, so the server must retain enough state for reconciliation or retry.
 4. **Processing**: The worker retrieves the raw media, decrypts it in memory if envelope encryption is active, inspects codecs, performs transcoding/faststart copy with FFmpeg, and creates a JPEG thumbnail.
-5. **Callback Notification**: The worker posts the completed status, dimensions, duration, and processed storage keys back to Ouj Chat via `POST /api/uploads/webhook/processed` (authenticated via `x-ouj-chat-webhook-secret`).
-6. **Real-time Broadcast**: Ouj Chat updates the database record to `ready` and broadcasts an SSE/WebSocket update to all participants in the chat.
+5. **Callback Notification**: The worker posts the completed status, dimensions, duration, and processed storage keys back to Ouj Melk Chat via `POST /api/uploads/webhook/processed` (authenticated via `x-ouj-chat-webhook-secret`).
+6. **Real-time Broadcast**: Ouj Melk Chat updates the database record to `ready` and broadcasts an SSE/WebSocket update to all participants in the chat.
 
 ## Media Processing Modes (`STORAGE_PROCESSING_MODE`)
 
-Ouj Chat controls media processing dispatch using the `STORAGE_PROCESSING_MODE` environment variable:
+Ouj Melk Chat controls media processing dispatch using the `STORAGE_PROCESSING_MODE` environment variable:
 
 | Mode | Description |
 |---|---|
-| `auto` (Default) | **Remote-First with Local Fallback.** Ouj Chat attempts to dispatch transcoding tasks to the external worker (`WORKER_URL`), retrying failed requests until `STORAGE_PROCESSING_TIMEOUT_MS` expires. In Docker and standard environments, Ouj Chat also automatically spawns and manages the local worker (`http://127.0.0.1:WORKER_PORT`) as a child process. If remote dispatch is unconfigured or times out, the local worker processes the file. |
+| `auto` (Default) | **Remote-First with Local Fallback.** Ouj Melk Chat attempts to dispatch transcoding tasks to the external worker (`WORKER_URL`), retrying failed requests until `STORAGE_PROCESSING_TIMEOUT_MS` expires. In Docker and standard environments, Ouj Melk Chat also automatically spawns and manages the local worker (`http://127.0.0.1:WORKER_PORT`) as a child process. If remote dispatch is unconfigured or times out, the local worker processes the file. |
 | `local` | **Direct Local Worker Processing.** Forces all transcoding tasks to be handled directly by the local worker on `http://127.0.0.1:WORKER_PORT`. Remote workers are never contacted. Auto-spawns the local worker child process on startup. |
-| `remote` | **Pure Remote Worker Processing.** Dispatches solely to the remote worker (`WORKER_URL`), retrying failed requests until `STORAGE_PROCESSING_TIMEOUT_MS` expires without falling back to local processing. No local worker processes are spawned or monitored on the Ouj Chat server. Ideal for resource-constrained or serverless cloud instances. |
+| `remote` | **Pure Remote Worker Processing.** Dispatches solely to the remote worker (`WORKER_URL`), retrying failed requests until `STORAGE_PROCESSING_TIMEOUT_MS` expires without falling back to local processing. No local worker processes are spawned or monitored on the Ouj Melk Chat server. Ideal for resource-constrained or serverless cloud instances. |
 
 ## Environment Variables Reference
 
@@ -68,28 +68,28 @@ Configure these variables in the worker's environment (`.env` in `worker/` or co
 | `WORKER_MAX_INPUT_BYTES` | `integer` | `78643200` | Maximum downloaded/processed input bytes; streamed downloads are stopped at the limit. |
 | `WORKER_FETCH_TIMEOUT_MS` | `integer` | `300000` | Per-request timeout for worker HTTP fetches (bounded to 5 seconds–10 minutes). |
 | `WORKER_ALLOWED_URL_ORIGINS` | CSV origins | `""` | Explicit origins allowed when caller-selected URLs need private/HTTP access. Metadata endpoints, non-loopback reserved/private literal IPs, unsafe schemes and URL credentials are rejected by default; loopback remains allowed for the local worker flow. |
-| `WEBHOOK_SECRET` | `string` | `""` | Shared secret for incoming dispatch and outgoing callbacks (`x-ouj-chat-webhook-secret`). It must match Ouj Chat. A standalone worker with an empty secret fails closed with `503`; never expose it publicly. |
+| `WEBHOOK_SECRET` | `string` | `""` | Shared secret for incoming dispatch and outgoing callbacks (`x-ouj-chat-webhook-secret`). It must match Ouj Melk Chat. A standalone worker with an empty secret fails closed with `503`; never expose it publicly. |
 | `STORAGE_DRIVER` | `string` | `local` | Storage driver (`local` for local disk or `remote` / `s3` for object storage). |
-| `DATA_DIR` | `string` | `/opt/ouj-chat/data` | Path to Ouj Chat data directory (used when `STORAGE_DRIVER=local`). |
+| `DATA_DIR` | `string` | `/opt/ouj-chat/data` | Path to Ouj Melk Chat data directory (used when `STORAGE_DRIVER=local`). |
 | `STORAGE_BUCKET` | `string` | `""` | S3 / R2 bucket name. |
 | `STORAGE_ENDPOINT` | `string` | `""` | S3 / R2 endpoint URL (e.g., `https://<account-id>.r2.cloudflarestorage.com`). |
 | `STORAGE_REGION` | `string` | `auto` | S3 / R2 region (e.g., `us-east-1` or `auto`). |
 | `STORAGE_ACCESS_KEY_ID` | `string` | `""` | S3 / R2 Access Key ID. |
 | `STORAGE_SECRET_ACCESS_KEY` | `string` | `""` | S3 / R2 Secret Access Key. |
 | `STORAGE_FORCE_PATH_STYLE` | `boolean` | `true` | Enables path-style URL syntax (`endpoint/bucket/key`). Recommended for Cloudflare R2, MinIO, ArvanCloud, Wasabi. |
-| `STORAGE_ENCRYPTION_KEY` | `string` | `""` | *(Optional)* Symmetric encryption key matching Ouj Chat if envelope encryption (`STORAGE_ENCRYPTION_MODE=local`) is enabled. |
+| `STORAGE_ENCRYPTION_KEY` | `string` | `""` | *(Optional)* Symmetric encryption key matching Ouj Melk Chat if envelope encryption (`STORAGE_ENCRYPTION_MODE=local`) is enabled. |
 
-### Ouj Chat Server Configuration
+### Ouj Melk Chat Server Configuration
 
-Configure these variables in the Ouj Chat backend `.env`:
+Configure these variables in the Ouj Melk Chat backend `.env`:
 
 | Variable | Type | Default | Description |
 |---|---|---:|---|
 | `WORKER_URL` | `string` | `""` | Base URL of the remote Media Worker (e.g., `https://media-worker.example.com`). Fallback: `MEDIA_WORKER_URL`. |
-| `WORKER_PORT` | `integer` | `8080` | Port for the local Media Worker service. Ouj Chat uses this to construct `http://127.0.0.1:WORKER_PORT`. |
+| `WORKER_PORT` | `integer` | `8080` | Port for the local Media Worker service. Ouj Melk Chat uses this to construct `http://127.0.0.1:WORKER_PORT`. |
 | `STORAGE_PROCESSING_MODE` | `string` | `auto` | Media processing strategy (`auto`, `local`, or `remote`). |
 | `STORAGE_PROCESSING_TIMEOUT_MS` | `integer` | `120000` | Total retry timeout in milliseconds when dispatching transcode jobs to the remote worker before falling back to local processing in `auto` mode or failing the dispatch in `remote` mode. |
-| `WEBHOOK_URL` | `string` | `""` | Public Ouj Chat webhook callback URL sent to external workers (e.g., `https://ouj-chat.example.com/api/uploads/webhook/processed`). Fallback: `WEBHOOK_CALLBACK_URL`. |
+| `WEBHOOK_URL` | `string` | `""` | Public Ouj Melk Chat webhook callback URL sent to external workers (e.g., `https://ouj-chat.example.com/api/uploads/webhook/processed`). Fallback: `WEBHOOK_CALLBACK_URL`. |
 | `WEBHOOK_SECRET` | `string` | Deployment-managed | Shared secret for worker dispatch/callbacks. Ensure the same high-entropy value reaches server and worker; do not rely on an empty value. |
 | `FILE_UPLOAD_TRANSCODE_VIDEOS` | `boolean` | `true` | When set to `false`, completely disables video transcoding, skips sending any transcode dispatch calls (`POST /transcode`) to either remote or local Media Workers, and prevents spawning or probing the local Media Worker process. |
 
@@ -97,16 +97,16 @@ Configure these variables in the Ouj Chat backend `.env`:
 
 ### 1. Built-in Automatic Management (Single Server / Docker)
 
-If you run Ouj Chat via standard Docker Compose or systemd, you do not need to configure or launch the Media Worker separately.
+If you run Ouj Melk Chat via standard Docker Compose or systemd, you do not need to configure or launch the Media Worker separately.
 
 - In Docker deployments, `scripts/docker-entrypoint.sh` starts the worker early only when `WEBHOOK_SECRET` is already present. If the secret is absent, it defers startup so Chat can generate/load the secret first; the server then starts the worker through `localWorkerManager` with the authenticated environment.
-- In manual/Node deployments, Ouj Chat's `localWorkerManager` automatically detects whether the worker is listening on `WORKER_PORT` and starts `worker/index.js` as a managed child process if needed.
+- In manual/Node deployments, Ouj Melk Chat's `localWorkerManager` automatically detects whether the worker is listening on `WORKER_PORT` and starts `worker/index.js` as a managed child process if needed.
 
 :::tip Disabling Video Transcoding & Local Worker
 To disable video transcoding or save CPU and memory resources on low-spec servers without running worker processes, set `FILE_UPLOAD_TRANSCODE_VIDEOS=false` in your `.env` (or configure it in the Admin Panel under **Settings > File Upload**). When disabled:
 
 - Video files are preserved in their original uploaded format without re-encoding.
-- Ouj Chat skips all HTTP transcode dispatch requests (`POST /transcode`) to both local and remote workers.
+- Ouj Melk Chat skips all HTTP transcode dispatch requests (`POST /transcode`) to both local and remote workers.
 - The local background worker process is neither spawned by `scripts/docker-entrypoint.sh` nor managed/probed by `localWorkerManager`.
 :::
 
@@ -180,7 +180,7 @@ You can deploy the Media Worker as a standalone Web Service on any cloud contain
 #### Render
 
 1. Create a new **Web Service** on [Render](https://render.com).
-2. Connect your Ouj Chat repository.
+2. Connect your Ouj Melk Chat repository.
 3. Configure the service settings:
    - **Runtime**: `Docker`
    - **Dockerfile Path**: `worker/Dockerfile`
@@ -188,10 +188,10 @@ You can deploy the Media Worker as a standalone Web Service on any cloud contain
 4. Add Environment Variables:
    - `WORKER_PORT`: `8080`
    - `WORKER_CONCURRENCY`: `2`
-   - `WEBHOOK_SECRET`: *(Same as Ouj Chat server)*
+   - `WEBHOOK_SECRET`: *(Same as Ouj Melk Chat server)*
    - `STORAGE_DRIVER`: `remote`
    - `STORAGE_ENDPOINT`, `STORAGE_BUCKET`, `STORAGE_ACCESS_KEY_ID`, `STORAGE_SECRET_ACCESS_KEY`, `STORAGE_FORCE_PATH_STYLE`
-5. On your Ouj Chat server `.env`, configure:
+5. On your Ouj Melk Chat server `.env`, configure:
    ```txt
    WORKER_URL=https://your-media-worker.onrender.com
    WEBHOOK_URL=https://ouj-chat.example.com/api/uploads/webhook/processed
@@ -202,11 +202,11 @@ You can deploy the Media Worker as a standalone Web Service on any cloud contain
 #### Railway / Fly.io
 
 - **Cloud deployment**: Configure the worker alongside the application with shared local/S3 file access and valid callbacks. The active application database is MongoDB; historical PostgreSQL IaC diagrams are legacy and do not prove automatic MongoDB provisioning. See [Cloud Deployment](./Cloud-Deployment.md#railway-infrastructure-as-code).
-- **Manual Setup (Railway / Fly.io)**: Build from `worker/Dockerfile` with root directory context `worker`. Expose the HTTP port defined in `WORKER_PORT` (`8080`). Ensure the worker service has outbound Internet access to reach your object storage endpoint and Ouj Chat `WEBHOOK_URL`.
+- **Manual Setup (Railway / Fly.io)**: Build from `worker/Dockerfile` with root directory context `worker`. Expose the HTTP port defined in `WORKER_PORT` (`8080`). Ensure the worker service has outbound Internet access to reach your object storage endpoint and Ouj Melk Chat `WEBHOOK_URL`.
 
 ### 4. Manual Systemd Service (Linux VPS)
 
-If you run Ouj Chat natively with systemd and prefer to run the worker as a separate system service:
+If you run Ouj Melk Chat natively with systemd and prefer to run the worker as a separate system service:
 
 **1. Install system prerequisites:**
 
@@ -226,7 +226,7 @@ npm ci --omit=dev
 
 ```ini
 [Unit]
-Description=Ouj Chat Media Worker
+Description=Ouj Melk Chat Media Worker
 After=network.target
 
 [Service]
@@ -313,9 +313,9 @@ Dispatches a media file for asynchronous processing.
 
 ### 3. Webhook Callback
 
-**Endpoint on Ouj Chat Server:** `POST /api/uploads/webhook/processed`
+**Endpoint on Ouj Melk Chat Server:** `POST /api/uploads/webhook/processed`
 
-Sent by the worker to Ouj Chat upon completion.
+Sent by the worker to Ouj Melk Chat upon completion.
 
 **Headers:**
 
@@ -356,8 +356,8 @@ Remote Channel Telegram mirroring reuses this worker for heavy media work and of
 
 ## Security & Best Practices
 
-1. **Synchronize `WEBHOOK_SECRET`**: Always set an identical, high-entropy `WEBHOOK_SECRET` string on both the Ouj Chat server and Media Worker. A missing configured secret fails closed with `503`; a missing/mismatched request header returns `401`. The current secret is static, so rotate it through a coordinated deployment; it is not an expiring credential.
-2. **Private Network Isolation**: When deploying across dedicated cloud instances or internal VPCs, bind the Media Worker to internal private IPs or protect it behind a firewall (e.g. UFW or security groups) so that only Ouj Chat server nodes can access `POST /transcode`.
+1. **Synchronize `WEBHOOK_SECRET`**: Always set an identical, high-entropy `WEBHOOK_SECRET` string on both the Ouj Melk Chat server and Media Worker. A missing configured secret fails closed with `503`; a missing/mismatched request header returns `401`. The current secret is static, so rotate it through a coordinated deployment; it is not an expiring credential.
+2. **Private Network Isolation**: When deploying across dedicated cloud instances or internal VPCs, bind the Media Worker to internal private IPs or protect it behind a firewall (e.g. UFW or security groups) so that only Ouj Melk Chat server nodes can access `POST /transcode`.
 3. **Concurrency & Resource Allocation**:
    - Transcoding is CPU and RAM intensive.
    - Recommended `WORKER_CONCURRENCY`: Set to `1` transcode job per 1–2 dedicated vCPUs.
@@ -369,12 +369,12 @@ Remote Channel Telegram mirroring reuses this worker for heavy media work and of
 
 ### Worker returns `401 Unauthorized`
 
-- Verify that `WEBHOOK_SECRET` in Ouj Chat's `.env` matches `WEBHOOK_SECRET` in the worker's `.env`.
+- Verify that `WEBHOOK_SECRET` in Ouj Melk Chat's `.env` matches `WEBHOOK_SECRET` in the worker's `.env`.
 - Check if special characters in the secret require proper quoting in environment files.
 
-### Ouj Chat never receives webhook callbacks
+### Ouj Melk Chat never receives webhook callbacks
 
-- Confirm `WEBHOOK_URL` on Ouj Chat points to an externally accessible URL reachable from the worker instance (e.g., `https://ouj-chat.example.com/api/uploads/webhook/processed`).
+- Confirm `WEBHOOK_URL` on Ouj Melk Chat points to an externally accessible URL reachable from the worker instance (e.g., `https://ouj-chat.example.com/api/uploads/webhook/processed`).
 - When using loopback or private hostnames (`localhost`, `127.0.0.1`), ensure the worker is running on the same host or network namespace.
 - Inspect structured worker events such as `worker.callback.rejected` and their bounded `status`/`errorCode` fields.
 

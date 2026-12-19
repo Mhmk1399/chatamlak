@@ -13,10 +13,10 @@ export default function AuthHeader({
   return (
     <div className="relative text-center">
       <p className="text-xs font-medium text-accent-700 dark:text-accent-300">
-        {localize(subtitle || "Ouj Real Estate team workspace")}
+        {localize(subtitle || "Ouj Melk team workspace")}
       </p>
       <h1 className="mt-2 text-2xl font-bold sm:mt-3 sm:text-3xl">
-        {localize(title || (isLogin ? "Welcome to Ouj" : "Join the Ouj team"))}
+        {localize(title || (isLogin ? "Welcome to Ouj Melk" : "Join the Ouj Melk team"))}
       </h1>
       <button
         type="button"

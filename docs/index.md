@@ -2,12 +2,12 @@
 layout: home
 
 hero:
-  name: Ouj Chat
+  name: Ouj Melk Chat
   text: Self-hosted chat
   tagline: A secure, lightweight chat platform designed to empower digital freedom worldwide.
   image:
     src: /ouj-chat-icon.png
-    alt: Ouj Chat
+    alt: Ouj Melk Chat
   actions:
     - theme: brand
       text: Get Started
@@ -47,7 +47,7 @@ features:
     link: /Object-Storage
   - icon: 📡
     title: Remote Channels
-    details: Mirror Telegram channels or other Ouj Chat channels into your own channels.
+    details: Mirror Telegram channels or other Ouj Melk Chat channels into your own channels.
     link: /Remote-Channel-Setup
   - icon: 📞
     title: Voice & Video Calls

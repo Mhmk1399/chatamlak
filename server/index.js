@@ -1515,7 +1515,7 @@ if (REMOTE_CHANNEL) {
 }
 
 const server = app.listen(port, bindAddress, () => {
-  console.log(`Ouj Chat server running on http://${bindAddress}:${port}`);
+  console.log(`Ouj Melk Chat server running on http://${bindAddress}:${port}`);
   writeStructuredLog({
     service: "ouj-chat",
     event: "media_worker.callback_config",

@@ -2,7 +2,7 @@ import {defineConfig} from 'vitepress';
 
 const enSidebar = [
   {
-    text: '💬 Using Ouj Chat',
+    text: '💬 Using Ouj Melk Chat',
     collapsed: false,
     items: [
       {text: '💬 Chat Features', link: '/Chat-Features'},
@@ -73,7 +73,7 @@ const enSidebar = [
 
 const faSidebar = [
   {
-    text: '💬 استفاده از گفتگوی اوج',
+    text: '💬 استفاده از گفتگوی اوج ملک',
     collapsed: false,
     items: [
       {text: '💬 قابلیت‌های گفتگو', link: '/fa/Chat-Features'},
@@ -144,8 +144,8 @@ const faSidebar = [
 
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
-  title: 'Ouj Chat Docs',
-  description: 'Documentation of Ouj Chat, a secure, lightweight, self-hosted chat platform.',
+  title: 'Ouj Melk Chat Docs',
+  description: 'Documentation of Ouj Melk Chat, a secure, lightweight, self-hosted chat platform.',
 
   // Set the documentation host and base path for each deployment.
   base: '/',
@@ -180,7 +180,7 @@ export default defineConfig({
         sidebar: enSidebar,
         footer: {
           message: 'Released under the MIT License.',
-          copyright: 'Copyright © 2026 Ouj Chat',
+          copyright: 'Copyright © 2026 Ouj Melk Chat',
         },
       },
     },
@@ -188,8 +188,8 @@ export default defineConfig({
     fa: {
       label: 'فارسی',
       lang: 'fa-IR',
-      title: 'راهنمای گفتگوی اوج',
-      description: 'مستندات گفتگوی اوج، پیام‌رسان سبک و امن برای میزبانی شخصی.',
+      title: 'راهنمای گفتگوی اوج ملک',
+      description: 'مستندات گفتگوی اوج ملک، پیام‌رسان سبک و امن برای میزبانی شخصی.',
       link: '/fa/',
       themeConfig: {
         nav: [
@@ -200,7 +200,7 @@ export default defineConfig({
         sidebar: faSidebar,
         footer: {
           message: 'تحت لایسنس MIT منتشر شده است.',
-          copyright: 'کپی‌رایت © ۲۰۲۶ گفتگوی اوج',
+          copyright: 'کپی‌رایت © ۲۰۲۶ گفتگوی اوج ملک',
         },
         docFooter: {
           prev: 'صفحه قبل',

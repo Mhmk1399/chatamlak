@@ -1,4 +1,4 @@
-# تست Docker محلی Owj Chat
+# تست Docker محلی Ouj Melk Chat
 
 وضعیت: `docker-compose.local.yaml` توپولوژی یک‌بارمصرف متعلق به Chat باقی می‌ماند. در ۲۰۲۶-۱۱-۲۱ harness مشترک و Web-owned پس از rebuild وب از سورس هم‌راستا، پذیرش مصنوعی Web+Chat/proxy را پاس کرد. browser automation، deployment تولید، capacity و rotation واقعی با کلید قبلی هنوز اثبات نشده‌اند.
 

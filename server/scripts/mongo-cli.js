@@ -59,7 +59,7 @@ function fileJobs(repository) {
   return createMongoFileJobs({ mongoRepository: repository, fs: fsSync, path, uploadRootDir: path.resolve(process.env.DATA_DIR || path.join(serverDir, "..", "data"), "uploads", "messages"), getSetting: () => 0, storageProvider: createStorageProvider(process.env) });
 }
 function usage() {
-  console.log(`Ouj Chat MongoDB tools
+  console.log(`Ouj Melk Chat MongoDB tools
   db:check                       Check connection and database statistics
   db:migrate                     Create/verify MongoDB collections and indexes
   db:import-sql -- --source FILE --dry-run

@@ -15,6 +15,8 @@ function applyDocumentLocale() {
   document.documentElement.dir = locale === "fa" ? "rtl" : "ltr";
   const manifest = document.querySelector('link[rel="manifest"]');
   if (manifest) manifest.setAttribute("href", locale === "fa" ? "/manifest.webmanifest" : "/manifest.en.webmanifest");
+  document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute("content", locale === "fa" ? "چت اوج ملک" : "Ouj Melk Chat");
+  document.querySelector('meta[name="application-name"]')?.setAttribute("content", locale === "fa" ? "گفتگوی اوج ملک" : "Ouj Melk Chat");
   if (typeof navigator !== "undefined" && navigator.serviceWorker) {
     navigator.serviceWorker.controller?.postMessage({ type: "OUJ_LOCALE", locale });
     navigator.serviceWorker.ready?.then((registration) => registration.active?.postMessage({ type: "OUJ_LOCALE", locale })).catch(() => {});

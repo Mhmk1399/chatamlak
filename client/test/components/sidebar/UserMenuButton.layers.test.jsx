@@ -8,7 +8,7 @@ import { setLocale, t } from "../../../src/i18n/locale.js";
 import "../../../src/index.css";
 
 const user = { id: "menu-user", username: "hos", nickname: "Hos", color: "#66308d" };
-const chat = { id: "team-chat", type: "group", group_nickname: "Ouj team", members: [], last_message: "Daily report", last_time: "2026-11-04T07:00:00Z", unread_count: 0 };
+const chat = { id: "team-chat", type: "group", group_nickname: "Ouj Melk team", members: [], last_message: "Daily report", last_time: "2026-11-04T07:00:00Z", unread_count: 0 };
 afterEach(async () => { setLocale("en"); document.documentElement.classList.remove("dark"); await page.viewport(1280, 800); });
 
 async function setup(width = 390, height = 720) {

@@ -7085,8 +7085,8 @@ export default function ChatPage({
     );
     document.title =
       unread > 0
-        ? `${localize("Ouj Chat")} | ${localize("{count} unread messages", { count: unread })}`
-        : localize("Ouj Chat");
+        ? `${localize("Ouj Melk Chat")} | ${localize("{count} unread messages", { count: unread })}`
+        : localize("Ouj Melk Chat");
     navigator.serviceWorker?.controller?.postMessage({
       type: "OUJ_BADGE",
       count: unread,

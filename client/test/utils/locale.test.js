@@ -7,16 +7,35 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-describe("Ouj language preferences and messages", () => {
+describe("Ouj Melk language preferences and messages", () => {
+  test("changes both home screen labels and the manifest on language switch", async () => {
+    const meta = new Map();
+    vi.stubGlobal("document", {
+      documentElement: {},
+      querySelector: (selector) => ({
+        setAttribute: (key, value) => meta.set(selector + "." + key, value),
+      }),
+    });
+    const { setLocale, t } = await import("../../src/i18n/locale.js");
+    setLocale("en");
+    expect(meta.get('link[rel="manifest"].href')).toBe("/manifest.en.webmanifest");
+    expect(meta.get('meta[name="apple-mobile-web-app-title"].content')).toBe("Ouj Melk Chat");
+    expect(meta.get('meta[name="application-name"].content')).toBe("Ouj Melk Chat");
+    setLocale("fa");
+    expect(meta.get('link[rel="manifest"].href')).toBe("/manifest.webmanifest");
+    expect(meta.get('meta[name="apple-mobile-web-app-title"].content')).toBe("چت اوج ملک");
+    expect(meta.get('meta[name="application-name"].content')).toBe("گفتگوی اوج ملک");
+    expect(t("Ouj Melk")).toBe("اوج ملک");
+  });
   test("starts in Persian, then restores an explicit English choice", async () => {
     const first = await import("../../src/i18n/locale.js");
     expect(first.getLocale()).toBe("fa");
-    expect(first.t("Ouj Chat")).toBe("گفتگوی اوج");
+    expect(first.t("Ouj Melk Chat")).toBe("گفتگوی اوج ملک");
     first.setLocale("en");
     vi.resetModules();
     const restored = await import("../../src/i18n/locale.js");
     expect(restored.getLocale()).toBe("en");
-    expect(restored.t("Ouj Chat")).toBe("Ouj Chat");
+    expect(restored.t("Ouj Melk Chat")).toBe("Ouj Melk Chat");
   });
   test("keeps language switching usable when preference storage is unavailable", async () => {
     localStorage.getItem = () => { throw new Error("Disabled"); };

@@ -127,7 +127,7 @@ docker compose restart nginx
 
 ## کاربر runtime و داده پایدار
 
-استقرارهای Docker از `ouj-chat.service` استفاده نمیکنند. گفتگوی اوج با کاربر پیکربندی شده برای container اجرا میشود (در image فعلی root است، مگر آنکه `user:` در Compose آن را override کند) و دستورهای پایگاه داده با همان UID/GID ‏container اجرا میشوند:
+استقرارهای Docker از `ouj-chat.service` استفاده نمیکنند. گفتگوی اوج ملک با کاربر پیکربندی شده برای container اجرا میشود (در image فعلی root است، مگر آنکه `user:` در Compose آن را override کند) و دستورهای پایگاه داده با همان UID/GID ‏container اجرا میشوند:
 
 ```bash
 docker compose exec ouj-chat npm --prefix /app/server run db:inspect
@@ -141,7 +141,7 @@ services:
     user: "ouj-chat:ouj-chat"
 ```
 
-اگر به جای named volume پیشفرض از bind mount استفاده میکنید، پیش از راه اندازی گفتگوی اوج، پوشه host را برای همان UID:GID قابل نوشتن کنید. گفتگوی اوج مالکیت bind mount روی host را به صورت خودکار تغییر نمیدهد:
+اگر به جای named volume پیشفرض از bind mount استفاده میکنید، پیش از راه اندازی گفتگوی اوج ملک، پوشه host را برای همان UID:GID قابل نوشتن کنید. گفتگوی اوج ملک مالکیت bind mount روی host را به صورت خودکار تغییر نمیدهد:
 
 ```bash
 mkdir -p ./data

@@ -14,7 +14,7 @@ for (const locale of ["en", "fa"]) {
     const screen = await render(
       <AuthPage mode="login" isDark={false} onToggleTheme={vi.fn()} authMode="federated" onWebSignIn={signIn} webAuthState="ready" />,
     );
-    const button = page.getByRole("button", { name: t("Sign in with Owj"), exact: true });
+    const button = page.getByRole("button", { name: t("Sign in with Ouj Melk"), exact: true });
     await expect.element(button).toBeVisible();
     expect(button.element().getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
     await button.click();
@@ -29,7 +29,7 @@ for (const locale of ["en", "fa"]) {
 
 test("announces access errors and labels local compatibility mode", async () => {
   const screen = await render(
-    <AuthPage mode="login" isDark={false} onToggleTheme={vi.fn()} authMode="federated" status="Your Owj Web account does not currently have access to Chat." />,
+    <AuthPage mode="login" isDark={false} onToggleTheme={vi.fn()} authMode="federated" status="Your Ouj Melk Web account does not currently have access to Chat." />,
   );
   await expect.element(page.getByRole("alert")).toBeVisible();
   await screen.rerender(

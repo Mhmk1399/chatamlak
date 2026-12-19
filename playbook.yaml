@@ -1,9 +1,9 @@
 ---
-# Ouj Chat for the Doprax App Market (installMethod: repo_playbook).
+# Ouj Melk Chat for the Doprax App Market (installMethod: repo_playbook).
 #
 # What it does on the target VM (Ubuntu, hosts: all, become: yes):
 #   1. Installs Docker Engine + compose plugin, git and openssl.
-#   2. Clones the configured Ouj Chat repository into /root/ouj-chat.
+#   2. Clones the configured Ouj Melk Chat repository into /root/ouj-chat.
 #   3. Generates a self-signed TLS cert (certs/) if none exists, so the
 #      bundled nginx (443 -> ouj-chat:5174) comes up without manual steps.
 #      Replace certs/cert.pem + certs/key.pem with real certs for production.
@@ -17,7 +17,7 @@
 # Local test (Ubuntu VM, Ansible installed):
 #   ansible-playbook -i <host>, -u root playbook.yaml
 #   curl -sk https://<host>/api/health
-- name: Deploy Ouj Chat chat platform with Docker Compose
+- name: Deploy Ouj Melk Chat chat platform with Docker Compose
   hosts: all
   become: true
   vars:
@@ -67,15 +67,15 @@
         state: started
         enabled: yes
 
-    - name: Require the Ouj Chat MongoDB URI
+    - name: Require the Ouj Melk Chat MongoDB URI
       ansible.builtin.assert:
         that:
           - mongodb_uri | default('', true) | length > 0
         fail_msg: >-
           Set the private mongodb_uri extra variable to a dedicated MongoDB
-          replica-set or Atlas URI before deploying Ouj Chat.
+          replica-set or Atlas URI before deploying Ouj Melk Chat.
 
-    - name: Clone Ouj Chat at the requested version
+    - name: Clone Ouj Melk Chat at the requested version
       ansible.builtin.git:
         repo: "{{ ouj_chat_repo }}"
         dest: "{{ ouj_chat_src }}"
@@ -128,7 +128,7 @@
       register: ouj_chat_port_wait
       failed_when: false
 
-    - name: Wait for Ouj Chat health endpoint
+    - name: Wait for Ouj Melk Chat health endpoint
       ansible.builtin.uri:
         url: "https://127.0.0.1/api/health"
         validate_certs: no
@@ -147,7 +147,7 @@
     - name: Print deployment summary
       ansible.builtin.debug:
         msg:
-          - "Ouj Chat {{ ouj_chat_version }} deployment {{ 'succeeded' if ouj_chat_success else ('may be incomplete — check logs in ' + ouj_chat_src) }}."
+          - "Ouj Melk Chat {{ ouj_chat_version }} deployment {{ 'succeeded' if ouj_chat_success else ('may be incomplete — check logs in ' + ouj_chat_src) }}."
           - "Access URL: {{ ouj_chat_access_url }} (self-signed cert until you replace certs/cert.pem + certs/key.pem)."
           - "First steps: create the owner account, then set SIGN_UP=false in {{ ouj_chat_src }}/.env if the instance is public."
           - "Notes: MongoDB data is external to this stack; the application does not mount the Docker socket, and host service controls are infrastructure-managed."

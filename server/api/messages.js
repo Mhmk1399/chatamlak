@@ -1671,7 +1671,7 @@ function registerMessageRoutes(app, deps) {
           files: responseFiles,
         });
 
-        if (!editTarget) {
+        if (!editTarget && !dedupedMessage) {
           void (async () => {
             try {
               const rawMembers = listChatMembers(chatId);
@@ -1683,7 +1683,6 @@ function registerMessageRoutes(app, deps) {
               );
               const recipientIds = members
                 .filter((member) => member.id !== user.id)
-                .filter((member) => !isUserConnected(member.username))
                 .map((member) => member.id)
                 .filter(
                   (memberId) =>
@@ -1739,7 +1738,7 @@ function registerMessageRoutes(app, deps) {
     const { chatId, username, body, replyToMessageId } = req.body || {};
     const clientRequestIdRaw = String(req.body?.clientRequestId || "").trim();
     if (sharing && (session.auth_kind !== "web_federated" || !session.web_subject || !session.crm_actor_authorization)) {
-      return res.status(403).json({ error: "An Owj account is required to share a listing." });
+      return res.status(403).json({ error: "An Ouj Melk account is required to share a listing." });
     }
     if (Object.hasOwn(req.body || {}, "listingCard") || (sharing && (
       !validListingRef(ref) || body != null || !/^[A-Za-z0-9._:-]{1,120}$/.test(clientRequestIdRaw) || /^remote:/i.test(clientRequestIdRaw)

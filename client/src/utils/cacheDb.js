@@ -51,7 +51,7 @@ const copyRetiredOutbox = (sourceDb, targetDb) =>
       completeWhenReady();
     };
     sourceTx.onerror = () => reject(sourceTx.error || new Error("Could not read retired outbox."));
-    targetTx.onabort = () => reject(targetTx.error || new Error("Could not write Ouj outbox."));
+    targetTx.onabort = () => reject(targetTx.error || new Error("Could not write Ouj Melk outbox."));
 
     const cursor = sourceStore.openCursor();
     cursor.onerror = () => reject(cursor.error || new Error("Could not read retired outbox."));

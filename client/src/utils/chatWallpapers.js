@@ -8,7 +8,7 @@ import constellation from "../assets/wallpapers/constellation.svg?no-inline";
 import brickwork from "../assets/wallpapers/brickwork.svg?no-inline";
 
 export const CHAT_WALLPAPERS = Object.freeze([
-  { id: "default", label: "Ouj arches", asset: arches, size: 240 },
+  { id: "default", label: "Ouj Melk arches", asset: arches, size: 240 },
   { id: "contours", label: "Quiet contours", asset: contours, size: 320 },
   { id: "courtyard", label: "Persian courtyard", asset: courtyard, size: 192 },
   { id: "blueprint", label: "City grid", asset: blueprint, size: 240 },

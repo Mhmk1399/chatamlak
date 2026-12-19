@@ -299,12 +299,12 @@ export function createWebIdentityVerifier({
 
     const tokenIssuer = requiredString(payload.iss, "IDENTITY_ISSUER_INVALID");
     if (!sameString(tokenIssuer, issuer)) {
-      fail("IDENTITY_ISSUER_INVALID", "The identity issuer is not trusted for Owj Chat.", 403);
+      fail("IDENTITY_ISSUER_INVALID", "The identity issuer is not trusted for Ouj Melk Chat.", 403);
     }
     const subject = requiredString(payload.sub, "IDENTITY_SUBJECT_INVALID");
     const audiences = stringList(payload.aud, "IDENTITY_AUDIENCE_INVALID", MAX_AUDIENCES);
     if (!audiences.includes(audience)) {
-      fail("IDENTITY_AUDIENCE_INVALID", "The identity assertion is not intended for Owj Chat.", 403);
+      fail("IDENTITY_AUDIENCE_INVALID", "The identity assertion is not intended for Ouj Melk Chat.", 403);
     }
     const tokenUse = requiredString(payload.token_use, "IDENTITY_TOKEN_USE_INVALID", 64);
     const policy = TOKEN_USE_POLICIES[tokenUse];

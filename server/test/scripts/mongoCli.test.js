@@ -9,7 +9,7 @@ const options = { cwd, env: { ...process.env, DB_CLIENT: "mongodb", MONGODB_URI:
 test("shows maintenance and management help without opening a database", { timeout: 15000 }, async () => {
   for (const command of ["help", "user:create", "chat:create", "restore"]) {
     const { stdout } = await execute(process.execPath, ["scripts/mongo-cli.js", command, "--help"], options);
-    expect(stdout).toContain("Ouj Chat MongoDB tools");
+    expect(stdout).toContain("Ouj Melk Chat MongoDB tools");
     expect(stdout).toContain("--yes --offline");
   }
 });

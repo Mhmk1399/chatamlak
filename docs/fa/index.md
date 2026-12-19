@@ -2,12 +2,12 @@
 layout: home
 
 hero:
-  name: گفتگوی اوج
+  name: گفتگوی اوج ملک
   text: پیام‌رسان شخصی
   tagline: یک پلتفرم پیام‌رسان سبک و امن که با هدف حمایت از آزادی دیجیتال در سراسر جهان ساخته شده است.
   image:
     src: /ouj-chat-icon.png
-    alt: گفتگوی اوج
+    alt: گفتگوی اوج ملک
   actions:
     - theme: brand
       text: شروع کنید
@@ -47,7 +47,7 @@ features:
     link: /fa/Object-Storage
   - icon: 📡
     title: Remote Channel
-    details: کانال‌های Telegram یا کانال‌های گفتگوی اوج دیگر را داخل کانال‌های خودتان mirror کنید.
+    details: کانال‌های Telegram یا کانال‌های گفتگوی اوج ملک دیگر را داخل کانال‌های خودتان mirror کنید.
     link: /fa/Remote-Channel-Setup
   - icon: 📞
     title: تماس صوتی و تصویری

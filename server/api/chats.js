@@ -265,7 +265,7 @@ function registerChatRoutes(app, deps) {
       if (enabled && !normalized.sourceUrl) {
         return {
           shouldSave: true,
-          error: "Ouj Chat source URL is required.",
+          error: "Ouj Melk Chat source URL is required.",
           status: 400,
         };
       }
@@ -842,7 +842,7 @@ function registerChatRoutes(app, deps) {
     });
   });
 
-  // Public unauthenticated metadata endpoint used by remote Ouj Chat servers
+  // Public unauthenticated metadata endpoint used by remote Ouj Melk Chat servers
   // to sync channel name and avatar when "Sync Channel Metadata" is enabled.
   // Only works for public channels on servers with SIGN_UP enabled.
   app.get("/api/channels/:username/meta", async (req, res) => {
@@ -876,7 +876,7 @@ function registerChatRoutes(app, deps) {
     });
   });
 
-  // Public unauthenticated messages endpoint used by remote Ouj Chat servers
+  // Public unauthenticated messages endpoint used by remote Ouj Melk Chat servers
   app.get("/api/channels/:username/messages", async (req, res) => {
     if (!getSetting("SIGN_UP")) {
       return res.status(403).json({ error: "This server is private." });

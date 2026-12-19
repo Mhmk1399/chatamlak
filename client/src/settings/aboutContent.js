@@ -1,10 +1,10 @@
 export const ABOUT_CONTENT = {
   copyright: {
-    ownerLabel: "Ouj Real Estate",
+    ownerLabel: "Ouj Melk",
     ownerHref: "https://oujamlak.ir",
   },
   description:
-    "Ouj Chat is the private collaboration space for the Ouj Real Estate team.",
+    "Ouj Melk Chat is the private collaboration space for the Ouj Melk team.",
   socials: [
     {
       icon: "oujChat",

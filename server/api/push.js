@@ -88,7 +88,7 @@ function registerPushRoutes(app, deps) {
     }
     try {
       const report = await sendPushNotificationToUsers([user.id], {
-        title: "Ouj Chat", isTest: true,
+        title: "Ouj Melk Chat", isTest: true,
         body: "Test notification",
         data: { url: "/chat" },
       });

@@ -1,7 +1,7 @@
-# Owj Chat Repository Architecture, Integration, and Scalability Audit
+# Ouj Melk Chat Repository Architecture, Integration, and Scalability Audit
 
 Audit date: 2026-11-20  
-Repository: Owj Chat / package name **ouj-chat**  
+Repository: Ouj Melk Chat / package name **ouj-chat**  
 Requested output name: **chat.md**  
 Revision inspected: branch **main**, commit **1f1d5cb2da6e4dfbbd65d74469990a8055ad42d6**, application version **0.13.2**  
 Method: static, read-only source and configuration inspection
@@ -30,7 +30,7 @@ The repository contains **graphify-out/graph.json**, so the required graph-first
 
 ### 1.1 What this repository actually is
 
-**IMPLEMENTED:** Owj Chat is a self-hosted communication application with three executable packages:
+**IMPLEMENTED:** Ouj Melk Chat is a self-hosted communication application with three executable packages:
 
 1. A React 19 single-page client.
 2. An Express 5 HTTP, raw-WebSocket, and SSE server.
@@ -118,7 +118,7 @@ The application is functionally broad and has substantial unit/API/browser cover
 
 ### 2.4 External systems
 
-Confirmed source integrations are MongoDB, optional Redis, S3-compatible storage, Telegram MTProto, other public Ouj Chat channel feeds, Web Push providers, static or Cloudflare TURN credentials, the media worker, and a client-side GitHub release/tag check. No Web business API or Analytics API integration was found.
+Confirmed source integrations are MongoDB, optional Redis, S3-compatible storage, Telegram MTProto, other public Ouj Melk Chat channel feeds, Web Push providers, static or Cloudflare TURN credentials, the media worker, and a client-side GitHub release/tag check. No Web business API or Analytics API integration was found.
 
 ## 3. Directory and Module Architecture
 
@@ -453,7 +453,7 @@ All endpoints require a Chat session. CallManager verifies a DM and membership. 
 
 ### 5.8 Remote-channel, internal tick, and mirror handoff — 12 endpoints
 
-Remote-channel configuration is Chat-owned and distinct from Web/Analytics integration. Telegram and public Ouj Chat channel sources write through a durable Mongo queue. The two internal authentication mechanisms are shared/per-job Chat secrets, not scoped platform service identities.
+Remote-channel configuration is Chat-owned and distinct from Web/Analytics integration. Telegram and public Ouj Melk Chat channel sources write through a durable Mongo queue. The two internal authentication mechanisms are shared/per-job Chat secrets, not scoped platform service identities.
 
 | Endpoint | Access | Contract and side effects | Source |
 |---|---|---|---|
@@ -616,7 +616,7 @@ This inventory counts **31 significant service domains**. A domain can span clos
 | 23 | Storage encryption | **IMPLEMENTED/PARTIAL.** AES-256-GCM envelopes for message/file data and backfill support. This is server-side encryption, not end-to-end encryption. Some system/call markers remain plaintext; file transforms can read whole objects. **server/lib/storageEncryption.js**. |
 | 24 | Media dispatch/queue/transcode client | **PARTIALLY IMPLEMENTED.** Selects external/local processing, optional BullMQ, in-memory fallback, callback handling, ffmpeg invocation. Fallback queue leaks completed entries and accepted external jobs are not durable. **server/lib/mediaQueue.js**, **mediaWorker.js**, **videoTranscode.js**. |
 | 25 | Remote mirror job/dispatch | **IMPLEMENTED/PARTIAL.** In-memory per-job secret registry, byte handoff, worker dispatch and result callback. Jobs disappear on restart; byte reads can be synchronous/full-file. **server/lib/remoteMirrorJobs.js**, **remoteMirrorDispatch.js**, **remoteMirrorJobs.js**. |
-| 26 | Remote-channel engine | **IMPLEMENTED.** Telegram/Ouj Chat polling, SSRF filtering, durable queue, bounded attempts/backoff/leases, metadata/media mirroring and live queue events. Very large module; DNS rebinding remains a potential SSRF gap. **server/lib/remoteChannels.js**. |
+| 26 | Remote-channel engine | **IMPLEMENTED.** Telegram/Ouj Melk Chat polling, SSRF filtering, durable queue, bounded attempts/backoff/leases, metadata/media mirroring and live queue events. Very large module; DNS rebinding remains a potential SSRF gap. **server/lib/remoteChannels.js**. |
 | 27 | Retention and file cleanup | **IMPLEMENTED/PARTIAL.** Expiry backfill/deletion, orphan metadata/object pruning, file retention. Some scans/updates are unbounded or sequential. **server/lib/mongoRetention.js**, **mongoFileJobs.js**, **messageFileJobs.js**. |
 | 28 | Auto-add worker | **PARTIALLY IMPLEMENTED.** In-process EventEmitter reacts to new users and bulk-adds to configured chats. The repository returns no chat IDs and admin creation emits the wrong field, so post-add messages/events are skipped. **server/lib/workers/autoAddWorker.js**. |
 | 29 | Admin/system/log/DB tooling | **IMPLEMENTED/HIGH PRIVILEGE.** Docker/service/Nginx/log inspection/control, backup/download and CLI maintenance. Interacts with host socket/process/filesystem. **server/lib/systemLogs.js**, **dbToolHelpers.js**, **postgresMaintenance.js**, **server/scripts/**. |
@@ -769,7 +769,7 @@ The following **18 recurring/background mechanisms** were found. The count inclu
 | 5 | Server media queue | BullMQ when Redis configured; otherwise timers/in-memory queue. | Fallback retains completed entries and can grow; processing may run in app process. **server/lib/mediaQueue.js:26-177**. |
 | 6 | Local worker manager | Starts/checks child worker and performs health supervision. Process-local. | Child and API share container cgroup/resources. **server/lib/localWorkerManager.js:59-183**. |
 | 7 | Docker entrypoint embedded worker | Default auto/local mode starts media worker beside server. Restart tied to main container. | Transcoding directly competes with Chat latency; not independently restartable. **scripts/docker-entrypoint.sh:4-41**. |
-| 8 | Telegram/Ouj Chat poll loops | Per-source/provider polling, configured interval/limits and bounded source concurrency; checkpoints in Mongo. | External requests and DB writes in API process; large **remoteChannels.js**. **server/lib/remoteChannels.js:1618-1756**. |
+| 8 | Telegram/Ouj Melk Chat poll loops | Per-source/provider polling, configured interval/limits and bounded source concurrency; checkpoints in Mongo. | External requests and DB writes in API process; large **remoteChannels.js**. **server/lib/remoteChannels.js:1618-1756**. |
 | 9 | Remote-channel queue processor | Mongo durable queue, batch/concurrency controls, lease/stale-lock recovery, bounded attempts/backoff and dedupe. | Most robust background path; still shares pool/CPU and media dispatch. **server/lib/remoteChannels.js:2604-2707**. |
 | 10 | Remote-channel tick mode | Cron HTTP trigger, bounded iterations, shared secret. | External scheduler dependency; protects long-running serverless mode. **server/lib/remoteChannels.js:2861-2935**. |
 | 11 | Remote queue purge daily | Deletes completed/old queue state after seven days. | Bounded lifecycle but large delete can add DB I/O. **server/index.js:1336-1356**. |
@@ -940,9 +940,9 @@ File metadata and bytes require coordinated backups. Application backup archives
 
 ### 11.5 Remote-channel data flow
 
-Telegram provider state or a public Ouj Chat channel cursor feeds normalized updates into **remote_channel_queue**. Unique indexes deduplicate Telegram update/message IDs. The queue worker claims due work with locks, attempts bounded retry/backoff, creates a normal Chat message, optionally mirrors media, and records created_message_id/status. Crashes can recover from stale locks and checkpoints. Lower-level mirror handoff is in-memory and is less durable than the queue itself.
+Telegram provider state or a public Ouj Melk Chat channel cursor feeds normalized updates into **remote_channel_queue**. Unique indexes deduplicate Telegram update/message IDs. The queue worker claims due work with locks, attempts bounded retry/backoff, creates a normal Chat message, optionally mirrors media, and records created_message_id/status. Crashes can recover from stale locks and checkpoints. Lower-level mirror handoff is in-memory and is less durable than the queue itself.
 
-The Ouj Chat federation source calls public **/api/channels/:username/meta** and **/messages**. Its SSRF guard blocks known literal private hosts/IP ranges but source inspection did not show DNS resolution pinning; DNS rebinding is a risk requiring a dedicated test, not a demonstrated exploit.
+The Ouj Melk Chat federation source calls public **/api/channels/:username/meta** and **/messages**. Its SSRF guard blocks known literal private hosts/IP ranges but source inspection did not show DNS resolution pinning; DNS rebinding is a risk requiring a dedicated test, not a demonstrated exploit.
 
 ### 11.6 Deletion, retention, backup, and restore
 
@@ -973,7 +973,7 @@ Nine external/infrastructure integration domains were confirmed.
 | 3 | S3-compatible object storage | AWS SDK/presigned HTTPS, endpoint/bucket/region/access keys | Attachment/avatar bytes; keys and metadata in Mongo. | Provider timeouts/errors, direct uploads, list/delete cleanup; must back up independently. |
 | 4 | Media worker/ffmpeg | Private HTTP callback protocol; local child or standalone container | Worker receives object/download/callback URLs and optional storage config. | Download six attempts, callback five; job queue itself in-memory and unbounded. |
 | 5 | Telegram | MTProto via GramJS, optional proxy, API ID/hash/session | Remote public channel content/configuration; Telegram session secret stored locally. | Poll/checkpoint and durable queue retry; sign-in admin operations are interactive/external. |
-| 6 | Public Ouj Chat federation | HTTPS to another instance’s public channel meta/messages API, optional proxy | Public channel content only; no service identity. | Poll/retry/queue; literal-host SSRF controls, DNS rebinding risk requires testing. |
+| 6 | Public Ouj Melk Chat federation | HTTPS to another instance’s public channel meta/messages API, optional proxy | Public channel content only; no service identity. | Poll/retry/queue; literal-host SSRF controls, DNS rebinding risk requires testing. |
 | 7 | Web Push | VAPID to browser push endpoints, optional proxy | Subscription endpoint/keys and optional message preview notification. | Invalid subscriptions pruned; Promise.all fan-out lacks concurrency bound; response/error logging can expose details. |
 | 8 | WebRTC STUN/TURN | Default public STUN; static TURN or Cloudflare TURN API | ICE server credentials and peer media/signaling. Chat relays signaling, not media. | Cloudflare credentials may be fetched per request; DM call state is local process memory. |
 | 9 | GitHub release metadata | Browser-side public HTTPS tag/release lookup | Public version information only. | Optional UI request; native fetch outside apiFetch is appropriate because it is not the Chat API. |
@@ -1003,11 +1003,11 @@ The checked-in example contains 94 assignments representing 93 unique names; **W
 
 ~~~mermaid
 flowchart LR
-  C[Owj Chat]
+  C[Ouj Melk Chat]
   DB[(ouj_chat Mongo database)]
   OBJ[S3 or local file store]
   TG[Telegram]
-  FED[Public Ouj Chat instances]
+  FED[Public Ouj Melk Chat instances]
   PUSH[Web Push]
   W[Media worker]
   WEB[Owj Web]
@@ -1376,7 +1376,7 @@ Only the four required classifications are used here.
 | Single-process live Chat | **REQUIRES CHANGES** | Broadly implemented, but private media/upload P0s and replay duplication prevent production-readiness claim. |
 | Multi-instance live Chat | **BLOCKED** | WS-only partial Redis fan-out; SSE, presence and calls local. |
 | Media worker integration | **REQUIRES CHANGES** | HTTP protocol exists; needs fail-closed auth, private networking, bounded durable jobs and destination controls. |
-| Public Ouj Chat channel federation | **REQUIRES CHANGES** | Executable public feed/queue exists; DNS/egress hardening, privacy/log review and resource validation remain. |
+| Public Ouj Melk Chat channel federation | **REQUIRES CHANGES** | Executable public feed/queue exists; DNS/egress hardening, privacy/log review and resource validation remain. |
 
 No integration is classified READY because the repository has unresolved verified P0 authorization/secret/host-control risks and no shared platform identity.
 
@@ -1563,7 +1563,7 @@ No directory was intentionally excluded except dependency/build output, actual e
 
 ### 24.1 Evidence boundary
 
-This addendum records the source work performed after the read-only audit. It is a development log, not evidence that `web-chat-1` or any other production process runs this revision. Only the Owj Chat repository was modified; Owj Web and Owj Analytics were not modified. No production database, message, attachment, secret, migration, object bucket, container, commit, or push was changed.
+This addendum records the source work performed after the read-only audit. It is a development log, not evidence that `web-chat-1` or any other production process runs this revision. Only the Ouj Melk Chat repository was modified; Owj Web and Owj Analytics were not modified. No production database, message, attachment, secret, migration, object bucket, container, commit, or push was changed.
 
 Dependency installation was limited to local development packages needed to execute tests. No new runtime dependency was added to a `package.json`. The server lockfile was refreshed by the local install and is listed explicitly below. A first server install attempted an `mongodb-memory-server` binary download and was stopped; later installs used `--ignore-scripts`. The real-Mongo `test:mongo` suite was deliberately not run.
 
@@ -1742,7 +1742,7 @@ Real Mongo replica-set integration, live object storage, container image build, 
 
 This section is the complete engineering log for CHAT-S2-01 through CHAT-S2-11 performed on 2026-11-20.
 
-- **Active repository/service:** /home/mhmk/Documents/git/chatamlak, Owj Chat.
+- **Active repository/service:** /home/mhmk/Documents/git/chatamlak, Ouj Melk Chat.
 - **Authoritative data owner:** Chat continues to own conversations, messages, memberships, support sessions, support assignment, realtime delivery and media metadata. Owj Web remains the proposed authority for human identity, account state and staff eligibility. No Web collection is read or written directly.
 - **Current-to-target change:** the dormant Sprint 1 identity helpers were connected to a new, support-only runtime. Registered and guest Web assertions can now bootstrap restricted Chat support sessions. Existing Chat IDs, messages, memberships and attachments remain in their existing collections.
 - **Interactive latency path:** assertion verification, support bootstrap, session validation, message reads/writes, assignment and realtime subscribe are request-path operations. JWKS and Web status calls have three-second timeouts; current Web authorization is cached for no more than 60 seconds. Media processing remains off the interactive path.
@@ -2038,7 +2038,7 @@ Transparent failures and corrections:
 
 Out-of-scope pre-existing client checks:
 
-- Client lint exited nonzero because client/src/i18n/fa-ui.js contains two identical Ouj Chat keys; five warnings were also reported. The file predates Sprint 2 and was not changed.
+- Client lint exited nonzero because client/src/i18n/fa-ui.js contains two identical Ouj Melk Chat keys; five warnings were also reported. The file predates Sprint 2 and was not changed.
 - The browser run completed **808/815 Chromium tests**, with seven failures in existing sidebar/header/menu UI tests; 66 files passed and five failed. Firefox could not start because its Playwright binary was absent. Sprint 2 changed no client UI source, so these unrelated failures were documented and not silently repaired.
 
 Live object storage, the actual Web service, a real reverse proxy, production load/resource benchmarks, production migration and deployment were not run.
@@ -2389,7 +2389,7 @@ Cleanup:
 
 Non-green checks were not hidden:
 
-- `npm --prefix client run lint` reported **one error and five warnings**. The error is the inherited duplicate `Ouj Chat` key in `client/src/i18n/fa-ui.js:301`; warnings cover one unused `t`, three unnecessary `locale` dependencies and one missing `context` dependency.
+- `npm --prefix client run lint` reported **one error and five warnings**. The error is the inherited duplicate `Ouj Melk Chat` key in `client/src/i18n/fa-ui.js:301`; warnings cover one unused `t`, three unnecessary `locale` dependencies and one missing `context` dependency.
 - `npm --prefix client run test:browser` could not bind in the restricted sandbox. With listener/browser permission, Chromium ran 815 tests: **805 passed and 10 failed; 63 files passed and 8 failed**. Failures remain in existing header/filter/sidebar/context-menu/composer/user-menu business-action UI cases. Firefox did not run because its Playwright executable is absent.
 - Those UI files were not changed merely to make Sprint 2.5 appear green.
 

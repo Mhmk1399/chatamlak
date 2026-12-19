@@ -1,6 +1,6 @@
-# Ouj Chat Features
+# Ouj Melk Chat Features
 
-**Ouj Chat / گفتگوی اوج** is the dedicated messenger for **املاک اوج** at `oujamlak.ir`. It includes conversation organization, message search, polls, topics, group controls, and group calls. Open the selected conversation's **three-dot menu → Chat tools** to reach its panels; global **Chat tools** is also available in the account menu. Some panels appear only after selecting a conversation or when your role permits the action.
+**Ouj Melk Chat / گفتگوی اوج ملک** is the dedicated messenger for **اوج ملک** at `oujamlak.ir`. It includes conversation organization, message search, polls, topics, group controls, and group calls. Open the selected conversation's **three-dot menu → Chat tools** to reach its panels; global **Chat tools** is also available in the account menu. Some panels appear only after selecting a conversation or when your role permits the action.
 
 This distribution preserves the applicable open-source license, copyright notices and contributor attribution in the repository's `LICENSE` and README.
 
@@ -38,9 +38,9 @@ With the separator focused, **ArrowLeft/ArrowRight** change the width in **16 px
 
 Desktop filters form a vertical rail for **All**, **Unread**, **Groups**, **Channels**, **Archived** and your server-saved folders. On mobile, the list or open conversation uses the full width, and filters occupy one horizontally scrollable row. Counts use existing conversation data; custom folder names remain exactly as you entered them in either interface language.
 
-### Unread conversations in the Owj Web work center
+### Unread conversations in the Ouj Melk Web work center
 
-The Web work center can show a short list of your unread conversations and open the chosen conversation in Ouj Chat. This requires an active link between your Web and Chat accounts. Opening a conversation does not grant access: Chat still checks the signed-in account and its membership. If Chat is unavailable, Web should show that the status is unavailable rather than report zero unread messages. Message read state remains owned by Chat.
+The Web work center can show a short list of your unread conversations and open the chosen conversation in Ouj Melk Chat. This requires an active link between your Web and Chat accounts. Opening a conversation does not grant access: Chat still checks the signed-in account and its membership. If Chat is unavailable, Web should show that the status is unavailable rather than report zero unread messages. Message read state remains owned by Chat.
 
 The server-to-server contract is `POST /internal/v1/widget/conversations`, authenticated using the existing signed service request with `chat:widget:unread` scope. The JSON request contains only `webSubject`. Version 1 responds with `version`, `linked`, `unreadCount`, and at most 20 `conversations`, each containing `id`, `title`, and `unreadCount`. Muted conversations are excluded. The total `unreadCount` covers all unmuted conversations, not just the first 20. Chat resolves the active identity link and returns only conversations available to that Chat account. The title is the conversation's saved name, limited to 120 characters with control characters removed; the name itself may contain sensitive information and must only be displayed to that authenticated user. Message text, attachment contents, credentials and separate contact information are not included. The endpoint is internal and must not be exposed as an unauthenticated browser API.
 
@@ -62,7 +62,7 @@ If the listings or work-report service cannot be reached, the panel shows an err
 
 ## Create a CRM task from chat
 
-Open **Chat tools → Create CRM task** in a conversation, enter the task and choose a recipient from the active, authorized direct team members returned by Owj Web. If the recipient list cannot be loaded, use **Retry**; if it is empty, no eligible recipient is available. The list shows at most 200 members; use the Web panel for others. Web checks authorization again when the task is submitted, so selection alone does not grant permission. On confirmed success, the form displays the Web task ID.
+Open **Chat tools → Create CRM task** in a conversation, enter the task and choose a recipient from the active, authorized direct team members returned by Ouj Melk Web. If the recipient list cannot be loaded, use **Retry**; if it is empty, no eligible recipient is available. The list shows at most 200 members; use the Web panel for others. Web checks authorization again when the task is submitted, so selection alone does not grant permission. On confirmed success, the form displays the Web task ID.
 
 If a request fails, times out, or returns an invalid response, task creation may be unconfirmed. Keep the form details and retry the **same request** in the same browser tab; the client retains its idempotency key and reuses it for the same conversation and unchanged task data. Changing the recipient or task data creates a different request. Up to eight keys are held in `sessionStorage` for at most 24 hours, subject to browser storage availability and limits; closing the tab, clearing its storage, or exceeding that limit can remove a key. This mechanism does not preserve the form contents after closing or reloading, and it does not guarantee recovery after the key is lost. If a tracking ID appears with an error, provide it to support.
 
@@ -70,7 +70,7 @@ Service failures can be logged as structured records with a tracking ID, error c
 
 ## Drafts
 
-Start typing in a conversation, then open another conversation or reload the page. Ouj Chat restores the unfinished text when you return. If the draft includes a reply, its reply target is restored too.
+Start typing in a conversation, then open another conversation or reload the page. Ouj Melk Chat restores the unfinished text when you return. If the draft includes a reply, its reply target is restored too.
 
 - Drafts are separate for each account and conversation. The stable account ID is used when available, with a username fallback.
 - A draft expires seven days after its latest saved change.
@@ -82,15 +82,15 @@ Selected attachments are not part of a text draft. They become part of the persi
 
 ## Persistent sending queue
 
-When you send a new text or attachment message, Ouj Chat first saves it in the browser's IndexedDB storage. The composer is cleared only after that local save succeeds. The queue includes the message text, reply target, original request identity, and attachment bytes.
+When you send a new text or attachment message, Ouj Melk Chat first saves it in the browser's IndexedDB storage. The composer is cleared only after that local save succeeds. The queue includes the message text, reply target, original request identity, and attachment bytes.
 
-If connectivity is interrupted, unsent messages can be restored after a page reload and sent using the same request identity, allowing the server to recognize repeated attempts. While Ouj Chat is open, queued messages can also be sent in the background when you view another conversation.
+If connectivity is interrupted, unsent messages can be restored after a page reload and sent using the same request identity, allowing the server to recognize repeated attempts. While Ouj Melk Chat is open, queued messages can also be sent in the background when you view another conversation.
 
 Transient failures use increasing retry delays. After at most five automatic attempts, the message remains failed rather than retrying indefinitely. Open **Chat tools → Outbox** to inspect queued work, retry a failed message, or remove a queued message. Removing an item from this queue is different from deleting a message that the server has already accepted.
 
 A locally queued message is not yet a server-confirmed message. Its sending state remains visible until delivery is confirmed or an error requires attention. If local storage is unavailable or full, the composer retains the input and shows an error.
 
-The queue is separate from the history cache. **Clear cache** in Ouj Chat's data settings does not remove queued messages or text drafts. Clearing the site's data in browser settings, deleting the browser profile, or losing the device removes local drafts and queued work.
+The queue is separate from the history cache. **Clear cache** in Ouj Melk Chat's data settings does not remove queued messages or text drafts. Clearing the site's data in browser settings, deleting the browser profile, or losing the device removes local drafts and queued work.
 
 :::info Device-local storage
 Drafts and the sending queue belong to this browser profile. They are not a backup of server history and are not transferred when you sign in on another device.
@@ -126,7 +126,7 @@ Use the speed button beside the voice waveform to cycle through:
 
 **1× → 1.25× → 1.5× → 1.75× → 2× → 1×**
 
-Ouj Chat remembers the selected speed in the browser and applies it to other voice players. Changing the speed does not change the original recording.
+Ouj Melk Chat remembers the selected speed in the browser and applies it to other voice players. Changing the speed does not change the original recording.
 
 ### Playback position
 
@@ -211,7 +211,7 @@ Open **three-dot menu → Media** to browse a conversation's attachments. Filter
 
 Product date/time inputs use shared, keyboard-accessible controls with the Persian calendar (`fa-IR-u-ca-persian`) and Persian numerals in both interface languages. Weeks start on **Saturday**, and time uses the **24-hour** clock.
 
-The calendar popup belongs to Ouj Chat and follows its light/dark styling and responsive layout. Field labels follow your selected Persian or English interface language; changing that language does not switch the calendar to Gregorian.
+The calendar popup belongs to Ouj Melk Chat and follows its light/dark styling and responsive layout. Field labels follow your selected Persian or English interface language; changing that language does not switch the calendar to Gregorian.
 
 Calendar and clock icons sit at the end of the interface's writing direction: **left in Persian, right in English**. Click or tap anywhere inside a field, including empty space or numeric segments, to open its picker. The icon buttons remain keyboard accessible, and you can edit the date/time segments directly with the keyboard. **Clear** only clears the value and does not open the picker. Inside the calendar, navigate months or jump to today; use the popup's selection, **Done** and **Close** controls.
 
@@ -247,7 +247,7 @@ Scheduling currently supports new text messages only. Editing, pending media upl
 
 Text scheduled from Send retains its original reply target and selected topic; dispatch still checks the current conversation permissions.
 
-Scheduled messages are saved on the server, so you can close the browser. **The Ouj Chat server must be running to dispatch them.** If it is stopped at the due time, pending work is handled after it starts again. Sending rechecks membership, account state, and posting permissions. An item that fails those checks is shown with an error rather than bypassing the current rules.
+Scheduled messages are saved on the server, so you can close the browser. **The Ouj Melk Chat server must be running to dispatch them.** If it is stopped at the due time, pending work is handled after it starts again. Sending rechecks membership, account state, and posting permissions. An item that fails those checks is shown with an error rather than bypassing the current rules.
 
 **Chat tools → Schedule** remains an alternative way to create a scheduled text message, inspect the list and cancel an item that is still eligible for cancellation.
 
@@ -285,13 +285,18 @@ Application-owned labels, dialogs, validation, status messages, human-readable e
 
 ## Installation and background notifications
 
-Where the browser offers installation, Ouj Chat uses Persian/RTL installation metadata for Persian and English/LTR metadata for English. Both manifests use square 192×192 and 512×512 icons derived from the original Ouj logo. Select your preferred language before opening the browser's install action; installed-app presentation is controlled by the browser and operating system.
+Where the browser offers installation, Ouj Melk Chat uses Persian/RTL installation metadata for Persian and English/LTR metadata for English. Both manifests use square 192×192 and 512×512 icons derived from the original Ouj logo. Select your preferred language before opening the browser's install action; installed-app presentation is controlled by the browser and operating system.
 
 ### Optional device setup
 
 After signup, sign in through the existing login flow. Your first authenticated chat offers an optional setup guide in the selected Persian or English language. The guide can also appear once on first use of the installed PWA, and you can reopen it from **Settings → Notifications**.
 
-Choose notifications, microphone and camera separately with their explicit buttons. Opening the guide never requests browser permissions automatically. Microphone/camera checks immediately stop the streams they acquire; they do not leave a recording running. Notification setup reports enabled only after the server has saved this device's push subscription. Use the test-notification button to check delivery.
+Opening the guide does not request permissions. Microphone and camera checks are optional and stop immediately after testing. Neither is required for message alerts.
+
+1. Open Ouj Melk Chat over HTTPS. On iPhone or iPad with iOS/iPadOS **16.4 or later**, use **Share → Add to Home Screen**, then open Chat from that icon before continuing. [WebKit’s Home Screen guidance](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/)
+2. Under **Settings → Notifications**, turn on **Show notifications** and allow the permission prompt. Turn the same switch off to stop alerts on this device.
+3. Turn off **Message preview** to hide the message text. The sender or conversation name may still appear on the lock screen.
+4. Open **Set up device permissions** and select **Send test notification**. Check the device's notification center for the result. A successful send alone cannot confirm that you saw it.
 
 Your message-preview preference is preserved. The background worker remembers the selected language for application-owned notification wording, including generic message text and call prompts. Sender names and any permitted message preview retain their received content rather than being translated.
 
@@ -299,12 +304,13 @@ Your message-preview preference is preserved. The background worker remembers th
 
 Web Push can reach the service worker while the app interface is closed. It requires HTTPS, stable VAPID keys, a reachable server and push service, browser/OS notification permission and network access. Force-stopping the browser or app, battery restrictions and other OS policies can prevent delivery; closing the interface alone is different from forcing the application to stop.
 
-Accepted message pushes display a visible notification even while this device is focused on the app; focused-device message notifications request no sound. The explicit test notification keeps its normal alert behavior. WebKit requires a visible notification for each processed push; updating a badge alone is insufficient. See [WebKit's visible-push requirements](https://webkit.org/blog/16535/).
+When Chat has focus, a short banner appears inside the app and each accepted message push requests one system notification. The device controls sound and how alerts appear. Select the notification to open the conversation. See [WebKit's visible-push requirements](https://webkit.org/blog/16535/).
 
 SSE avoids creating a duplicate notification when Web Push is registered. Activity on another device does not suppress pushes to this device. A call-end or dismissal push replaces the incoming-call notice with a quiet **Call ended** notification.
 
-- **iPhone/iPad:** iOS/iPadOS **16.4 or later** requires the app to be added to the Home Screen and notification permission requested from that installed app. See [WebKit's Web Push guidance](https://webkit.org/blog/13878/).
-- **Android:** supported browsers can opt into Web Push. Icon badges depend on the browser, operating system and launcher; a numeric unread badge is not guaranteed on every Android device. See [MDN's badge support guide](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/How_to/Display_badge_on_app_icon).
+If just one conversation is quiet, check whether you muted it. If even the test is missing, check notification access for the site and the browser or installed app in system settings. Restore any blocked permission there, check Focus or Do Not Disturb, then reopen Chat and repeat the test.
+
+On Android, the browser, operating system and launcher determine whether the icon shows an unread count. See [MDN's badge support guide](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/How_to/Display_badge_on_app_icon).
 
 ### Badges and account privacy
 

@@ -262,7 +262,7 @@ function systemdServiceExists(serviceName) {
 
 function restartOujChatService(options) {
   if (options.noRestart) {
-    console.log("Ouj Chat restart skipped because --no-restart was passed.");
+    console.log("Ouj Melk Chat restart skipped because --no-restart was passed.");
     return;
   }
 
@@ -286,7 +286,7 @@ function restartOujChatService(options) {
       `Remote Channel configuration was saved, but restarting ${serviceName} failed. Run "sudo systemctl restart ${serviceName}" manually.`,
     );
   }
-  console.log("Ouj Chat restarted successfully.");
+  console.log("Ouj Melk Chat restarted successfully.");
 }
 
 function formatExistingHint(value) {
@@ -447,7 +447,7 @@ try {
   dotenv.config({ path: envPath, override: true, quiet: true });
   dotenv.config({ path: path.join(serverDir, ".env"), override: true, quiet: true });
 
-  console.log("Ouj Chat Remote Channel configuration");
+  console.log("Ouj Melk Chat Remote Channel configuration");
   console.log(
     "Create Telegram credentials at https://my.telegram.org/apps first.\n",
   );
@@ -469,8 +469,8 @@ try {
     retryDelay: 1000,
     autoReconnect: false,
     ...connectionOptions,
-    deviceModel: "Ouj Chat",
-    systemVersion: "Ouj Chat Server",
+    deviceModel: "Ouj Melk Chat",
+    systemVersion: "Ouj Melk Chat Server",
     appVersion: "1.0",
   });
 
@@ -502,7 +502,7 @@ try {
   const displayPath = path.relative(process.cwd(), envPath) || envPath;
   console.log(`\nRemote Channel configuration saved to ${displayPath}.`);
   console.log(
-    "Keep the Telegram session private. It authorizes Ouj Chat to read channels visible to this Telegram account.",
+    "Keep the Telegram session private. It authorizes Ouj Melk Chat to read channels visible to this Telegram account.",
   );
   restartOujChatService(options);
 } catch (error) {

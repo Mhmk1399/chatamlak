@@ -3,7 +3,7 @@ import { createRemoteChannelManager } from "../../lib/remoteChannels.js";
 
 const AUTHOR_ID = "11111111-1111-4111-8111-111111111111";
 
-function makeManager({ emitChatEvent, claimImpl }) {
+function makeManager({ emitChatEvent, claimImpl, push }) {
   return createRemoteChannelManager({
     config: {
       enabled: true,
@@ -39,10 +39,10 @@ function makeManager({ emitChatEvent, claimImpl }) {
     createOrReuseMessage: async () => ({ id: 99 }),
     findMessageIdByClientRequestId: async () => null,
     setMessageForwardOrigin: async () => {},
-    listChatMembers: async () => [],
-    listMutedUserIdsForChat: async () => [],
-    isUserConnected: () => false,
-    sendPushNotificationToUsers: async () => {},
+    listChatMembers: async () => [{ id: AUTHOR_ID }, { id: "reader" }, { id: "muted" }],
+    listMutedUserIdsForChat: async () => [{ user_id: "muted" }],
+    isUserConnected: () => true,
+    sendPushNotificationToUsers: push,
     computeExpiryIso: () => null,
   });
 }
@@ -63,7 +63,9 @@ describe("queue change events", () => {
   test("processing a batch emits remote_channel_queue for touched channels", async () => {
     const emitChatEvent = vi.fn();
     let calls = 0;
+    const push = vi.fn();
     const manager = makeManager({
+      push,
       emitChatEvent,
       claimImpl: async () => {
         calls += 1;
@@ -82,6 +84,7 @@ describe("queue change events", () => {
     expect(queueEvents).toHaveLength(1);
     expect(queueEvents[0][0]).toBe("c1");
     expect(queueEvents[0][1]).toMatchObject({ chatId: "c1", sourceId: 5 });
+    expect(push).toHaveBeenCalledExactlyOnceWith(["reader"], expect.objectContaining({ body: "hello" }));
   });
 
   test("idle ticks emit nothing", async () => {

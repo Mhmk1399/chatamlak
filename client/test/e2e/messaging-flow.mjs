@@ -6,7 +6,7 @@ import { chromium } from "playwright";
 // Run against an isolated local server, never against a deployed account.
 const baseURL = process.env.OUJ_CHAT_E2E_BASE_URL;
 if (!baseURL || !["127.0.0.1", "localhost"].includes(new URL(baseURL).hostname)) {
-  throw new Error("Set OUJ_CHAT_E2E_BASE_URL to an isolated local Ouj Chat instance.");
+  throw new Error("Set OUJ_CHAT_E2E_BASE_URL to an isolated local Ouj Melk Chat instance.");
 }
 const browser = await chromium.launch({ args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] });
 const contextA = await browser.newContext({ baseURL, permissions: ["microphone", "camera"] });

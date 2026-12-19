@@ -15,7 +15,7 @@ export function registerCrmRoutes(app, deps = {}) {
     const session = await deps.getSessionFromRequest?.(req, { forceRefresh: true });
     if (!session) fail("NOT_AUTHENTICATED", "Sign in is required.", 401);
     if (session.auth_kind !== "web_federated" || !session.web_subject || !session.crm_actor_authorization) {
-      fail("CRM_WEB_IDENTITY_REQUIRED", "Sign in with your Owj account to access personal records.", 403);
+      fail("CRM_WEB_IDENTITY_REQUIRED", "Sign in with your Ouj Melk account to access personal records.", 403);
     }
     return session.crm_actor_authorization;
   }
@@ -55,10 +55,10 @@ export function registerCrmRoutes(app, deps = {}) {
     const session = await deps.getSessionFromRequest?.(req, { forceRefresh: true });
     if (!session) return res.status(401).json({ error: { code: "NOT_AUTHENTICATED", message: "Sign in is required." } });
     if (session.auth_kind !== "web_federated" || !session.web_subject) {
-      fail("CRM_WEB_IDENTITY_REQUIRED", "A federated Owj Web session is required.", 403);
+      fail("CRM_WEB_IDENTITY_REQUIRED", "A federated Ouj Melk Web session is required.", 403);
     }
     if (!session.crm_actor_authorization) {
-      fail("CRM_ACTOR_AUTHORIZATION_REQUIRED", "Sign in with Owj again before creating a CRM task.", 403);
+      fail("CRM_ACTOR_AUTHORIZATION_REQUIRED", "Sign in with Ouj Melk again before creating a CRM task.", 403);
     }
     if (!req.body || typeof req.body !== "object" || Array.isArray(req.body) || Object.keys(req.body).some((key) => !["conversationId", "task"].includes(key))) {
       fail("CRM_TASK_INVALID", "The CRM task input is invalid.", 400);

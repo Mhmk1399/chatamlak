@@ -2,7 +2,7 @@
 
 <div align="center">
 
-# <img src="./docs/public/ouj-chat-icon.png" alt="Ouj Chat" width="64"> Ouj Chat
+# <img src="./docs/public/ouj-chat-icon.png" alt="Ouj Melk Chat" width="64"> Ouj Melk Chat
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-red.svg)](https://opensource.org/licenses/MIT)
 
@@ -22,7 +22,7 @@ Project source guide: [File and component map (Persian)](MD/PROJECT_MAP.md).
 - 🎧 **Voice Playback**: Remembered playback speed from 1× to 2× and waveform seeking
 - 🔔 **Push Notifications**: Web push with VAPID
 - 📞 **Voice & Video Calls**: Real-time peer-to-peer and secure voice and video calling
-- 📡 **Remote Channels**: Mirror Telegram or Ouj Chat channels (v0.10.3+)
+- 📡 **Remote Channels**: Mirror Telegram or Ouj Melk Chat channels (v0.10.3+)
 - 🛡️ **Admin Panel**: Full management interface with owner role (v0.11.0+)
 - 🔒 **Security**: Encryption at rest, bcrypt hashing, rate limiting
 - 📱 **PWA**: Installable progressive web app
@@ -50,7 +50,7 @@ ouj-chat-deploy
 
 ## Documentation
 
-Read the [local Ouj Chat documentation](docs/index.md), or run `npm run docs:dev` to browse it:
+Read the [local Ouj Melk Chat documentation](docs/index.md), or run `npm run docs:dev` to browse it:
 
 - [Chat Features](docs/Chat-Features.md)
 - [MongoDB Setup & Migration](docs/MongoDB.md)
@@ -86,7 +86,7 @@ Read the [local Ouj Chat documentation](docs/index.md), or run `npm run docs:dev
 
 ## Support
 
-Contact the operator of your Ouj Chat deployment for support. Repository, release, and support URLs are deployment-specific.
+Contact the operator of your Ouj Melk Chat deployment for support. Repository, release, and support URLs are deployment-specific.
 
 ## License
 

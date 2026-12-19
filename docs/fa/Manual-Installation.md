@@ -86,7 +86,7 @@ npm run build
 
 ```ini
 [Unit]
-Description=گفتگوی اوج server
+Description=گفتگوی اوج ملک server
 After=network.target
 
 [Service]
@@ -150,7 +150,7 @@ git config --global --add safe.directory /opt/ouj-chat
 
 ```bash
 sudo tee /etc/sudoers.d/ouj-chat > /dev/null <<'EOF'
-# گفتگوی اوج — allow the service user to control its own unit
+# گفتگوی اوج ملک — allow the service user to control its own unit
 # and read privileged logs without a password.
 ouj-chat ALL=(root) NOPASSWD: /usr/bin/systemctl restart ouj-chat.service
 ouj-chat ALL=(root) NOPASSWD: /usr/bin/systemctl stop ouj-chat.service

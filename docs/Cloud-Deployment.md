@@ -1,6 +1,6 @@
 # Cloud Deployment
 
-Ouj Chat uses MongoDB for application records and the configured local or S3-compatible provider for file bytes. Plan database, files, encryption keys, realtime routing and media processing as separate deployment concerns. See [MongoDB](./MongoDB) before provisioning application containers.
+Ouj Melk Chat uses MongoDB for application records and the configured local or S3-compatible provider for file bytes. Plan database, files, encryption keys, realtime routing and media processing as separate deployment concerns. See [MongoDB](./MongoDB) before provisioning application containers.
 
 ## Architecture overview
 

@@ -11,7 +11,7 @@ import "../../../src/index.css";
 
 afterEach(async () => { setLocale("en"); document.documentElement.classList.remove("dark"); await page.viewport(1280, 800); });
 const user = { id: "me", username: "hos", nickname: "Hos" };
-const chats = [{ id: "one", type: "group", group_nickname: "Ouj team", members: [], unread_count: 3 }, { id: "two", type: "channel", group_nickname: "Reports", members: [], unread_count: 2 }];
+const chats = [{ id: "one", type: "group", group_nickname: "Ouj Melk team", members: [], unread_count: 3 }, { id: "two", type: "channel", group_nickname: "Reports", members: [], unread_count: 2 }];
 function Harness() {
   const [filter, setFilter] = useState("all");
   const preferences = [...Array.from({ length: 14 }, (_, index) => ({ chat_id: `folder-${index}`, folder: `Office ${index}` })), { chat_id: "one", folder: "All" }, { chat_id: "two", archived: 1 }];

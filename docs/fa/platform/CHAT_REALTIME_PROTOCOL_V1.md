@@ -1,8 +1,8 @@
-# پروتکل بلادرنگ Owj Chat نسخه ۱
+# پروتکل بلادرنگ Ouj Melk Chat نسخه ۱
 
 وضعیت: stack realtime بومی Chat و پشتیبانی در این سورس پیاده شده و در تصویر Sprint 2.5 پذیرش مصنوعی و محلی Web+Chat/proxy را پاس کرده است. پشتیبانی تا `OWJ_SUPPORT_ENABLED=true` غیرفعال می‌ماند. این مدرک Docker/protocol است، نه browser automation، deployment تولید یا capacity.
 
-Owj Chat از WebSocket بومی و Server-Sent Events (SSE) استفاده می‌کند و Socket.IO را پیاده‌سازی **نمی‌کند**.
+Ouj Melk Chat از WebSocket بومی و Server-Sent Events (SSE) استفاده می‌کند و Socket.IO را پیاده‌سازی **نمی‌کند**.
 
 ## خانواده‌های پروتکل
 
@@ -186,4 +186,4 @@ SSE و WebSocket بومی اکنون نشست‌های باز Chat را به‌�
 
 stack محلی ۲۰۲۶-۱۱-۲۱ رد Origin غایب، replay نوع SSE با Origin مجاز، upgrade/resume وب‌سوکت بومی و eventهای `chat_message` و `replay_complete` با `hasMore:false` و `gap:false` را پاس کرد. پس از reply واقعی کارشناس، SSE مهمان از cursor پیام مشتری resume شد و event کارشناس را گرفت. توقف و restart فقط Chat، history HTTP را نگه داشت و همان container وب سالم ماند.
 
-automation واقعی widget در browser اجرا نشد و HTTP محلی رفتار cookie نوع `Secure` در تولید را ثابت نمی‌کند. پیش از rollout هنوز Chromium/Firefox واقعی، timeout و buffering proxy، استخراج IP مورداعتماد، reconnect طولانی، revocation لینک، rolling compatibility و window واقعی rotation با کلید قبلی را تست کنید. Owj Chat برای دورزدن هیچ موردی Socket.IO اضافه نمی‌کند.
+automation واقعی widget در browser اجرا نشد و HTTP محلی رفتار cookie نوع `Secure` در تولید را ثابت نمی‌کند. پیش از rollout هنوز Chromium/Firefox واقعی، timeout و buffering proxy، استخراج IP مورداعتماد، reconnect طولانی، revocation لینک، rolling compatibility و window واقعی rotation با کلید قبلی را تست کنید. Ouj Melk Chat برای دورزدن هیچ موردی Socket.IO اضافه نمی‌کند.

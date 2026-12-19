@@ -1,8 +1,8 @@
-# Owj Chat realtime protocol v1
+# Ouj Melk Chat realtime protocol v1
 
 Status: the native Chat and support realtime stacks are implemented and passed synthetic local Web+Chat/proxy acceptance in the Sprint 2.5 snapshot. Support remains disabled unless `OWJ_SUPPORT_ENABLED=true`. This is Docker/protocol evidence, not browser automation, production deployment, or capacity evidence.
 
-Owj Chat uses native WebSocket and Server-Sent Events (SSE). It does **not** implement Socket.IO.
+Ouj Melk Chat uses native WebSocket and Server-Sent Events (SSE). It does **not** implement Socket.IO.
 
 ## Protocol families
 
@@ -186,4 +186,4 @@ Machine-readable examples are frozen under `docs/platform/fixtures/support-v1/ma
 
 The 2026-11-21 local stack passed strict missing-Origin denial, allowed-Origin SSE replay, native WebSocket upgrade/resume, `chat_message`, `replay_complete`, `hasMore:false`, and `gap:false`. After a real staff reply, the guest SSE stream resumed from the customer-message cursor and received the agent event. Stopping and restarting only Chat preserved HTTP history while the same Web container remained healthy.
 
-Browser-driven widget automation was not run, and local HTTP does not prove production `Secure` cookie handling. Before rollout, still test actual Chromium/Firefox behavior, proxy timeouts and buffering, trusted client-IP extraction, long reconnect windows, link revocation, rolling-version compatibility, and a real previous-key rotation window. Owj Chat does not add Socket.IO as a workaround.
+Browser-driven widget automation was not run, and local HTTP does not prove production `Secure` cookie handling. Before rollout, still test actual Chromium/Firefox behavior, proxy timeouts and buffering, trusted client-IP extraction, long reconnect windows, link revocation, rolling-version compatibility, and a real previous-key rotation window. Ouj Melk Chat does not add Socket.IO as a workaround.

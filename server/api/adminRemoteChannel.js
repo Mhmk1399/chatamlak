@@ -123,8 +123,8 @@ function registerAdminRemoteChannelRoutes(app, deps) {
       requestRetries: 1,
       autoReconnect: false,
       ...connectionOptions,
-      deviceModel: "Ouj Chat",
-      systemVersion: "Ouj Chat Server",
+      deviceModel: "Ouj Melk Chat",
+      systemVersion: "Ouj Melk Chat Server",
       appVersion: "1.0",
     });
   };
@@ -367,7 +367,7 @@ function registerAdminRemoteChannelRoutes(app, deps) {
           baseLogger: new Logger("none"),
           connectionRetries: 1,
           autoReconnect: false,
-          deviceModel: "Ouj Chat",
+          deviceModel: "Ouj Melk Chat",
         },
       );
       try {

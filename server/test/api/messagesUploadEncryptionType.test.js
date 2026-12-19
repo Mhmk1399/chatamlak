@@ -48,6 +48,7 @@ describe("POST /api/messages/upload local video with encryption enabled", () => 
   let cookie;
   let appObj;
   let createMessageFilesMock;
+  let push;
 
   beforeEach(() => {
     tmpDir = realFs.mkdtempSync(
@@ -79,6 +80,7 @@ describe("POST /api/messages/upload local video with encryption enabled", () => 
       pathImpl: realPath,
     });
     createMessageFilesMock = vi.fn().mockReturnValue([]);
+    push = vi.fn();
 
     appObj = makeApp({
       userStore,
@@ -121,8 +123,10 @@ describe("POST /api/messages/upload local video with encryption enabled", () => 
         parseUploadFileMetadata: () => ({}),
         getUploadKind: () => "media",
         uploadFiles: makeUploadMiddleware(tmpDir, storedName, plainBytes),
-        listChatMembers: () => [],
-        listMutedUserIdsForChat: () => [],
+        listChatMembers: () => [{ id: ALICE_ID }, { id: "online" }, { id: "muted" }],
+        listMutedUserIdsForChat: () => [{ user_id: "muted" }],
+        isUserConnected: () => true,
+        sendPushNotificationToUsers: push,
         removeUploadedFiles: () => {},
       },
     });
@@ -145,6 +149,9 @@ describe("POST /api/messages/upload local video with encryption enabled", () => 
       .field("uploadType", "media");
 
     expect(res.status).toBe(200);
+    expect(push).toHaveBeenCalledExactlyOnceWith(["online"], expect.objectContaining({
+      data: expect.objectContaining({ chatId: "c0c0c0c0-d1d1-4e2e-af3f-060606060606" }),
+    }));
 
     // The file on disk must actually be encrypted ...
     const onDisk = realFs.readFileSync(realPath.join(tmpDir, storedName));

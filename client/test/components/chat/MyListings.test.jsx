@@ -76,7 +76,7 @@ test("a denied request is shown as an error and retry can recover to an empty ac
   setLocale("fa");
   vi.spyOn(window, "fetch").mockResolvedValueOnce(new Response(null, { status: 403 })).mockResolvedValueOnce(reply([], 1, 0));
   await render(<MyListings />);
-  await expect.element(page.getByRole("alert")).toHaveTextContent("برای دیدن آگهی‌ها با حساب مجاز اوج وارد شوید.");
+  await expect.element(page.getByRole("alert")).toHaveTextContent("برای دیدن آگهی‌ها با حساب مجاز اوج ملک وارد شوید.");
   await page.getByRole("button", { name: "تلاش مجدد" }).click();
   await expect.element(page.getByText("هنوز آگهی‌ای در فهرست شما نیست.")).toBeVisible();
 });

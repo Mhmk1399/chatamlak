@@ -45,12 +45,12 @@ export async function connectMongo(config = readDbConfig()) {
     });
     await client.connect();
     const hello = await client.db("admin").command({ hello: 1 });
-    if (!hello.setName && hello.msg !== "isdbgrid") throw new Error("Ouj Chat needs a MongoDB replica set or Atlas cluster for transactional messages. Initialize a local replica set; see docs/MongoDB.md.");
+    if (!hello.setName && hello.msg !== "isdbgrid") throw new Error("Ouj Melk Chat needs a MongoDB replica set or Atlas cluster for transactional messages. Initialize a local replica set; see docs/MongoDB.md.");
     return { client, db: client.db(database) };
   } catch (error) {
     try { await client?.close(); } catch { /* Preserve the safe connection diagnostic. */ }
     // Driver errors can contain a connection URI. Never put credentials in logs.
-    if (error.message.startsWith("Ouj Chat needs")) throw error;
+    if (error.message.startsWith("Ouj Melk Chat needs")) throw error;
     const knownNames = ["MongoParseError", "MongoInvalidArgumentError", "MongoServerSelectionError", "MongoServerError", "MongoNetworkError", "MongoNetworkTimeoutError"];
     const name = knownNames.includes(error.name) ? error.name : "connection error";
     throw new Error(`MongoDB connection failed (${name}). ${connectionHint(error)}`);

@@ -1,4 +1,4 @@
-# Owj Chat local Docker testing
+# Ouj Melk Chat local Docker testing
 
 Status: `docker-compose.local.yaml` remains the Chat-owned disposable topology. On 2026-11-21 the separately Web-owned shared Compose harness passed synthetic Web+Chat/proxy acceptance after Web was rebuilt from its aligned source. Browser automation, production deployment, capacity, and a real previous-key rotation remain unproven.
 

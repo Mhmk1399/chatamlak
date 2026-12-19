@@ -42,9 +42,9 @@ export default function DevicePermissionsSetup({ onClose, onInstall, onEnableNot
     <div className="space-y-3">
       <section className="space-y-3 rounded-2xl border border-slate-200 p-4 dark:border-slate-700">
         <h3 className="flex items-center gap-2 text-sm font-semibold"><Bell size={19} className="text-brand-600 dark:text-brand-300" />{t("Message notifications")}</h3>
-        <p className="text-xs leading-6 text-slate-600 dark:text-slate-300">{t("Receive message alerts even when Ouj Chat is closed. Delivery depends on your phone and notification settings.")}</p>
+        <p className="text-xs leading-6 text-slate-600 dark:text-slate-300">{t("Receive message alerts even when Ouj Melk Chat is closed. Delivery depends on your phone and notification settings.")}</p>
         <p className="text-xs leading-6 text-slate-500 dark:text-slate-400">{t(capabilities.badge ? "The app icon shows unread messages where your phone supports badges." : "Your phone may show a notification dot instead of a number on the app icon.")}</p>
-        {capabilities.requiresInstall && <p role="status" className="text-xs leading-6 text-brand-700 dark:text-brand-200">{t("On iPhone or iPad, add Ouj Chat to the Home Screen, open it there, then enable notifications. Requires iOS 16.4 or later.")}</p>}
+        {capabilities.requiresInstall && <p role="status" className="text-xs leading-6 text-brand-700 dark:text-brand-200">{t("On iPhone or iPad, add Ouj Melk Chat to the Home Screen, open it there, then enable notifications. Requires iOS 16.4 or later.")}</p>}
         {notificationStatusLabel && <p className="text-xs text-slate-600 dark:text-slate-300">{notificationStatusLabel}</p>}
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" className={toolButton} disabled={!!busy || notificationsDisabled || notificationsActive || capabilities.requiresInstall || !capabilities.secure}

@@ -51,7 +51,7 @@ function registerRemoteChannelRoutes(app, deps) {
     }
   };
 
-  // Telegram requires API credentials; Ouj Chat just needs the feature enabled.
+  // Telegram requires API credentials; Ouj Melk Chat just needs the feature enabled.
   const isTelegramAvailable = () =>
     Boolean(REMOTE_CHANNELS?.enabled && REMOTE_CHANNELS?.telegramConfigured);
   const isOujChatAvailable = () =>
@@ -318,7 +318,7 @@ function registerRemoteChannelRoutes(app, deps) {
         if (optionalNormalized.ok) normalized = optionalNormalized;
       }
       if (enabled && !normalized.sourceUrl) {
-        return res.status(400).json({ error: "Ouj Chat source URL is required." });
+        return res.status(400).json({ error: "Ouj Melk Chat source URL is required." });
       }
     }
 
@@ -345,7 +345,7 @@ function registerRemoteChannelRoutes(app, deps) {
       syncMetadata &&
       typeof remoteChannelManager?.syncSourceMetadata === "function"
     ) {
-      // Run metadata sync in the background — works for both Telegram and Ouj Chat.
+      // Run metadata sync in the background — works for both Telegram and Ouj Melk Chat.
       const sourceId = source?.id;
       remoteChannelManager.syncSourceMetadata(sourceId).catch(() => {
         // Errors are recorded on the source record by syncSourceMetadata itself.

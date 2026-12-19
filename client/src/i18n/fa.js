@@ -2,6 +2,7 @@ import { faUi } from "./fa-ui.js";
 import { faSettings } from "./fa-settings.js";
 import { faErrors } from "./fa-errors.js";
 export const fa = {
+  "Ouj Melk": "اوج ملک",
   "Loading media…": "در حال بارگذاری رسانه…",
   "{count} member": "{count} عضو", "{count} members": "{count} عضو",
   "Unable to remove this queued message. Try again.": "حذف پیام از صف انجام نشد. دوباره تلاش کنید.",
@@ -84,9 +85,9 @@ Object.assign(fa, {
   "Password must be at least 6 characters.": "رمز عبور باید دست‌کم ۶ نویسه باشد.",
   "Accept call": "پاسخ به تماس", "Actions": "عملیات", "Add": "افزودن", "Add Members": "افزودن اعضا",
   "Admin API Token": "توکن مدیریت", "Admin Panel": "پنل مدیریت", "Admin API token": "توکن مدیریت",
-  "About Ouj Chat": "دربارهٔ گفتگوی اوج",
-  "Ouj Chat is the private collaboration space for the Ouj Real Estate team.": "گفتگوی اوج فضای همکاری خصوصی تیم املاک اوج است.",
-  "All rights reserved. Ouj Chat is an Ouj Real Estate team platform.": "تمامی حقوق محفوظ است. گفتگوی اوج پلتفرم تیم املاک اوج است.",
+  "About Ouj Melk Chat": "دربارهٔ گفتگوی اوج ملک",
+  "Ouj Melk Chat is the private collaboration space for the Ouj Melk team.": "گفتگوی اوج ملک فضای همکاری خصوصی تیم اوج ملک است.",
+  "All rights reserved. Ouj Melk Chat is an Ouj Melk team platform.": "تمامی حقوق محفوظ است. گفتگوی اوج ملک پلتفرم تیم اوج ملک است.",
   "Attach file": "پیوست فایل", "Auto-add new users": "افزودن خودکار کاربران جدید", "Back": "بازگشت",
   "Back to Chat": "بازگشت به گفتگو", "Back to chats": "بازگشت به گفتگوها", "Back to latest message": "رفتن به آخرین پیام",
   "Back to menu": "بازگشت به منو", "Back to settings": "بازگشت به تنظیمات", "Cached Size": "حجم حافظهٔ موقت",
@@ -111,7 +112,7 @@ Object.assign(fa, {
   "Exit edit mode": "پایان ویرایش", "Filter": "فیلتر", "Filter Options": "گزینه‌های فیلتر", "For Freedom ❤️": "برای آزادی ❤️",
   "For more information visit the": "برای اطلاعات بیشتر ببینید:", "Forward message": "فوروارد پیام", "Forwarded from": "فوروارد از",
   "Got it!": "متوجه شدم", "How many days to keep before auto-deletion.": "تعداد روزهای نگهداری تا حذف خودکار.",
-  "Increase": "افزایش", "Install": "نصب", "Install Ouj Chat": "نصب Ouj Chat",
+  "Increase": "افزایش", "Install": "نصب", "Install Ouj Melk Chat": "نصب گفتگوی اوج ملک",
   "Invisible makes you appear offline to others.": "با حالت نامرئی، دیگران شما را آفلاین می‌بینند.",
   "Invite": "دعوت", "Invite link": "لینک دعوت", "Join": "پیوستن", "Joined": "عضو شده", "Last seen": "آخرین حضور",
   "Leave": "خروج", "Loading status…": "در حال دریافت وضعیت…", "Loading...": "در حال بارگذاری…",
@@ -121,7 +122,7 @@ Object.assign(fa, {
   "New password": "رمز عبور جدید", "New user": "کاربر جدید", "No changelog entries are available for this version yet.": "هنوز توضیحی برای تغییرات این نسخه وجود ندارد.",
   "No chats to call yet.": "هنوز گفتگویی برای تماس وجود ندارد.", "No recent calls.": "تماس اخیری ندارید.", "No results.": "نتیجه‌ای پیدا نشد.",
   "No users found.": "کاربری پیدا نشد.", "Not available yet — restart the server once.": "هنوز آماده نیست؛ سرور را یک‌بار راه‌اندازی مجدد کنید.",
-  "Open Ouj Chat from your home screen.": "Ouj Chat را از صفحهٔ اصلی دستگاه باز کنید.", "Open chats": "بازکردن گفتگوها",
+  "Open Ouj Melk Chat from your home screen.": "گفتگوی اوج ملک را از صفحهٔ اصلی دستگاه باز کنید.", "Open chats": "بازکردن گفتگوها",
   "Open settings": "بازکردن تنظیمات", "Overview": "نمای کلی", "Owner": "مالک", "Personal notes": "یادداشت‌های شخصی",
   "Photo or Video": "عکس یا ویدئو", "Privacy": "حریم خصوصی", "Private": "خصوصی", "Profile photo": "عکس پروفایل",
   "Queue Status": "وضعیت صف", "Reached top of cached history — connect to load older messages": "به ابتدای تاریخچهٔ ذخیره‌شده رسیدید؛ برای پیام‌های قدیمی‌تر وصل شوید",

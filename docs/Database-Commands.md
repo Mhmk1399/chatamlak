@@ -1,6 +1,6 @@
 # Database Commands
 
-The active Ouj Chat database is MongoDB. These Node.js/npm maintenance commands run from the repository root without a Bash wrapper. Configure `MONGODB_URI` and `MONGODB_DATABASE` in private configuration first; see [MongoDB](./MongoDB).
+The active Ouj Melk Chat database is MongoDB. These Node.js/npm maintenance commands run from the repository root without a Bash wrapper. Configure `MONGODB_URI` and `MONGODB_DATABASE` in private configuration first; see [MongoDB](./MongoDB).
 
 ## Quick reference
 

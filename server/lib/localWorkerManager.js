@@ -171,7 +171,7 @@ export async function ensureLocalWorkerRunning(options = {}) {
     process.once("SIGTERM", cleanup);
 
     console.log(
-      `[localWorkerManager] Auto-started local Ouj Chat Media Worker on port ${workerPort} (PID: ${child.pid}, mode: ${storageProcessingMode})`,
+      `[localWorkerManager] Auto-started local Ouj Melk Chat Media Worker on port ${workerPort} (PID: ${child.pid}, mode: ${storageProcessingMode})`,
     );
 
     return {

@@ -1523,8 +1523,8 @@ function registerAdminRoutes(app, deps) {
         let chatId = payloadChatId;
         if (!chatId) {
           const row = adminGetRow(
-            `SELECT id FROM chats WHERE name = ? ORDER BY id ASC LIMIT 1`,
-            ["Ouj Chat Demo"],
+            `SELECT id FROM chats WHERE name IN (?, ?) ORDER BY id ASC LIMIT 1`,
+            ["Ouj Melk Chat Demo", "Ouj Chat Demo"],
           );
           chatId = row?.id || null;
         }
@@ -1534,11 +1534,11 @@ function registerAdminRoutes(app, deps) {
           adminRun(
             `INSERT INTO chats (id, name, type, created_at)
              VALUES (?, ?, ?, datetime('now'))`,
-            [newChatId, "Ouj Chat Demo", "group"],
+            [newChatId, "Ouj Melk Chat Demo", "group"],
           );
 
           chatId = adminGetRow("SELECT id FROM chats WHERE name = ?", [
-              "Ouj Chat Demo",
+              "Ouj Melk Chat Demo",
             ])?.id || null;
         }
 

@@ -127,7 +127,7 @@ docker compose restart nginx
 
 ## Runtime User and Persistent Data
 
-Docker deployments do not use `ouj-chat.service`. Ouj Chat runs as the user configured for the container (root in the current image unless Compose `user:` overrides it), and database commands run as that same container UID/GID:
+Docker deployments do not use `ouj-chat.service`. Ouj Melk Chat runs as the user configured for the container (root in the current image unless Compose `user:` overrides it), and database commands run as that same container UID/GID:
 
 ```bash
 docker compose exec ouj-chat npm --prefix /app/server run db:inspect
@@ -141,7 +141,7 @@ services:
     user: "ouj-chat:ouj-chat"
 ```
 
-When using a bind mount instead of the default named volume, make the host directory writable by that same UID:GID before starting Ouj Chat. Ouj Chat does not change host bind-mount ownership automatically:
+When using a bind mount instead of the default named volume, make the host directory writable by that same UID:GID before starting Ouj Melk Chat. Ouj Melk Chat does not change host bind-mount ownership automatically:
 
 ```bash
 mkdir -p ./data

@@ -86,7 +86,7 @@ async function signIn(context, subject, role) {
       .find((cookie) => cookie.name === "owj_chat_auth_tx") || null;
     await route.continue();
   });
-  await page.getByRole("button", { name: /Owj|اوج/i }).click();
+  await page.getByRole("button", { name: /Owj|اوج ملک/i }).click();
   await page.waitForURL(`${chatOrigin}/chat`, { timeout: 20_000 });
   const me = await browserRequest(page, "/api/me");
   assert(me.status === 200 && me.body.authKind === "web_federated", `${role} SSO did not create a federated Chat session`);

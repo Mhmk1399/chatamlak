@@ -326,9 +326,9 @@ export const SETTING_DEFS = [
   {
     key: "REMOTE_CHANNEL_OUJ_CHAT_PROXY_URL",
     type: TYPE_STRING,
-    label: "Ouj Chat proxy",
+    label: "Ouj Melk Chat proxy",
     description:
-      "Proxy URL for outbound server-to-server requests to remote Ouj Chat instances.",
+      "Proxy URL for outbound server-to-server requests to remote Ouj Melk Chat instances.",
     group: "proxy",
     envKey: "REMOTE_CHANNEL_OUJ_CHAT_PROXY_URL",
     defaultVal: "",

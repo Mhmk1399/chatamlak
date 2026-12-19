@@ -14,8 +14,8 @@ describe("AuthHeader", () => {
           onToggleTheme={() => {}}
         />,
       );
-      await expect.element(page.getByText("Ouj Real Estate team workspace")).toBeInTheDocument();
-      await expect.element(page.getByRole("heading", { name: "Welcome to Ouj" })).toBeInTheDocument();
+      await expect.element(page.getByText("Ouj Melk team workspace")).toBeInTheDocument();
+      await expect.element(page.getByRole("heading", { name: "Welcome to Ouj Melk" })).toBeInTheDocument();
     });
 
     test('shows Ouj workspace branding and the registration heading', async () => {
@@ -28,10 +28,10 @@ describe("AuthHeader", () => {
         />,
       );
       await expect
-        .element(page.getByText("Ouj Real Estate team workspace"))
+        .element(page.getByText("Ouj Melk team workspace"))
         .toBeInTheDocument();
       await expect
-        .element(page.getByRole("heading", { name: "Join the Ouj team" }))
+        .element(page.getByRole("heading", { name: "Join the Ouj Melk team" }))
         .toBeInTheDocument();
     });
   });

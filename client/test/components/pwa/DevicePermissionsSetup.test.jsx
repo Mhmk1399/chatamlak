@@ -56,6 +56,6 @@ test("iPhone users receive installation instructions before enabling push", asyn
   vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)");
   const install = vi.fn(); await setup({ onInstall: install });
   await expect.element(page.getByRole("button", { name: "Enable notifications", exact: true })).toBeDisabled();
-  await expect.element(page.getByText("On iPhone or iPad, add Ouj Chat to the Home Screen, open it there, then enable notifications. Requires iOS 16.4 or later.", { exact: true })).toBeVisible();
+  await expect.element(page.getByText("On iPhone or iPad, add Ouj Melk Chat to the Home Screen, open it there, then enable notifications. Requires iOS 16.4 or later.", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Install app", exact: true }).click(); expect(install).toHaveBeenCalledOnce();
 });

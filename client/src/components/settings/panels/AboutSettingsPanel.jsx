@@ -18,7 +18,7 @@ export function AboutSettingsPanel({
   const versionLabel =
     String(appInfo?.version || "Unknown").trim() || "Unknown";
   const ownerHref = ABOUT_CONTENT.copyright?.ownerHref || "";
-  const ownerLabel = ABOUT_CONTENT.copyright?.ownerLabel || "Ouj Real Estate";
+  const ownerLabel = ABOUT_CONTENT.copyright?.ownerLabel || "Ouj Melk";
   const year = new Date().getFullYear();
   const rowBase =
     "flex w-full items-center justify-between gap-3 rounded-2xl border border-brand-200/70 bg-white/90 px-4 py-3 text-start text-sm font-semibold text-brand-700 dark:border-brand-500/30 dark:bg-slate-900/50 dark:text-brand-200";
@@ -40,7 +40,7 @@ export function AboutSettingsPanel({
         </div>
 
         <div className="rounded-2xl border border-brand-200/70 bg-white/90 p-4 dark:border-brand-500/30 dark:bg-slate-900/50">
-          <p className="text-sm font-semibold text-brand-700 dark:text-brand-200">{localize("About Ouj Chat")}</p>
+          <p className="text-sm font-semibold text-brand-700 dark:text-brand-200">{localize("About Ouj Melk Chat")}</p>
           <p className="mt-1.5 text-sm leading-6 text-slate-600 dark:text-slate-300">
             {localize(ABOUT_CONTENT.description)}
           </p>
@@ -76,10 +76,10 @@ export function AboutSettingsPanel({
               rel="noreferrer"
               className="font-semibold text-slate-600 underline-offset-4 transition hover:text-brand-700 hover:underline dark:text-slate-300 dark:hover:text-brand-200"
             >
-              {ownerLabel}
+              {localize(ownerLabel)}
             </a>
           </p>
-          <p className="mt-1 text-center text-[11px] text-slate-500 dark:text-slate-400">{localize("All rights reserved. Ouj Chat is an Ouj Real Estate team platform.")}</p>
+          <p className="mt-1 text-center text-[11px] text-slate-500 dark:text-slate-400">{localize("All rights reserved. Ouj Melk Chat is an Ouj Melk team platform.")}</p>
         </div>
       </div>
 

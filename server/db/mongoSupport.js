@@ -29,7 +29,7 @@ const digest = (value) =>
 
 function normalizePrincipal(principal) {
   if (!principal || principal.provider !== "owj-web") {
-    fail("SUPPORT_IDENTITY_REQUIRED", "A verified Owj Web identity is required.", 401);
+    fail("SUPPORT_IDENTITY_REQUIRED", "A verified Ouj Melk Web identity is required.", 401);
   }
   if (principal.kind === "registered") {
     const webUserId = required(principal.webUserId, "Web user id");

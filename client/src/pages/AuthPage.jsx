@@ -94,11 +94,11 @@ export default function AuthPage({
   return (
     <div className="ouj-auth-layout">
       <aside className="ouj-auth-story hidden lg:block">
-        <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-accent-200/70 bg-accent-50/70 px-3 py-1.5 text-xs font-medium text-accent-800 dark:border-accent-500/20 dark:bg-accent-500/10 dark:text-accent-300"><span className="h-1.5 w-1.5 rounded-full bg-accent-500" />{t("Built for the Ouj team")}</div>
+        <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-accent-200/70 bg-accent-50/70 px-3 py-1.5 text-xs font-medium text-accent-800 dark:border-accent-500/20 dark:bg-accent-500/10 dark:text-accent-300"><span className="h-1.5 w-1.5 rounded-full bg-accent-500" />{t("Built for the Ouj Melk team")}</div>
         <h2 className="font-bold text-slate-900 dark:text-slate-100">{t("A closer team.")}<br /><span className="text-brand-600 dark:text-brand-300">{t("A clearer path forward.")}</span></h2>
         <p className="mt-5 max-w-md text-sm leading-8 text-slate-500 dark:text-slate-400">{t("One calm workspace for consultants, supervisors and managers to share reports, property files and everyday conversations.")}</p>
         <div className="mt-8 flex flex-wrap gap-3">{[[MessageSquare, "Daily reports"], [Files, "Property files"], [ShieldCheck, "Team coordination"]].map(([Icon, label]) => <div key={label} className="ouj-glass flex items-center gap-2 rounded-2xl border px-3 py-3 text-xs font-medium text-slate-600 dark:text-slate-300"><Icon size={16} className="text-brand-500 dark:text-brand-300" /><span>{t(label)}</span></div>)}</div>
-        <a href="https://oujamlak.ir/" target="_blank" rel="noreferrer" className="mt-10 inline-flex min-h-10 items-center gap-2 text-xs font-medium text-slate-500 transition hover:text-brand-600 dark:hover:text-brand-300">{t("Visit Ouj Real Estate")}<ArrowUpLeft size={15} className="ouj-directional" /></a>
+        <a href="https://oujamlak.ir/" target="_blank" rel="noreferrer" className="mt-10 inline-flex min-h-10 items-center gap-2 text-xs font-medium text-slate-500 transition hover:text-brand-600 dark:hover:text-brand-300">{t("Visit Ouj Melk")}<ArrowUpLeft size={15} className="ouj-directional" /></a>
       </aside>
     <section
       ref={cardRef}
@@ -126,10 +126,10 @@ export default function AuthPage({
             className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-brand-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-brand-500 dark:hover:bg-brand-400"
           >
             {loading ? <LoaderCircle size={19} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <LogIn size={19} aria-hidden="true" />}
-            <span>{t(loading ? "Connecting to Owj Web..." : "Sign in with Owj")}</span>
+            <span>{t(loading ? "Connecting to Ouj Melk Web..." : "Sign in with Ouj Melk")}</span>
           </button>
           <p className="text-center text-xs leading-6 text-slate-500 dark:text-slate-400">
-            {t("Your Owj Web account verifies access. Chat keeps its own private session.")}
+            {t("Your Ouj Melk Web account verifies access. Chat keeps its own private session.")}
           </p>
           {webAuthState === "linked" ? (
             <p role="status" aria-live="polite" className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-950/40 dark:text-emerald-200">

@@ -1,4 +1,4 @@
-const CACHE_VERSION = "0.13.2-ouj.4";
+const CACHE_VERSION = "0.13.2-ouj.6";
 const CACHE_NAME = `ouj-chat-${CACHE_VERSION}`;
 const PREFERENCES_CACHE = "ouj-preferences-v1";
 const APP_SHELL = [
@@ -154,7 +154,7 @@ self.addEventListener("push", (event) => {
   } catch {
     payload = { body: event.data?.text?.() || "" };
   }
-  const data = payload.data || {};
+  const data = { ...payload.data, accountId: payload.accountId };
 
   // Every accepted push produces a visible notification (required by WebKit).
   // Active windows and finished calls use quiet notifications.
@@ -165,7 +165,7 @@ self.addEventListener("push", (event) => {
         if (!await acceptsPush(payload)) return;
         if (data.callPush === "dismiss") {
           const locale = ["fa", "en"].includes(payload.locale) ? payload.locale : await notificationLocale();
-          await self.registration.showNotification(locale === "fa" ? "گفتگوی اوج" : "Ouj Chat", {
+          await self.registration.showNotification(locale === "fa" ? "گفتگوی اوج ملک" : "Ouj Melk Chat", {
             body: locale === "fa" ? "تماس پایان یافت." : "Call ended.", data, tag: callTag, silent: true,
             icon: "/ouj-icons/icon-192.png", badge: "/ouj-icons/icon-192.png",
           });
@@ -182,7 +182,7 @@ self.addEventListener("push", (event) => {
         );
         const locale = ["fa", "en"].includes(payload.locale) ? payload.locale : await notificationLocale();
         const caller = payload.title?.match(/^Incoming (?:voice|video) call from (.+)$/)?.[1];
-        const title = locale === "fa" && caller ? `تماس ${data.callType === "video" ? "تصویری" : "صوتی"} از ${caller}` : payload.title || (locale === "fa" ? "گفتگوی اوج" : "Ouj Chat");
+        const title = locale === "fa" && caller ? `تماس ${data.callType === "video" ? "تصویری" : "صوتی"} از ${caller}` : payload.title || (locale === "fa" ? "گفتگوی اوج ملک" : "Ouj Melk Chat");
         await self.registration.showNotification(title, {
           body: locale === "fa" ? "برای پاسخ بزنید" : payload.body || "Tap to answer",
           data,
@@ -215,18 +215,24 @@ self.addEventListener("push", (event) => {
         type: "window",
         includeUncontrolled: true,
       });
-      const appFocused = clients.some((client) =>
-        "focused" in client
-          ? Boolean(client.focused)
-          : false,
-      );
-      options.silent = appFocused && !payload.isTest;
+      const focused = clients.find(client => client.focused && client.visibilityState !== "hidden");
+      options.silent = Boolean(focused) && !payload.isTest;
       options.renotify = !options.silent;
       const locale = ["fa", "en"].includes(payload.locale) ? payload.locale : await notificationLocale();
-      const title = payload.isTest ? (locale === "fa" ? "گفتگوی اوج" : "Ouj Chat") : payload.title || (locale === "fa" ? "گفتگوی اوج" : "Ouj Chat");
+      const title = payload.isTest ? (locale === "fa" ? "گفتگوی اوج ملک" : "Ouj Melk Chat") : payload.title || (locale === "fa" ? "گفتگوی اوج ملک" : "Ouj Melk Chat");
       // Notification bodies containing user-written messages stay unchanged.
       options.body = payload.isTest ? (locale === "fa" ? "اعلان آزمایشی؛ دریافت پیام‌ها فعال است." : "Test notification. Message alerts are working.")
         : payload.previewHidden ? (locale === "fa" ? "پیام جدید" : "New message") : payload.body || (locale === "fa" ? "پیام جدید" : "New message");
+      options.lang = locale;
+      options.dir = locale === "fa" ? "rtl" : "ltr";
+      // Some operating systems suppress heads-up banners for the foreground PWA.
+      // Mirror only the already redacted text, to a single focused window.
+      try {
+        focused?.postMessage?.({
+          type: "OUJ_FOREGROUND_PUSH", accountId: payload.accountId,
+          title, body: options.body, chatId: data.chatId || null,
+        });
+      } catch { /* The tab closed between matchAll and postMessage. */ }
       await self.registration.showNotification(title, options);
     })(),
   );
@@ -237,13 +243,19 @@ self.addEventListener("notificationclick", (event) => {
   event.waitUntil((async () => {
     let target = new URL("/chat", self.location.origin);
     const data = event.notification?.data || {};
+    if (!await acceptsPush(data)) return;
     if (data.chatId) target.searchParams.set("chatId", String(data.chatId));
     else if (data.url) {
       try { const requested = new URL(data.url, self.location.origin); if (requested.origin === target.origin && ["http:", "https:"].includes(requested.protocol)) target = requested; } catch { /* Open the app. */ }
     }
     const clients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-    const existing = clients.find(client => { try { return new URL(client.url).origin === target.origin; } catch { return false; } });
-    if (existing) { await existing.focus(); await existing.navigate(target.href); }
-    else await self.clients.openWindow(target.href);
+    const existing = clients.find(client => { try { const url = new URL(client.url); return url.origin === target.origin && url.pathname === "/chat"; } catch { return false; } });
+    if (existing) {
+      try {
+        const next = await existing.navigate(target.href);
+        if (next) { await next.focus(); return; }
+      } catch { /* Reopen if the window was closed. */ }
+    }
+    await self.clients.openWindow(target.href);
   })());
 });

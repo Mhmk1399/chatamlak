@@ -87,7 +87,7 @@ try {
 
   await page.evaluate((token) => localStorage.setItem("token", token), webToken());
   await page.goto(`${chatOrigin}/login`, { waitUntil: "domcontentloaded" });
-  await page.getByRole("button", { name: /Owj|اوج/i }).click();
+  await page.getByRole("button", { name: /Owj|اوج ملک/i }).click();
   try {
     await page.waitForURL(`${chatOrigin}/chat`, { timeout: 20_000 });
   } catch (error) {

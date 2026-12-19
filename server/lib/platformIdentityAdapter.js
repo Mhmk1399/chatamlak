@@ -137,7 +137,7 @@ export function createPlatformIdentityAdapter({
     if (issuer !== expectedIssuer.trim()) {
       fail(
         "IDENTITY_ISSUER_INVALID",
-        "The identity issuer is not trusted for Owj Chat.",
+        "The identity issuer is not trusted for Ouj Melk Chat.",
         403,
       );
     }
@@ -153,7 +153,7 @@ export function createPlatformIdentityAdapter({
     if (!audience.includes(expectedAudience.trim())) {
       fail(
         "IDENTITY_AUDIENCE_INVALID",
-        "The identity credential is not intended for Owj Chat.",
+        "The identity credential is not intended for Ouj Melk Chat.",
         403,
       );
     }

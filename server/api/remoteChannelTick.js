@@ -5,7 +5,7 @@ import { safeErrorCode } from "../lib/requestLogging.js";
  * remoteChannelTick.js — sleep-friendly on-demand polling.
  *
  * POST /api/internal/remote-channel/tick runs one poll+queue cycle
- * (Telegram + Ouj Chat sources, then a queue drain) and disconnects the
+ * (Telegram + Ouj Melk Chat sources, then a queue drain) and disconnects the
  * MTProto client so a serverless host (e.g. Render free) can sleep again.
  *
  * Auth: shared secret via `x-ouj-chat-cron-secret` header, matching

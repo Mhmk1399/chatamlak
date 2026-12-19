@@ -28,7 +28,7 @@ function registerAuthRoutes(app, deps) {
   app.post("/api/register", async (req, res) => {
     if (!localNativeAuthEnabled()) {
       return res.status(403).json({
-        error: "Local account creation is disabled. Sign in with Owj Web.",
+        error: "Local account creation is disabled. Sign in with Ouj Melk Web.",
         code: "LOCAL_NATIVE_AUTH_DISABLED",
       });
     }
@@ -125,7 +125,7 @@ function registerAuthRoutes(app, deps) {
   app.post("/api/login", async (req, res) => {
     if (!localNativeAuthEnabled()) {
       return res.status(403).json({
-        error: "Local password sign-in is disabled. Sign in with Owj Web.",
+        error: "Local password sign-in is disabled. Sign in with Ouj Melk Web.",
         code: "LOCAL_NATIVE_AUTH_DISABLED",
       });
     }

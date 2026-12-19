@@ -5,7 +5,7 @@ import path from "node:path";
 import { chromium } from "playwright";
 
 const baseURL = process.env.OUJ_CHAT_E2E_BASE_URL;
-if (!baseURL || !["localhost", "127.0.0.1"].includes(new URL(baseURL).hostname)) throw new Error("Use an isolated local Ouj Chat instance.");
+if (!baseURL || !["localhost", "127.0.0.1"].includes(new URL(baseURL).hostname)) throw new Error("Use an isolated local Ouj Melk Chat instance.");
 const browser = await chromium.launch();
 const contexts = [];
 const errors = [];
@@ -38,7 +38,7 @@ try {
   const anonymous = await context();
   const login = await pageFor(anonymous);
   await login.goto("/login");
-  await login.getByRole("heading", { name: "به اوج خوش آمدید" }).waitFor();
+  await login.getByRole("heading", { name: "به اوج ملک خوش آمدید" }).waitFor();
   assert.equal(await login.locator("html").getAttribute("lang"), "fa");
   assert.equal(await login.locator("html").getAttribute("dir"), "rtl");
   await screenshot(login, "login-light-fa");
@@ -47,7 +47,7 @@ try {
   await login.getByRole("button", { name: "ورود", exact: true }).click();
   await login.getByText("نام کاربری یا رمز عبور درست نیست.", { exact: true }).waitFor();
   await login.getByRole("button", { name: "زبان", exact: true }).click();
-  await login.getByRole("heading", { name: "Welcome to Ouj" }).waitFor();
+  await login.getByRole("heading", { name: "Welcome to Ouj Melk" }).waitFor();
   await login.getByText("Invalid credentials.", { exact: true }).waitFor();
   assert.equal(await login.locator("html").getAttribute("dir"), "ltr");
   await screenshot(login, "login-light-en");

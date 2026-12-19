@@ -47,7 +47,7 @@ The [Deployment Script](./Deployment-Script.md) (`ouj-chat-deploy`) can configur
 
 ## Option D: Self-signed certificate (not recommended for production)
 
-Ouj Chat ships a helper script that generates a self-signed certificate:
+Ouj Melk Chat ships a helper script that generates a self-signed certificate:
 
 ```bash
 bash scripts/gen-certs.sh

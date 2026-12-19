@@ -1,6 +1,6 @@
 # 📞 Voice & Video Calls
 
-Ouj Chat supports real-time peer-to-peer 1-on-1 voice and video calling in direct messages using WebRTC with low-latency WebSocket signaling.
+Ouj Melk Chat supports real-time peer-to-peer 1-on-1 voice and video calling in direct messages using WebRTC with low-latency WebSocket signaling.
 
 ## Architecture Overview
 
@@ -166,9 +166,9 @@ Verify the listening socket:
 sudo ss -ulpn | grep 3478
 ```
 
-### 5. Ouj Chat Integration
+### 5. Ouj Melk Chat Integration
 
-Set the environment variables in your Ouj Chat `.env`:
+Set the environment variables in your Ouj Melk Chat `.env`:
 
 ```txt
 TURN_STUN_URL="stun:your-domain.com:3478"
@@ -177,11 +177,11 @@ TURN_USERNAME="ouj-chat"
 TURN_CREDENTIAL="YourSecurePassword123"
 ```
 
-Restart your Ouj Chat server to apply changes.
+Restart your Ouj Melk Chat server to apply changes.
 
 ### 6. Verification
 
-- **Ouj Chat Admin Panel:** Open **Admin Panel** → **Services** to test connectivity, reachability, and latency against your TURN relay.
+- **Ouj Melk Chat Admin Panel:** Open **Admin Panel** → **Services** to test connectivity, reachability, and latency against your TURN relay.
 - **External ICE Test:** Test candidates via the [WebRTC Trickle ICE test](https://webrtc.github.io/samples/src/content/peerconnection/trickle-ice/). A successful connection will output a candidate with type `relay`.
 
 

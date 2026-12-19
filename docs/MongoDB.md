@@ -1,6 +1,6 @@
 # MongoDB
 
-Ouj Chat uses the native MongoDB Node.js driver 7 and a MongoDB 8 replica set for its active database. SQLite and PostgreSQL are legacy import sources, not alternative runtime engines. A standalone `mongod` without replica-set support is insufficient because message changes and their event journal use transactions.
+Ouj Melk Chat uses the native MongoDB Node.js driver 7 and a MongoDB 8 replica set for its active database. SQLite and PostgreSQL are legacy import sources, not alternative runtime engines. A standalone `mongod` without replica-set support is insufficient because message changes and their event journal use transactions.
 
 ## What MongoDB stores
 

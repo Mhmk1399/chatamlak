@@ -1,4 +1,4 @@
-# نقشهٔ فایل‌های مهم گفتگوی اوج
+# نقشهٔ فایل‌های مهم گفتگوی اوج ملک
 
 این راهنما ساختار همین مخزن را توضیح می‌دهد تا برای تغییر هر قابلیت، فایل مربوط را پیدا کنید. نام پوشه‌ها یا دیده‌نشدن یک فایل در صفحهٔ چت، به‌تنهایی نشانهٔ اضافه‌بودن آن نیست: فایل ممکن است ورودی CLI، تست، پردازشگر، سرویس‌ورکر، مستندات یا استقرار باشد.
 
@@ -81,7 +81,7 @@ server/index.js → api/ → lib/services/ → db.js → db/mongoRepository.js �
 | --- | --- |
 | [AnchoredMenu.jsx](../client/src/components/common/AnchoredMenu.jsx) | منوی متصل به دکمه با درگاه نمایش مستقل، برخورد با لبهٔ صفحه و اسکرول داخلی. |
 | [Avatar.jsx](../client/src/components/common/Avatar.jsx) | آواتار، تصویر جایگزین، حروف نام و وضعیت آنلاین. |
-| [BrandIdentity.jsx](../client/src/components/common/BrandIdentity.jsx) | نمایش هویت و لوگوی گفتگوی اوج. |
+| [BrandIdentity.jsx](../client/src/components/common/BrandIdentity.jsx) | نمایش هویت و لوگوی گفتگوی اوج ملک. |
 | [ChatWallpaper.jsx](../client/src/components/common/ChatWallpaper.jsx) | سطح مشترک پس‌زمینهٔ چت و پیش‌نمایش والپیپر. |
 | [LanguageSwitcher.jsx](../client/src/components/common/LanguageSwitcher.jsx) | کنترل تغییر زبان فارسی و انگلیسی. |
 | [PersianDateTimeField.jsx](../client/src/components/common/PersianDateTimeField.jsx) | کنترل‌های تاریخ شمسی و ساعت تهران؛ تقویم در هر دو زبان شمسی می‌ماند. |

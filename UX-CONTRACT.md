@@ -1,8 +1,8 @@
-# Ouj Chat UX Contract
+# Ouj Melk Chat UX Contract
 
 ## Product context
 
-Ouj Chat / گفتگوی اوج is the dedicated messenger for املاک اوج (`oujamlak.ir`), built on the open-source Ouj Chat project for direct messages, groups and channels on desktop and mobile browsers. Preserve the visual language in [DESIGN.md](./DESIGN.md), and retain upstream license, copyright notices and attribution. Persian is the default locale; English is available throughout the application. New controls target keyboard operation and WCAG 2.2 AA; this is an implementation target, not a claim of independently verified conformance.
+Ouj Melk Chat / گفتگوی اوج ملک is the dedicated messenger for اوج ملک (`oujamlak.ir`), built on the open-source Ouj Melk Chat project for direct messages, groups and channels on desktop and mobile browsers. Preserve the visual language in [DESIGN.md](./DESIGN.md), and retain upstream license, copyright notices and attribution. Persian is the default locale; English is available throughout the application. New controls target keyboard operation and WCAG 2.2 AA; this is an implementation target, not a claim of independently verified conformance.
 
 ## Business-context sources
 
@@ -94,7 +94,7 @@ New-message sending is queued locally and displayed optimistically after the dur
 - Store File/Blob bytes with IndexedDB structured cloning. Recreate document-specific object URLs after restoration.
 - Scope restored queue entries by account and conversation.
 - Keep the outbox separate from evictable history, media preview and waveform caches.
-- Ouj Chat's cache-clearing action must preserve queued work and drafts. Clearing browser site data can remove them.
+- Ouj Melk Chat's cache-clearing action must preserve queued work and drafts. Clearing browser site data can remove them.
 - A local-storage failure must retain composition and present an actionable inline error.
 - Preserve readable history during network interruption. Reconnect and resume use the existing chat refresh and retry owners.
 - Background sending must not require keeping the destination conversation selected. Bound automatic attempts to five and use increasing delays for transient failures; preserve failed entries for explicit retry or removal.

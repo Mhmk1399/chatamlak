@@ -40,7 +40,7 @@ export function registerCallRoutes(app, deps) {
     }
     if (session.auth_kind === "web_federated" && !session.web_scopes?.includes("chat:call")) {
       res.status(403).json({
-        error: "Current Owj Web authorization does not allow calls.",
+        error: "Current Ouj Melk Web authorization does not allow calls.",
         code: "CHAT_CALL_SCOPE_REQUIRED",
       });
       return null;

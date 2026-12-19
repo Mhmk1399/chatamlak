@@ -8,7 +8,7 @@ import { getSetting } from "./appSettings.js";
 import { isValidUuid } from "./uuidUtils.js";
 import { markEncryptedFileRecord } from "./storageEncryption.js";
 
-// ─── Ouj Chat outbound proxy ──────────────────────────────────────────────────
+// ─── Ouj Melk Chat outbound proxy ──────────────────────────────────────────────────
 // Applied per-fetch-call (no persistent connection to bake it into), so this
 // reads the live setting on every call instead of a value captured at startup.
 
@@ -33,7 +33,7 @@ function oujChatFetch(url, options = {}) {
   // SSRF guard: reject requests to private/internal hosts regardless of call site.
   //
   // A static allowlist is intentionally not used — the Remote Channel feature
-  // federates with any public Ouj Chat server, so the hostname is open-ended by
+  // federates with any public Ouj Melk Chat server, so the hostname is open-ended by
   // design. Instead, we block the entire private/internal address space (loopback,
   // RFC-1918, link-local, cloud metadata endpoints, etc.) via isPrivateHost().
   // codeql[js/ssrf] - hostname validated against private-address blocklist;
@@ -114,9 +114,9 @@ function errorMessage(error) {
 }
 
 /**
- * Normalize a Ouj Chat remote channel source value.
+ * Normalize a Ouj Melk Chat remote channel source value.
  *
- * Accepts a Ouj Chat invite link in the form:
+ * Accepts a Ouj Melk Chat invite link in the form:
  *   https://example.com/invite/<username>
  *   https://example.com/invite/<token>
  *
@@ -127,13 +127,13 @@ function errorMessage(error) {
 function normalizeOujChatSource(value) {
   const raw = String(value || "").trim();
   if (!raw) {
-    return { ok: false, error: "Ouj Chat source is required." };
+    return { ok: false, error: "Ouj Melk Chat source is required." };
   }
 
   if (!/^https?:\/\//i.test(raw)) {
     return {
       ok: false,
-      error: "Ouj Chat source must be a full invite URL (https://...).",
+      error: "Ouj Melk Chat source must be a full invite URL (https://...).",
     };
   }
 
@@ -141,11 +141,11 @@ function normalizeOujChatSource(value) {
   try {
     url = new URL(raw);
   } catch {
-    return { ok: false, error: "Ouj Chat source URL is invalid." };
+    return { ok: false, error: "Ouj Melk Chat source URL is invalid." };
   }
 
   if (url.protocol !== "https:" && url.protocol !== "http:") {
-    return { ok: false, error: "Ouj Chat source URL must use http or https." };
+    return { ok: false, error: "Ouj Melk Chat source URL must use http or https." };
   }
 
   const parts = url.pathname.split("/").filter(Boolean);
@@ -154,7 +154,7 @@ function normalizeOujChatSource(value) {
     return {
       ok: false,
       error:
-        "Ouj Chat source must be a channel invite link (e.g. https://example.com/invite/channelname).",
+        "Ouj Melk Chat source must be a channel invite link (e.g. https://example.com/invite/channelname).",
     };
   }
 
@@ -210,7 +210,7 @@ function isPrivateHost(hostname) {
 }
 
 /**
- * Resolve a Ouj Chat invite link against the target server to get the
+ * Resolve a Ouj Melk Chat invite link against the target server to get the
  * real channel username. Verifies the server is public and the channel exists.
  *
  * Public channel invite links use the channel username as the path segment
@@ -223,17 +223,17 @@ function isPrivateHost(hostname) {
 async function resolveOujChatSource(sourceUrl, inviteTarget) {
   const candidateUsername = String(inviteTarget || "").trim().toLowerCase().replace(/^@+/, "");
   if (!candidateUsername) {
-    return { ok: false, error: "Ouj Chat source channel username could not be determined from the invite link." };
+    return { ok: false, error: "Ouj Melk Chat source channel username could not be determined from the invite link." };
   }
 
   // SSRF protection: reject requests to private/internal hosts.
   try {
     const parsedSourceUrl = new URL(sourceUrl);
     if (isPrivateHost(parsedSourceUrl.hostname)) {
-      return { ok: false, error: "Ouj Chat source URL must point to a public server." };
+      return { ok: false, error: "Ouj Melk Chat source URL must point to a public server." };
     }
   } catch {
-    return { ok: false, error: "Ouj Chat source URL is invalid." };
+    return { ok: false, error: "Ouj Melk Chat source URL is invalid." };
   }
 
   const metaUrl = `${sourceUrl}/api/channels/${encodeURIComponent(candidateUsername)}/meta`;
@@ -248,7 +248,7 @@ async function resolveOujChatSource(sourceUrl, inviteTarget) {
   }
 
   if (metaRes.status === 403) {
-    return { ok: false, error: "The target server is private (sign-up disabled). Only public servers can be used as a Ouj Chat remote source." };
+    return { ok: false, error: "The target server is private (sign-up disabled). Only public servers can be used as a Ouj Melk Chat remote source." };
   }
   if (metaRes.status === 404) {
     return { ok: false, error: "Channel not found on target server. Use a public channel invite link (e.g. https://server/invite/channelusername)." };
@@ -256,10 +256,10 @@ async function resolveOujChatSource(sourceUrl, inviteTarget) {
 
   // A 200 response that is not JSON means the endpoint does not exist on the
   // target server (the SPA catch-all served index.html) — i.e. the target is
-  // running an older Ouj Chat version without Ouj Chat remote channel support.
+  // running an older Ouj Melk Chat version without Ouj Melk Chat remote channel support.
   const contentType = String(metaRes.headers.get("content-type") || "").toLowerCase();
   if (!contentType.includes("application/json")) {
-    return { ok: false, error: "The target server does not support Ouj Chat remote channels. It may be running an older version of Ouj Chat." };
+    return { ok: false, error: "The target server does not support Ouj Melk Chat remote channels. It may be running an older version of Ouj Melk Chat." };
   }
 
   if (!metaRes.ok) {
@@ -289,9 +289,9 @@ async function fetchOujChatJson(url, timeoutMs = 15_000) {
   const contentType = String(res.headers.get("content-type") || "").toLowerCase();
   if (!contentType.includes("application/json")) {
     // Non-JSON 200 means the endpoint doesn't exist (SPA catch-all served HTML)
-    // — the target server is running an older Ouj Chat version.
+    // — the target server is running an older Ouj Melk Chat version.
     throw new Error(
-      "Target server does not support Ouj Chat remote channels (outdated version).",
+      "Target server does not support Ouj Melk Chat remote channels (outdated version).",
     );
   }
   if (!res.ok) {
@@ -569,20 +569,20 @@ function buildTelegramOriginLabel(source = {}) {
 
 function buildOujChatOriginLabel(source = {}) {
   const title = String(source?.title || source?.source_title || "").trim();
-  if (title) return `Ouj Chat: ${title}`;
+  if (title) return `Ouj Melk Chat: ${title}`;
   const username = String(source?.username || source?.source_username || "")
     .trim()
     .replace(/^@+/, "");
-  if (username) return `Ouj Chat: @${username}`;
+  if (username) return `Ouj Melk Chat: @${username}`;
   const sourceUrl = String(source?.source_url || "").trim();
   if (sourceUrl) {
     try {
-      return `Ouj Chat: ${new URL(sourceUrl).hostname}`;
+      return `Ouj Melk Chat: ${new URL(sourceUrl).hostname}`;
     } catch {
-      return `Ouj Chat: ${sourceUrl}`;
+      return `Ouj Melk Chat: ${sourceUrl}`;
     }
   }
-  return "Ouj Chat channel";
+  return "Ouj Melk Chat channel";
 }
 
 function computeTextExpiryIso(retentionDays) {
@@ -843,7 +843,6 @@ export function createRemoteChannelManager(deps = {}) {
     sanitizeDurationSeconds,
     sanitizePositiveInt,
     sendPushNotificationToUsers,
-    isUserConnected,
     setMessageExpiresAt,
     setMessageForwardOrigin,
     setRemoteChannelProviderState,
@@ -860,7 +859,7 @@ export function createRemoteChannelManager(deps = {}) {
   let apiId = Number(config.telegramApiId || 0);
   let apiHash = String(config.telegramApiHash || "").trim();
   let sessionString = String(config.telegramSessionString || "").trim();
-  // The manager is enabled if the feature is on — Ouj Chat sources work without
+  // The manager is enabled if the feature is on — Ouj Melk Chat sources work without
   // Telegram credentials. Telegram sources additionally require apiId/hash/session.
   const enabled = Boolean(config.enabled);
   const tickMode = Boolean(config.tickMode);
@@ -984,8 +983,8 @@ export function createRemoteChannelManager(deps = {}) {
       retryDelay: 2000,
       autoReconnect: true,
       ...connectionOptions,
-      deviceModel: "Ouj Chat",
-      systemVersion: "Ouj Chat Server",
+      deviceModel: "Ouj Melk Chat",
+      systemVersion: "Ouj Melk Chat Server",
       appVersion: "1.0",
     });
     telegramClient.onError = async (error) => {
@@ -1300,7 +1299,7 @@ export function createRemoteChannelManager(deps = {}) {
   }
 
   /**
-   * Fetch channel name and avatar from a remote Ouj Chat server's public
+   * Fetch channel name and avatar from a remote Ouj Melk Chat server's public
    * metadata endpoint and apply them to the local channel if sync_metadata
    * is enabled — mirrors what syncResolvedSourceMetadata does for Telegram.
    */
@@ -1309,7 +1308,7 @@ export function createRemoteChannelManager(deps = {}) {
     const channelUsername = String(source.source_username || "").trim();
     if (!sourceUrl || !channelUsername) {
       throw new Error(
-        "Ouj Chat source URL or channel username is not configured.",
+        "Ouj Melk Chat source URL or channel username is not configured.",
       );
     }
 
@@ -1324,7 +1323,7 @@ export function createRemoteChannelManager(deps = {}) {
       const contentType = String(res.headers.get("content-type") || "").toLowerCase();
       if (!contentType.includes("application/json")) {
         throw new Error(
-          "Target server does not support Ouj Chat remote channels (outdated version).",
+          "Target server does not support Ouj Melk Chat remote channels (outdated version).",
         );
       }
       if (!res.ok) {
@@ -1337,7 +1336,7 @@ export function createRemoteChannelManager(deps = {}) {
     } catch (error) {
       const message = errorMessage(error);
       await resolveMaybePromise(updateRemoteChannelSourceError(source.id, message));
-      throw new Error(`Ouj Chat metadata sync failed: ${message}`);
+      throw new Error(`Ouj Melk Chat metadata sync failed: ${message}`);
     }
 
     const title = String(data?.name || "").trim();
@@ -1541,7 +1540,7 @@ export function createRemoteChannelManager(deps = {}) {
     const sourceUrl = String(source.source_url || "").trim();
     const channelUsername = String(source.source_username || "").trim();
     if (!sourceUrl || !channelUsername) {
-      throw new Error("Ouj Chat source URL or channel username is not configured.");
+      throw new Error("Ouj Melk Chat source URL or channel username is not configured.");
     }
 
     const lastMessageId = Number(source.last_remote_message_id || 0) || 0;
@@ -1579,7 +1578,7 @@ export function createRemoteChannelManager(deps = {}) {
       maxSeenId = Math.max(maxSeenId, msgId);
 
       const body = truncateBody(String(msg.body || "").trim(), messageMaxChars);
-      // Skip messages with no text body (file-only messages from a Ouj Chat
+      // Skip messages with no text body (file-only messages from a Ouj Melk Chat
       // source are not yet supported — media streaming is Telegram-specific).
       if (!body) continue;
 
@@ -1647,7 +1646,7 @@ export function createRemoteChannelManager(deps = {}) {
   }
 
   async function runOujChatPollLoop() {
-    // Ouj Chat polling doesn't need a Telegram client — it's always runnable
+    // Ouj Melk Chat polling doesn't need a Telegram client — it's always runnable
     // as long as the feature is enabled.
     try {
       while (!stopped) {
@@ -1780,11 +1779,7 @@ export function createRemoteChannelManager(deps = {}) {
             memberId &&
             String(memberId) !== String(authorId) &&
             !mutedIds.has(memberId),
-        )
-        .filter((memberId) => {
-          const member = members.find((m) => m?.id === memberId);
-          return !isUserConnected(member?.username);
-        });
+        );
       if (!recipientIds.length) return;
       await sendPushNotificationToUsers(recipientIds, {
         title: chat.name || "Channel",
@@ -2348,12 +2343,12 @@ export function createRemoteChannelManager(deps = {}) {
       return;
     }
 
-    // --- Ouj Chat provider: text-only, no Telegram client needed ---
+    // --- Ouj Melk Chat provider: text-only, no Telegram client needed ---
     if (currentSource.provider === "ouj-chat") {
       const remoteMessage = envelope?.message || {};
       const body = truncateBody(String(remoteMessage?.body || "").trim(), messageMaxChars);
       if (!body) {
-        await resolveMaybePromise(markRemoteChannelQueueItemSkipped(item.id, "Ouj Chat post has no text to mirror."));
+        await resolveMaybePromise(markRemoteChannelQueueItemSkipped(item.id, "Ouj Melk Chat post has no text to mirror."));
         return;
       }
 
@@ -2697,7 +2692,7 @@ export function createRemoteChannelManager(deps = {}) {
     if (apiId && apiHash && sessionString) {
       void runPollLoop();
     }
-    // Ouj Chat poll loop runs independently — no credentials needed.
+    // Ouj Melk Chat poll loop runs independently — no credentials needed.
     void runOujChatPollLoop();
     queueTimer = setInterval(() => {
       void runQueueLoop();
@@ -2734,11 +2729,11 @@ export function createRemoteChannelManager(deps = {}) {
     if (source.provider === "ouj-chat") {
       const sourceUrl = String(source.source_url || source.source_raw || "").trim();
       if (!sourceUrl) {
-        throw new Error("Ouj Chat source URL is not configured.");
+        throw new Error("Ouj Melk Chat source URL is not configured.");
       }
       const channelUsername = String(source.source_username || "").trim();
       if (!channelUsername) {
-        throw new Error("Ouj Chat source channel username is not resolved yet. Try saving the settings again.");
+        throw new Error("Ouj Melk Chat source channel username is not resolved yet. Try saving the settings again.");
       }
       // Verify the target server is reachable and the channel is still public.
       const metaUrl = `${sourceUrl}/api/channels/${encodeURIComponent(channelUsername)}/meta`;
@@ -2748,7 +2743,7 @@ export function createRemoteChannelManager(deps = {}) {
         signal: AbortSignal.timeout(10_000),
       });
       if (response.status === 403) {
-        throw new Error("Target server is private. Only public servers can be used as a Ouj Chat remote source.");
+        throw new Error("Target server is private. Only public servers can be used as a Ouj Melk Chat remote source.");
       }
       if (!response.ok) {
         const body = await response.json().catch(() => ({}));

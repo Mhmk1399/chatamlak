@@ -177,7 +177,7 @@ export default function NewGroupModal({
     fileUploadEnabled &&
     Boolean(groupForm.remoteChannelStreamMedia);
   const remoteProviderLabel =
-    groupForm.remoteChannelProvider === "ouj-chat" ? "Ouj Chat" : "Telegram";
+    groupForm.remoteChannelProvider === "ouj-chat" ? "Ouj Melk Chat" : "Telegram";
   const remoteSourcePlaceholder =
     groupForm.remoteChannelProvider === "ouj-chat"
       ? "https://example.com/invite/channelname"
@@ -589,7 +589,7 @@ export default function NewGroupModal({
                             className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-start transition hover:bg-brand-50 hover:text-brand-700 dark:hover:bg-brand-500/10 dark:hover:text-brand-200"
                           >
                             <span className="flex items-center gap-2">
-                              <OujChatIcon size={16} />{localize("Ouj Chat")}</span>
+                              <OujChatIcon size={16} />{localize("Ouj Melk Chat")}</span>
                             {groupForm.remoteChannelProvider === "ouj-chat" ? (
                               <span className="h-2 w-2 rounded-full bg-brand-600" />
                             ) : null}
