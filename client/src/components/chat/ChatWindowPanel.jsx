@@ -14,7 +14,7 @@ import {
 } from "react";
 import {
   ArrowDown,
-  ArrowLeft,
+  ChevronLeft,
   Copy,
   Ghost,
   LoaderCircle,
@@ -31,6 +31,7 @@ import { MessageComposer } from "./messages/MessageComposer.jsx";
 import { MessageItem } from "./messages/MessageItem.jsx";
 import { MessageTimeline } from "./messages/MessageTimeline.jsx";
 import { useFocusedMedia } from "../../hooks/chat/useFocusedMedia.js";
+import { getTimelineViewport } from "../../hooks/chat/useChatScroll.js";
 import { useFloatingDayChip } from "../../hooks/chat/useFloatingDayChip.js";
 import ContextMenuSurface from "../context-menu/ContextMenuSurface.jsx";
 import { CACHE_STORES } from "../../utils/cacheDb.js";
@@ -791,7 +792,7 @@ export default function ChatWindowPanel({
     const node = document.getElementById(`day-group-${dayKey}`);
     const scroller = chatScrollRef?.current;
     if (!node || !scroller) return;
-    const containerRect = scroller.getBoundingClientRect();
+    const containerRect = getTimelineViewport(scroller);
     const nodeRect = node.getBoundingClientRect();
     const targetTop = Math.max(
       0,
@@ -822,7 +823,7 @@ export default function ChatWindowPanel({
         !isDesktop && composerFocused ? "none" : "contain",
       paddingBottom: activeChatId
         ? showComposer || showChannelMuteFooter
-          ? "0.75rem"
+          ? "calc(0.75rem + var(--thread-bottom, 0px))"
           : "0.5rem"
         : undefined,
     }),
@@ -1036,10 +1037,13 @@ export default function ChatWindowPanel({
   return (
     <section
       inert={!isDesktop && mobileTab !== "chat"}
+      data-thread={activeChatId ? "" : undefined}
+      data-thread-footer={showComposer ? "composer" : showChannelMuteFooter ? "channel" : undefined}
       className="ouj-chat-window min-w-0 absolute inset-0 top-0 md:relative md:inset-auto md:top-auto flex h-full flex-1 flex-col overflow-hidden border-x border-slate-300/80 bg-white shadow-xl shadow-brand-500/10 dark:border-white/5 dark:bg-slate-900 md:border md:shadow-2xl md:shadow-brand-500/15 transition-transform duration-300 ease-out will-change-transform"
       style={{
         zIndex: isDesktop ? "auto" : "var(--app-z, 20)",
-        paddingTop: isDesktop ? undefined : "var(--ouj-chat-safe-top)",
+        "--thread-safe-top": isDesktop ? "0px" : "var(--ouj-chat-safe-top)",
+        "--thread-safe-bottom": isDesktop ? "0.75rem" : "max(0.75rem, calc(env(safe-area-inset-bottom, 0px) + 0.5rem))",
         transform: isDesktop || mobileTab === "chat" ? "none" : "translateX(100%)",
       }}
       onTouchStart={handleTouchStart}
@@ -1047,24 +1051,16 @@ export default function ChatWindowPanel({
       onTouchEnd={handleTouchEnd}
     >
       {activeChatId ? (
-        <>
-          <div className="sticky top-0 z-30 shrink-0">
-            <div
-              className="ouj-conversation-header ouj-glass flex h-[72px] items-center justify-between gap-2 border-b border-slate-300/80 bg-white px-3 py-4 text-slate-900 dark:border-brand-500/20 dark:bg-slate-900 dark:text-slate-100"
-              style={{
-                position: "relative",
-              }}
-            >
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={closeChat}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-500 hover:bg-brand-50 dark:text-slate-300 md:hidden"
-                aria-label={localize("Back to chats")}
-              >
-                <ArrowLeft size={20} className="rtl:rotate-180" />
-              </button>
-            </div>
+        <div className="ouj-conversation-header sticky top-0 z-30 flex shrink-0 items-center justify-between px-3 text-slate-900 dark:text-slate-100">
+          <button
+            type="button"
+            onClick={closeChat}
+            className="ouj-thread-glass inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full md:hidden"
+            aria-label={localize("Back to chats")}
+          >
+            <ChevronLeft size={26} className="rtl:rotate-180" />
+          </button>
+          <div className="ouj-thread-glass ouj-peer-pill flex min-w-0 items-center">
             <ContextMenuSurface
               as="div"
               className="ouj-peer-info order-2 flex min-w-0 flex-1 flex-col items-start justify-center gap-1"
@@ -1119,7 +1115,8 @@ export default function ChatWindowPanel({
                   <p className="flex min-w-0 max-w-full items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
                     {!isConnected ? (
                       <>
-                        <LoaderCircle className="h-4 w-4 animate-spin text-brand-500" />{localize("Connecting...")}</>
+                        <LoaderCircle className="h-4 w-4 shrink-0 animate-spin text-brand-500" />
+                        <span className="truncate">{localize("Connecting...")}</span></>
                     ) : isTypingActive ? (
                       <>
                         <span
@@ -1305,14 +1302,16 @@ export default function ChatWindowPanel({
               </ContextMenuSurface>
             )}
             </div>
-            <div className="order-3 shrink-0"><ChatHeaderActions
+          </div>
+          <div className="ouj-thread-glass shrink-0 rounded-full">
+            <ChatHeaderActions
               onVoiceCall={isDmChat ? onStartVoiceCall : undefined} onVideoCall={isDmChat ? onStartVideoCall : undefined}
               voiceDisabled={isVoiceCallDisabled} videoDisabled={isVideoCallDisabled} groupCallDisabled={callsDisabled} onOpenProfile={canOpenHeaderProfile ? onOpenHeaderProfile : undefined}
               voiceHint={localize(callsDisabled ? "Calls are disabled by the server" : isDeletedPeer ? "Calls unavailable for deleted account" : !callSupported ? "Calls require a secure connection" : isInCall ? "Already in a call" : "Voice call")}
-              videoHint={localize(callsDisabled ? "Calls are disabled by the server" : videoCallsDisabled ? "Video calls are disabled by the server" : isDeletedPeer ? "Calls unavailable for deleted account" : !callSupported ? "Calls require a secure connection" : isInCall ? "Already in a call" : "Video call")} /></div>
-            </div>
+              videoHint={localize(callsDisabled ? "Calls are disabled by the server" : videoCallsDisabled ? "Video calls are disabled by the server" : isDeletedPeer ? "Calls unavailable for deleted account" : !callSupported ? "Calls require a secure connection" : isInCall ? "Already in a call" : "Video call")}
+            />
           </div>
-        </>
+        </div>
       ) : null}
 
       <MessagingToolbar />
@@ -1320,7 +1319,7 @@ export default function ChatWindowPanel({
           <div
             className="absolute left-1/2 z-3 -translate-x-1/2"
             style={{
-              top: "calc(84px + var(--chat-tools-height, 0px))",
+              top: "calc(var(--thread-top) + 12px)",
               // Keep the chip in the DOM at all times so floatingChipRef always
               // has a valid layout position for updateFloatingDayFromScroll.
               visibility: showFloatingLabel && !floatingDay.inlineVisible ? "visible" : "hidden",
@@ -1338,14 +1337,14 @@ export default function ChatWindowPanel({
                   floatingDay,
                 });
               }}
-              className="inline-flex items-center justify-center rounded-full border border-brand-200/60 bg-white/90 px-3 py-1 text-[11px] font-semibold text-brand-700 shadow-xs transition hover:border-brand-300 hover:shadow-md dark:border-brand-500/30 dark:bg-slate-950 dark:text-brand-200"
+              className="ouj-thread-glass inline-flex items-center justify-center rounded-full px-3 py-1 text-[11px] font-semibold"
             >
               <span className="leading-none">{localize(floatingDay.label)}</span>
             </button>
           </div>
         ) : null}
 
-      <div data-testid="conversation-canvas" className="relative isolate flex-1 min-h-0">
+      <div data-testid="conversation-canvas" className="ouj-thread-canvas relative isolate flex-1 min-h-0">
         <ChatWallpaper wallpaperId={user?.chatAppearance?.wallpaperId} />
         {!activeChatId ? (
           <div
@@ -1444,17 +1443,12 @@ export default function ChatWindowPanel({
 
       {showChannelMuteFooter ? (
         <div
-          className="sticky bottom-0 z-30 flex min-h-[68px] shrink-0 items-center justify-center border-t border-slate-300/80 bg-white px-4 py-3 dark:border-brand-500/20 dark:bg-slate-900 sm:px-6 md:static md:mt-auto"
-          style={{
-            paddingBottom: isDesktop
-              ? "0.75rem"
-              : "max(0.75rem, calc(env(safe-area-inset-bottom) + 0.5rem))",
-          }}
+          className="ouj-channel-footer sticky bottom-0 z-30 flex shrink-0 items-center justify-center px-4 sm:px-6 md:static md:mt-auto"
         >
           <button
             type="button"
             onClick={() => onToggleChannelMute?.()}
-            className="inline-flex h-11 items-center rounded-2xl border border-brand-200 bg-white px-6 text-sm font-semibold text-brand-700 transition hover:border-brand-300 hover:bg-brand-50 hover:shadow-[0_0_14px_rgba(102,48,141,0.2)] dark:border-brand-500/30 dark:bg-slate-900 dark:text-brand-200 dark:hover:bg-brand-500/10"
+            className="ouj-thread-glass inline-flex h-11 items-center rounded-full px-6 text-sm font-semibold text-brand-700 dark:text-brand-200"
           >
             {isChannelMuted ? localize("Unmute") : localize("Mute")}
           </button>
@@ -1465,7 +1459,7 @@ export default function ChatWindowPanel({
         <button
           type="button"
           onClick={onJumpToLatest}
-          className="absolute inline-flex h-11 w-11 items-center justify-center rounded-full border border-brand-200 bg-white text-brand-700 shadow-lg transition hover:border-brand-300 dark:border-brand-500/30 dark:bg-slate-950 dark:text-brand-200"
+          className="ouj-thread-glass absolute z-10 inline-flex h-11 w-11 items-center justify-center rounded-full"
           style={{
             bottom: isDesktop
               ? `${jumpButtonBaseBottomPx}px`

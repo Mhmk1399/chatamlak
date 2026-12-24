@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { getTimelineViewport } from "./useChatScroll.js";
 
 export function useFloatingDayChip() {
   const [floatingDay, setFloatingDay] = useState({ key: "", label: "" });
@@ -36,11 +37,11 @@ export function useFloatingDayChip() {
     ) {
       return;
     }
-    const scrollerRect = target.getBoundingClientRect();
     const floatingRect = floatingChipRef.current?.getBoundingClientRect();
+    const headerBottom = floatingRect ? floatingRect.top - 12 : getTimelineViewport(target).top;
     const targetTop = floatingRect
       ? floatingRect.top + Math.max(8, floatingRect.height * 0.18)
-      : scrollerRect.top + 92;
+      : headerBottom + 20;
     const groups = Array.from(target.querySelectorAll("[id^='day-group-']"));
     if (groups.length) {
       let chosen = groups[0];
@@ -51,7 +52,7 @@ export function useFloatingDayChip() {
           chosen = groupNode;
         }
         // Share the slot with the real day separators as they pass the header.
-        if (rect.bottom > scrollerRect.top && rect.top < (floatingRect?.bottom ?? targetTop)) {
+        if (rect.bottom > headerBottom && rect.top < (floatingRect?.bottom ?? targetTop)) {
           inlineVisible = true;
         }
       });

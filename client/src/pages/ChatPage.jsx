@@ -62,7 +62,7 @@ import {
   parseServerDate,
 } from "../utils/chatFormat.js";
 import { useChatEvents } from "../hooks/chat/useChatEvents.js";
-import { useChatScroll } from "../hooks/chat/useChatScroll.js";
+import { getTimelineViewport, useChatScroll } from "../hooks/chat/useChatScroll.js";
 import { useChatCacheStats } from "../hooks/chat/useChatCacheStats.js";
 import { useChatNotifications } from "../hooks/chat/useChatNotifications.js";
 import { useDiscoverSearch } from "../hooks/chat/useDiscoverSearch.js";
@@ -2284,7 +2284,7 @@ export default function ChatPage({
       const scroller = chatScrollRef.current;
       if (scroller) {
         const dividerRect = divider.getBoundingClientRect();
-        const containerRect = scroller.getBoundingClientRect();
+        const containerRect = getTimelineViewport(scroller);
         const top =
           scroller.scrollTop + dividerRect.top - containerRect.top - 12;
         scroller.scrollTo({ top: Math.max(0, top), behavior: "auto" });
@@ -2355,7 +2355,7 @@ export default function ChatPage({
     let anchorId = "";
     let anchorOffset = 0;
     if (scroller) {
-      const top = scroller.getBoundingClientRect().top;
+      const top = getTimelineViewport(scroller).top;
       const nodes = Array.from(scroller.querySelectorAll("[id^='message-']"));
       const first = nodes.find(
         (node) => node.getBoundingClientRect().bottom > top + 1,
@@ -2381,7 +2381,7 @@ export default function ChatPage({
         if (!node) return;
         const offset =
           node.getBoundingClientRect().top -
-          scroller.getBoundingClientRect().top;
+          getTimelineViewport(scroller).top;
         scroller.scrollTop += offset - anchorOffset;
       });
     } finally {
@@ -3187,7 +3187,7 @@ export default function ChatPage({
   const getVisibleChannelMessageIds = useCallback(() => {
     const scroller = chatScrollRef.current;
     if (!scroller) return [];
-    const viewport = scroller.getBoundingClientRect();
+    const viewport = getTimelineViewport(scroller);
     const ids = [];
     messages.forEach((message) => {
       const id = normalizeUuid(message?._serverId || message?.id) || null;

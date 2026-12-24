@@ -42,11 +42,91 @@ a.ouj-icon-button:hover {
   outline-offset: -2px;
 }
 
-/* Keep the header, scroll container and composer on their existing flex axes. */
-.ouj-chat-window .ouj-conversation-header {
-  padding-block: 0.5rem;
+/* Extend the wallpaper and the scrollport behind the floating controls.
+   Equal scroll padding keeps both ends clear without measuring any bubbles. */
+.ouj-chat-window {
+  --thread-header: 72px;
+  --thread-footer-gap: 0.4rem;
+  --thread-top: 0px;
+  --thread-bottom: 0px;
+  background: var(--ouj-chat-canvas);
+  padding-top: var(--thread-safe-top);
+}
+.ouj-chat-window[data-thread] {
+  --thread-top: calc(var(--thread-safe-top) + var(--thread-header) + var(--chat-tools-height, 0px));
+}
+.ouj-chat-window[data-thread-footer="channel"] {
+  --thread-footer-gap: 0.75rem;
+}
+.ouj-chat-window[data-thread-footer] {
+  --thread-bottom: calc(var(--owj-touch-target) + var(--thread-safe-bottom) + var(--thread-footer-gap));
+}
+.ouj-thread-canvas {
+  margin-block: calc(-1 * var(--thread-top)) calc(-1 * var(--thread-bottom));
+}
+.ouj-thread-canvas > .chat-scroll {
+  padding-top: calc(var(--thread-top) + 0.25rem);
+  scroll-padding-block: var(--thread-top) var(--thread-bottom);
+}
+
+/* Only the controls sample the backdrop, never the whole message list. */
+.ouj-thread-glass {
+  background: var(--ouj-surface);
+  color: var(--owj-color-text);
+  box-shadow:
+    inset 0 0 0 1px var(--ouj-glass-border),
+    inset 0 1px 0 rgb(255 255 255 / 13%),
+    var(--owj-shadow-small), var(--ouj-shadow);
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .ouj-thread-glass {
+    background:
+      linear-gradient(160deg, rgb(255 255 255 / 9%), transparent 58%),
+      color-mix(in srgb, var(--ouj-glass) 88%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(145%);
+    backdrop-filter: blur(16px) saturate(145%);
+  }
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .ouj-thread-glass {
+    background: var(--ouj-surface);
+    box-shadow: none;
+    outline: 1px solid var(--owj-color-border);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (hover: hover) {
+  button.ouj-thread-glass:enabled:hover {
+    background-image: linear-gradient(var(--ouj-glass-border), var(--ouj-glass-border));
+    color: var(--ouj-action);
+  }
+}
+.ouj-thread-glass:focus-visible,
+.ouj-conversation-header button:focus-visible {
+  outline: 2px solid var(--ouj-action);
+  outline-offset: 2px;
+}
+.ouj-conversation-header {
+  height: var(--thread-header);
   gap: 0.75rem;
-  box-shadow: var(--owj-shadow-small);
+  pointer-events: none;
+}
+.ouj-conversation-header::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--thread-safe-top)) 0 0;
+  z-index: -1;
+  background: linear-gradient(to bottom, var(--ouj-chat-canvas), color-mix(in srgb, var(--ouj-chat-canvas) 52%, transparent) 65%, transparent);
+}
+.ouj-conversation-header > * {
+  pointer-events: auto;
+}
+.ouj-peer-pill {
+  gap: 0.625rem;
+  padding: 4px;
+  padding-inline-end: 1.125rem;
+  border-radius: 2rem;
 }
 .ouj-conversation-header .ouj-peer-avatar > *,
 .ouj-conversation-header .ouj-peer-avatar > * > :is(img, div, span) {
@@ -55,7 +135,13 @@ a.ouj-icon-button:hover {
 }
 .ouj-conversation-header .ouj-peer-info {
   position: relative;
-  gap: 0.1rem;
+  min-height: var(--owj-touch-target);
+  gap: 1px;
+}
+/* The stretched target includes the status, without forcing a 44px title line. */
+.ouj-chat-window .ouj-conversation-header button.ouj-peer-name {
+  min-block-size: 0;
+  min-inline-size: 0;
 }
 .ouj-peer-name::after {
   content: "";
@@ -102,13 +188,14 @@ a.ouj-icon-button:hover {
 }
 .ouj-conversation-header .ouj-peer-info .text-lg {
   font-size: 1.025rem;
-  line-height: 1.55;
+  line-height: 1.4;
 }
 .ouj-conversation-header .ouj-peer-info p {
-  line-height: 1.55;
+  color: var(--owj-color-text-muted);
+  line-height: 1.4;
 }
 .ouj-conversation-header [role="group"] button {
-  color: var(--owj-color-text-muted);
+  color: var(--owj-color-text);
 }
 .ouj-conversation-header [role="group"] button:hover {
   color: var(--ouj-action);
@@ -127,47 +214,31 @@ a.ouj-icon-button:hover {
   font-size: 0.85rem;
   line-height: 1.6;
 }
-.ouj-chat-window .ouj-composer {
-  background: var(--ouj-chat-canvas);
-  border-top: 0;
-  padding-block: 0.4rem max(0.6rem, env(safe-area-inset-bottom, 0px));
+.ouj-chat-window :is(.ouj-composer, .ouj-channel-footer) {
+  background: linear-gradient(to top, var(--ouj-chat-canvas), transparent var(--thread-bottom));
+  padding-block: var(--thread-footer-gap) var(--thread-safe-bottom);
 }
 .ouj-composer .ouj-compose-row {
   width: 100%;
   max-width: 53rem;
   align-self: center;
-  gap: 0.375rem;
+  gap: 0.5rem;
   position: relative;
-  isolation: isolate;
 }
-.ouj-compose-row:not(.is-recording)::before {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  inset-inline: 0 3.25rem;
-  z-index: -1;
-  background: var(--ouj-surface);
-  border: 1px solid var(--ouj-glass-border);
-  border-radius: 1.45rem;
-  box-shadow: var(--owj-shadow-small);
+.ouj-compose-row:not(.is-recording) {
+  align-items: flex-end;
 }
-.ouj-compose-row:not(.is-recording):focus-within::before {
-  border-color: var(--color-brand-400);
+.ouj-compose-row textarea[name="message"] {
+  border-radius: 1.4rem;
 }
-.ouj-compose-row button[aria-haspopup="menu"] {
+.ouj-compose-row textarea[name="message"]::placeholder {
   color: var(--owj-color-text-muted);
-  border-radius: 50%;
 }
 .ouj-compose-row button[type="submit"] {
   padding: 0;
   width: 44px;
   flex-shrink: 0;
   border-radius: 50%;
-}
-.ouj-compose-row textarea[name="message"] {
-  border-color: transparent;
-  background: transparent;
-  color: var(--owj-color-text);
 }
 .ouj-compose-row.is-recording {
   border-radius: 1.5rem;
@@ -434,7 +505,12 @@ a.ouj-icon-button:hover {
   }
   .ouj-chat-window .ouj-conversation-header {
     gap: 0.4rem;
-    padding-inline: 0.35rem;
+    padding-inline: 0.5rem;
+  }
+  .ouj-peer-pill {
+    flex: 1;
+    gap: 0.4rem;
+    padding-inline-end: 0.6rem;
   }
   .ouj-conversation-header .ouj-peer-info .text-lg {
     font-size: 0.95rem;
@@ -451,11 +527,12 @@ a.ouj-icon-button:hover {
 }
 @media (max-width: 380px) {
   .ouj-chat-window .ouj-conversation-header {
-    gap: 0.125rem;
+    gap: 0.25rem;
+    padding-inline: 0.25rem;
   }
-  .ouj-conversation-header .ouj-peer-avatar > * {
-    width: 38px;
-    height: 38px;
+  .ouj-peer-pill {
+    gap: 0.25rem;
+    padding-inline-end: 0.375rem;
   }
   .ouj-conversation-header .ouj-peer-info p {
     font-size: 0.7rem;

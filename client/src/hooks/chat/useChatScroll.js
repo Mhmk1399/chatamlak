@@ -1,6 +1,17 @@
 import { useCallback, useEffect, useRef } from "react";
 import { isMessageFromOtherUser } from "../../utils/messageOwnership.js";
 
+// The scrollport extends under the floating controls. Use the same clear area
+// as native scrollIntoView for anchors and channel visibility.
+export function getTimelineViewport(scroller) {
+  const rect = scroller.getBoundingClientRect();
+  const style = getComputedStyle(scroller);
+  return {
+    top: rect.top + (parseFloat(style.scrollPaddingTop) || 0),
+    bottom: rect.bottom - (parseFloat(style.scrollPaddingBottom) || 0),
+  };
+}
+
 export function useChatScroll({
   activeChatId,
   canMarkReadInCurrentView,

@@ -280,7 +280,7 @@ html[dir='rtl'] .tracking-wide, html[dir='rtl'] .tracking-widest { letter-spacin
   }
   .dark .ouj-mobile-tabs { border-color: var(--color-slate-800); }
 
-  .ouj-sidebar-header, .ouj-conversation-header, .ouj-mobile-tabs {
+  .ouj-sidebar-header, .ouj-mobile-tabs {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     background-color: var(--ouj-surface);
@@ -291,10 +291,6 @@ html[dir='rtl'] .tracking-wide, html[dir='rtl'] .tracking-widest { letter-spacin
     box-shadow: none;
   }
 
-  .ouj-conversation-header {
-    gap: .25rem;
-    padding-inline: .5rem;
-  }
   .ouj-composer {
     padding-inline: .5rem;
     gap: .5rem;

@@ -46,7 +46,6 @@
 .page :global(.chat-scroll[role="log"]) {
   overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
-  scroll-padding-top: 5.75rem;
   scrollbar-width: thin;
 }
 
@@ -147,9 +146,6 @@
 }
 
 /* Composer controls: gentle lift and consistent focus behavior, no new gestures. */
-.page :global(form:has(textarea[name="message"])) {
-  border-top-color: var(--ouj-chat-stroke);
-}
 .page :global(form:has(textarea[name="message"]) textarea[name="message"]) {
   line-height: 1.55;
   scrollbar-width: thin;
@@ -158,12 +154,6 @@
     border-color 180ms ease,
     box-shadow 180ms ease,
     background-color 180ms ease;
-}
-.page
-  :global(
-    form:has(textarea[name="message"]) textarea[name="message"]:focus-visible
-  ) {
-  box-shadow: none;
 }
 .page :global(form:has(textarea[name="message"]) button[type="submit"]) {
   box-shadow: 0 6px 16px rgba(102, 48, 141, 0.19);
@@ -188,13 +178,11 @@
 }
 
 @media (max-width: 767px) {
-  .page :global(.ouj-sidebar-header),
-  .page :global(.ouj-conversation-header) {
+  .page :global(.ouj-sidebar-header) {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
   .page :global(.chat-scroll[role="log"]) {
-    scroll-padding-top: 5rem;
     scrollbar-width: none;
     scrollbar-color: inherit;
   }

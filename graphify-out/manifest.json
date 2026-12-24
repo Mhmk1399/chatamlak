@@ -155,8 +155,8 @@
     "semantic_hash": ""
   },
   "client/src/components/chat/ChatWindowPanel.jsx": {
-    "mtime": 1798145293.2871268,
-    "ast_hash": "2e2b6f4af6cb5c5da42eebb312dd81e2",
+    "mtime": 1798153095.2343082,
+    "ast_hash": "d9ab0ed2cfaa1b44231b05c35b2e36ac",
     "semantic_hash": ""
   },
   "client/src/components/chat/index.js": {
@@ -180,8 +180,8 @@
     "semantic_hash": ""
   },
   "client/src/components/chat/messages/MessageComposer.jsx": {
-    "mtime": 1798144297.8014395,
-    "ast_hash": "a287a317482685a5b004821923552a17",
+    "mtime": 1798152527.0527654,
+    "ast_hash": "da640581e505ac0a9f3d633d40954984",
     "semantic_hash": ""
   },
   "client/src/components/chat/messages/MessageItem.jsx": {
@@ -215,8 +215,8 @@
     "semantic_hash": ""
   },
   "client/src/components/chat/tools/MessagingToolbar.jsx": {
-    "mtime": 1795867247.6154566,
-    "ast_hash": "6304d0dce12fa0be2bdcd4c4de5123c0",
+    "mtime": 1798153095.2398632,
+    "ast_hash": "44c2b2ff9a819119fec9d7cb8993ea40",
     "semantic_hash": ""
   },
   "client/src/components/chat/tools/PerformancePanel.jsx": {
@@ -465,8 +465,8 @@
     "semantic_hash": ""
   },
   "client/src/hooks/chat/useChatScroll.js": {
-    "mtime": 1793612233.4114978,
-    "ast_hash": "7de1b7e9972fc1d7dd1855c7e78318ad",
+    "mtime": 1798153095.2283714,
+    "ast_hash": "d08238d9ba64c192d131b9091f7e0cb4",
     "semantic_hash": ""
   },
   "client/src/hooks/chat/useDiscoverSearch.js": {
@@ -480,8 +480,8 @@
     "semantic_hash": ""
   },
   "client/src/hooks/chat/useFloatingDayChip.js": {
-    "mtime": 1798145293.278618,
-    "ast_hash": "7552b22341bbbc4144a974c47d504b21",
+    "mtime": 1798153095.2358239,
+    "ast_hash": "1815d1a1ef9509e0de75005bce73d087",
     "semantic_hash": ""
   },
   "client/src/hooks/chat/useFocusedMedia.js": {
@@ -610,8 +610,8 @@
     "semantic_hash": ""
   },
   "client/src/pages/ChatPage.jsx": {
-    "mtime": 1798144194.8671653,
-    "ast_hash": "94bdcf2bf569cc944a5ef0e9164105d8",
+    "mtime": 1798153095.2315829,
+    "ast_hash": "df87d5f19a447210d0d6cd688e05a4d0",
     "semantic_hash": ""
   },
   "client/src/pages/InvitePage.jsx": {
@@ -3365,8 +3365,8 @@
     "semantic_hash": ""
   },
   "client/src/components/chat/media/RecordingButton.jsx": {
-    "mtime": 1798145516.5848925,
-    "ast_hash": "98018ad13bc918ef981a7f9fa26d3785",
+    "mtime": 1798152527.0527654,
+    "ast_hash": "79b42e7e37fe4299506b394d4a1461c1",
     "semantic_hash": ""
   },
   "client/src/components/common/AnchoredMenu.jsx": {
@@ -4677,6 +4677,11 @@
   "client/test/components/admin/AdminPersian.test.jsx": {
     "mtime": 1798148895.5725715,
     "ast_hash": "721039790f585b3d44285f8e70d2c188",
+    "semantic_hash": ""
+  },
+  "client/test/components/chat/ConversationGlass.test.jsx": {
+    "mtime": 1798153095.2413616,
+    "ast_hash": "bed9fa3263392c4dd8217fc8d268cd1b",
     "semantic_hash": ""
   }
 }

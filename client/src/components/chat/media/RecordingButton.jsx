@@ -31,7 +31,7 @@ export default function RecordingButton({ mode, gesture, disabled, busy, onFocus
           lockedPress.current = false; gesture.finish();
         } : gesture.handlers.onClick}
         disabled={disabled || busy} aria-label={label} aria-describedby={helpId} aria-pressed={gesture.active} aria-busy={busy || undefined}
-        className={`inline-flex h-11 w-11 touch-none select-none items-center justify-center rounded-full text-white shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-50 ${gesture.active ? "bg-rose-500 hover:bg-rose-600" : "bg-brand-600 hover:bg-brand-500"}`}>
+        className={`inline-flex h-11 w-11 touch-none select-none items-center justify-center rounded-full shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-50 ${gesture.active ? "bg-rose-500 text-white hover:bg-rose-600" : "ouj-thread-glass"}`}>
         {gesture.locked ? <Send size={23} /> : video ? <Video size={23} /> : <Mic size={23} />}
       </button>
     </Tooltip>

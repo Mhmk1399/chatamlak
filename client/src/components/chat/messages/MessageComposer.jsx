@@ -583,13 +583,7 @@ export function MessageComposer({
         const type = files.every((file) => /^(image|video)\//.test(file.type)) ? "media" : "document";
         onUploadFilesSelected?.(files, type, pendingUploadType === type);
       }}
-      className="ouj-composer sticky bottom-0 z-30 flex shrink-0 flex-col gap-3 border-t border-slate-300/80 bg-white px-4 py-3 dark:border-brand-500/20 dark:bg-slate-900 sm:px-6 md:static md:mt-auto"
-      style={{
-        paddingBottom: isDesktop
-          ? "0.75rem"
-          : "max(0.75rem, calc(env(safe-area-inset-bottom) + 0.5rem))",
-
-      }}
+      className="ouj-composer sticky bottom-0 z-30 flex shrink-0 flex-col gap-3 px-4 sm:px-6 md:static md:mt-auto"
       onSubmit={async (event) => {
         event.preventDefault();
         if (submitting || scheduleDraft || uploadBusy) return;
@@ -979,11 +973,7 @@ export function MessageComposer({
                   setShowUploadMenu((prev) => !prev);
                   restoreComposerFocus();
                 }}
-                className={`inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-transparent bg-transparent transition ${
-                  !uploadBusy
-                    ? "text-brand-700 hover:border-brand-300 hover:bg-brand-100 hover:shadow-[0_0_16px_rgba(102,48,141,0.22)] dark:text-brand-200 dark:hover:border-brand-500/30 dark:hover:bg-brand-500/10"
-                    : "cursor-not-allowed text-slate-400 dark:text-slate-500"
-                }`}
+                className="ouj-thread-glass inline-flex h-11 w-11 items-center justify-center rounded-full disabled:cursor-not-allowed disabled:opacity-50"
                 aria-label={t("Attach file")}
                 aria-haspopup="menu"
                 aria-expanded={Boolean(showUploadMenu && !uploadBusy)}
@@ -1166,7 +1156,7 @@ export function MessageComposer({
                 event.preventDefault();
                 event.currentTarget.form?.requestSubmit();
               }}
-              className={`chat-scroll block w-full min-w-0 resize-none rounded-2xl border border-brand-200 bg-white py-2 text-start text-base text-slate-700 outline-hidden transition focus:border-brand-400 focus:ring-2 focus:ring-brand-300/60 dark:border-brand-500/30 dark:bg-slate-900 dark:text-slate-100 ${locale === "fa" ? "pl-12 pr-4" : "pl-4 pr-12"} ${
+              className={`ouj-thread-glass chat-scroll block w-full min-w-0 resize-none border border-transparent py-2 text-start text-base outline-hidden ${locale === "fa" ? "pl-12 pr-4" : "pl-4 pr-12"} ${
                 composerHasPersian ? "font-fa" : ""
               }`}
               style={{
