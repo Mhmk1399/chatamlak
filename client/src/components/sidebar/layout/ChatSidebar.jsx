@@ -167,6 +167,7 @@ export default function ChatSidebar({
       });
   }, [unfilteredChats, messaging?.preferences, filter]);
 
+  const listHeaderRef = useRef(null);
   const chatsScrollRef = useRef(null);
   const chatsContentRef = useRef(null);
   const scrollPositionsRef = useRef({ chats: 0, calls: 0 });
@@ -230,6 +231,19 @@ export default function ChatSidebar({
       return undefined;
     }
 
+    // The title, permission prompt and folder strip can change height. Keep
+    // both scroll insets in sync without measuring anything on scroll.
+    const header = listHeaderRef.current;
+    const syncHeader = () => {
+      const height = header?.getBoundingClientRect().height;
+      if (!height) return;
+      const style = header.parentElement.style;
+      const inset = `${height}px`;
+      if (style.getPropertyValue("--ouj-list-inset") !== inset) {
+        style.setProperty("--ouj-list-inset", inset);
+      }
+    };
+    syncHeader();
     let frame = 0;
     const measure = () => {
       cancelAnimationFrame(frame);
@@ -240,7 +254,11 @@ export default function ChatSidebar({
 
     let observer;
     if (typeof ResizeObserver !== "undefined") {
-      observer = new ResizeObserver(measure);
+      observer = new ResizeObserver((entries) => {
+        if (entries.some((entry) => entry.target === header)) syncHeader();
+        measure();
+      });
+      if (header) observer.observe(header);
       observer.observe(scroller);
       if (chatsContentRef.current) observer.observe(chatsContentRef.current);
     }
@@ -396,12 +414,13 @@ export default function ChatSidebar({
               ? localize("Calls")
               : localize("Chats")
         }
+        data-searching={(mobileTab === "chats" && (chatsSearchFocused || !!chatsSearchQuery?.trim())) || undefined}
         className={`ouj-chat-sidebar relative isolate h-full min-h-0 min-w-0 w-full shrink-0 flex-col overflow-hidden border-x border-slate-300/80 bg-white dark:border-white/5 dark:bg-slate-900 ${
           mobileTab === "chat" ? "hidden md:flex" : "flex"
         }`}
       >
         {mobileTab !== "settings" && (
-          <div className="relative z-10 shrink-0 bg-white dark:bg-slate-900">
+          <div ref={listHeaderRef} className="ouj-list-header relative z-10 shrink-0">
             <SidebarHeader
               isDark={isDark}
               toggleTheme={toggleTheme}
@@ -464,10 +483,11 @@ export default function ChatSidebar({
               handleLogout={handleLogout}
               onOpenOwnProfile={onOpenOwnProfile}
             />
+            {mobileTab !== "calls" && <ConversationFilters variant="tabs" />}
           </div>
         )}
 
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden overscroll-contain">
+        <div className="ouj-list-body flex min-h-0 flex-1 flex-col overflow-hidden overscroll-contain">
           {mobileTab === "settings" ? (
             <div
               key={`settings-scroll-${scrollEpoch}`}
@@ -529,12 +549,6 @@ export default function ChatSidebar({
             </div>
           ) : (
             <>
-              {mobileTab !== "calls" && (
-                <div className="shrink-0 md:hidden">
-                  <ConversationFilters variant="tabs" />
-                </div>
-              )}
-
               <div
                 key={`chats-scroll-${scrollEpoch}`}
                 ref={chatsScrollRef}
@@ -545,11 +559,11 @@ export default function ChatSidebar({
                 aria-busy={Boolean(
                   mobileTab === "calls" ? loadingCalls : loadingChats,
                 )}
-                className="app-scroll ouj-sidebar-list-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-0 pb-[calc(104px_+_env(safe-area-inset-bottom))] md:pb-4"
+                className="app-scroll ouj-sidebar-list-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain"
                 onScroll={handleChatsScroll}
                 style={{ WebkitOverflowScrolling: "touch" }}
               >
-                <div ref={chatsContentRef} className="min-h-0">
+                <div ref={chatsContentRef} className="ouj-list-content min-h-0">
                   {mobileTab === "calls" ? (
                     <CallsPanel
                       loadingCalls={loadingCalls}

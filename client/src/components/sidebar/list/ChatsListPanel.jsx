@@ -180,7 +180,6 @@ const ChatRow = memo(function ChatRow({
   const seen = Boolean(chat.last_message_read_at) || (isSaved && ownLastMessage);
   const showOwnStatus = ownLastMessage && !isChannelOwner;
   const unreadCount = Math.max(0, Math.floor(Number(chat.unread_count) || 0));
-  const unreadLabel = unreadCount > 999 ? formatCompactCount(unreadCount) : unreadCount;
   const preview = useMemo(
     () => getLastMessagePreview(chat, user),
     [chat, user, locale],
@@ -277,7 +276,7 @@ const ChatRow = memo(function ChatRow({
                 <Tooltip label={name} asChild>
                   <span
                     dir="auto"
-                    className={`min-w-0 truncate text-[14px] leading-5 font-semibold ${titleIsPersian ? "font-fa" : ""} ${isDeletedDm ? "text-slate-500" : ""}`}
+                    className={`min-w-0 truncate text-[15px] leading-5 font-semibold ${titleIsPersian ? "font-fa" : ""} ${isDeletedDm ? "text-slate-500" : ""}`}
                   >
                     {name}
                   </span>
@@ -294,7 +293,7 @@ const ChatRow = memo(function ChatRow({
                 )}
               </div>
 
-              <div className="flex min-w-0 items-center gap-1 text-[13px] leading-[19px] text-slate-500 dark:text-slate-400">
+              <div className="flex min-w-0 items-center gap-1 text-[13px] leading-[19px] text-[var(--owj-color-text-muted)]">
                 {hasLastMessage && (
                   <>
                     {showOwnStatus ? (
@@ -353,7 +352,7 @@ const ChatRow = memo(function ChatRow({
                   className={`inline-flex min-h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] leading-5 font-bold text-white tabular-nums ${chat._muted ? "bg-slate-400 dark:bg-slate-500" : "bg-brand-600"}`}
                   aria-label={localize("{count} unread messages", { count: unreadCount })}
                 >
-                  {unreadLabel}
+                  {formatCompactCount(unreadCount)}
                 </span>
               ) : <span className="h-5" aria-hidden="true" />}
             </div>
@@ -373,7 +372,7 @@ const ChatRow = memo(function ChatRow({
           </button>
         )}
       </div>
-      <div className="ouj-chat-row-separator ms-[77px] me-3 border-b border-slate-200/70 dark:border-slate-800/75" aria-hidden="true" />
+      <div className="ouj-chat-row-separator ms-[77px] me-3 border-b border-[var(--ouj-glass-border)]" aria-hidden="true" />
     </div>
   );
 });

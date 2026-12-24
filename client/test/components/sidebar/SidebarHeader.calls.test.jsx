@@ -1,6 +1,8 @@
 import { describe, test, expect, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page } from "vitest/browser";
+import "../../../src/index.css";
+import "../../../src/pages/conversation.css";
 import SidebarHeader from "../../../src/components/sidebar/header/SidebarHeader.jsx";
 
 const BASE_PROPS = {
@@ -30,17 +32,21 @@ const BASE_PROPS = {
 };
 
 describe("SidebarHeader in calls mode", () => {
-  test("uses the content-driven sidebar header instead of the conversation 72px header", async () => {
+  test("keeps the calls header compact and allows it to grow with larger text", async () => {
     render(<SidebarHeader {...BASE_PROPS} />);
 
     const title = page.getByRole("heading", { name: "Calls" });
     await expect.element(title).toBeVisible();
 
-    const header = title.element().closest(".border-b");
-    expect(header).not.toBeNull();
-    expect(header.classList.contains("h-[72px]")).toBe(false);
-    expect(header.classList.contains("shrink-0")).toBe(true);
-    expect(header.classList.contains("py-2")).toBe(true);
+    const header = page.getByRole("banner");
+    await expect.element(header).toBeVisible();
+    const height = () => header.element().getBoundingClientRect().height;
+    expect(height()).toBeGreaterThanOrEqual(44);
+    expect(height()).toBeLessThan(72);
+
+    title.element().style.fontSize = "4rem";
+    expect(height()).toBeGreaterThanOrEqual(title.element().getBoundingClientRect().height);
+    expect(height()).toBeGreaterThan(72);
   });
 
   test("disables New call button when isInCall is true", async () => {

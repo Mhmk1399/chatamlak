@@ -178,10 +178,6 @@
 }
 
 @media (max-width: 767px) {
-  .page :global(.ouj-sidebar-header) {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
   .page :global(.chat-scroll[role="log"]) {
     scrollbar-width: none;
     scrollbar-color: inherit;
@@ -206,7 +202,7 @@
 .page :global(.ouj-chat-sidebar) {
   -webkit-tap-highlight-color: transparent;
 }
-.page :global(.ouj-chat-sidebar input:focus-visible),
+.page :global(.ouj-chat-sidebar input:not(.ouj-sidebar-search-input):focus-visible),
 .page :global(.ouj-chat-sidebar button:focus-visible) {
   outline: 2px solid var(--ouj-chat-focus);
   outline-offset: 2px;

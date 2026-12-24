@@ -122,7 +122,7 @@ export default function ConversationFilters({ variant = "tabs", onSelect }) {
       className={`ouj-folder-filters ouj-sidebar-filter-scroll ${
         isRail
           ? "ouj-folder-filters-rail flex min-h-0 w-full flex-1 flex-col items-center gap-1 overflow-x-hidden overflow-y-auto py-1"
-          : "ouj-folder-filters-tabs relative flex w-full items-stretch gap-0.5 overflow-x-auto overflow-y-hidden border-b border-slate-200 px-2 dark:border-slate-800"
+          : "ouj-floating-glass ouj-folder-filters-tabs relative flex w-full items-stretch overflow-x-auto overflow-y-hidden rounded-full"
       }`}
     >
       {choices.map(([value, label, Icon]) => {
@@ -144,7 +144,7 @@ export default function ConversationFilters({ variant = "tabs", onSelect }) {
             className={`${choiceBase} ${
               isRail
                 ? "flex min-h-[61px] w-full flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-center text-[10px] font-medium leading-tight"
-                : "flex min-h-[46px] items-center justify-center gap-1.5 whitespace-nowrap rounded-t-lg px-3.5 py-2 text-[13px] font-semibold"
+                : "flex items-center justify-center whitespace-nowrap rounded-full text-[13px] font-semibold"
             } ${
               active
                 ? isRail
@@ -190,14 +190,6 @@ export default function ConversationFilters({ variant = "tabs", onSelect }) {
               </span>
             )}
 
-            {!isRail && (
-              <span
-                aria-hidden="true"
-                className={`pointer-events-none absolute inset-x-3 bottom-0 h-[3px] origin-center rounded-full bg-brand-500 transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none ${
-                  active ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0"
-                }`}
-              />
-            )}
             {isRail && count > 0 && (
               <span className="sr-only">
                 {t("{count} unread messages", { count })}

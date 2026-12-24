@@ -28,12 +28,13 @@ for (const [width, locale] of [[320, "en"], [390, "fa"]]) {
     document.documentElement.classList.toggle("dark", locale === "fa");
     const onDismiss = vi.fn();
     const context = { filter: "all", chats, preferences: [], setFilter: vi.fn() };
-    const screen = (show) => (
+    const screen = (show, query = "") => (
       <div className={styles.page} style={{ position: "fixed", inset: 0 }}>
         <MessagingContext.Provider value={context}>
           <ChatSidebar user={user} mobileTab="chats" isConnected visibleChats={chats}
+            chatsSearchQuery={query} chatsSearchFocused={Boolean(query)}
             toggleTheme={vi.fn()} permissionsPrompt={{ mode: "microphone", show, microphone: { show }, onDismiss }} />
-          <MobileTabMenu mobileTab="chats" />
+          <MobileTabMenu mobileTab="chats" hidden={Boolean(query)} />
         </MessagingContext.Provider>
       </div>
     );
@@ -49,7 +50,8 @@ for (const [width, locale] of [[320, "en"], [390, "fa"]]) {
     await expect.element(folders).toBeVisible();
     await expect.element(dock).toBeVisible();
     expect(box(list).top).toBeLessThan(box(search).top);
-    expect(box(list).bottom).toBeGreaterThan(box(dock).bottom);
+    const chatTab = dock.getByRole("button", { name: t("Chats") });
+    expect(box(list).bottom).toBeGreaterThan(box(chatTab).bottom);
     expect(box(first).top).toBeGreaterThanOrEqual(box(folders).bottom);
     const before = box(first).top;
     await page.getByRole("button", { name: t("Dismiss") }).click();
@@ -63,5 +65,14 @@ for (const [width, locale] of [[320, "en"], [390, "fa"]]) {
     scroll.scrollTop = scroll.scrollHeight;
     expect(box(search).top).toBe(searchTop);
     expect(box(last).bottom).toBeLessThanOrEqual(box(dock).top);
+
+    await page.viewport(width, 365);
+    await view.rerender(screen(false, "Colleague 0"));
+    const heading = page.getByRole("heading", { name: t("Chats"), exact: true });
+    await expect.element(heading).toBeVisible();
+    await expect.element(first).toBeVisible();
+    expect(box(heading).top).toBeGreaterThanOrEqual(box(folders).bottom);
+    expect(box(heading).bottom).toBeLessThanOrEqual(box(first).top);
+    expect(box(first).bottom).toBeLessThanOrEqual(window.innerHeight);
   });
 }

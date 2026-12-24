@@ -340,8 +340,8 @@
     "semantic_hash": ""
   },
   "client/src/components/navigation/MobileTabMenu.jsx": {
-    "mtime": 1795952634.041513,
-    "ast_hash": "01f7afe469fb9fd01975f117f2dd0318",
+    "mtime": 1798153671.9080558,
+    "ast_hash": "3142161d14f8f52190b4f84e3156e59c",
     "semantic_hash": ""
   },
   "client/src/components/pwa/InstallBar.jsx": {
@@ -415,8 +415,8 @@
     "semantic_hash": ""
   },
   "client/src/components/sidebar/header/SidebarHeader.jsx": {
-    "mtime": 1794210066.8190863,
-    "ast_hash": "54225e448dce66f121199f286f66661b",
+    "mtime": 1798154202.6694436,
+    "ast_hash": "68d391048346e70852b9db3f5357b47b",
     "semantic_hash": ""
   },
   "client/src/components/sidebar/header/UserMenuButton.jsx": {
@@ -430,13 +430,13 @@
     "semantic_hash": ""
   },
   "client/src/components/sidebar/layout/ChatSidebar.jsx": {
-    "mtime": 1797080023.7866364,
-    "ast_hash": "db7b823264dcb69ca5c5471d655c5da8",
+    "mtime": 1798154092.8259711,
+    "ast_hash": "85395b7c2e84d247f144d52e6bedac1e",
     "semantic_hash": ""
   },
   "client/src/components/sidebar/list/ChatsListPanel.jsx": {
-    "mtime": 1793798005.8843994,
-    "ast_hash": "9444a1c6cd418006ee13e9c35b0f9014",
+    "mtime": 1798154202.668276,
+    "ast_hash": "f2c5e9425b60359161ea7008e7292e23",
     "semantic_hash": ""
   },
   "client/src/hooks/chat/useActiveChatState.js": {
@@ -985,8 +985,8 @@
     "semantic_hash": ""
   },
   "client/test/components/sidebar/SidebarHeader.calls.test.jsx": {
-    "mtime": 1795602491.0558758,
-    "ast_hash": "85e4c5221b4ab050e0d23c4e62cc8696",
+    "mtime": 1798154338.1279738,
+    "ast_hash": "aee38b9da300d79690dc3aaef4c64386",
     "semantic_hash": ""
   },
   "client/test/components/sidebar/SidebarHeader.permissions.test.jsx": {
@@ -3620,8 +3620,8 @@
     "semantic_hash": ""
   },
   "client/src/components/sidebar/navigation/ConversationFilters.jsx": {
-    "mtime": 1793786006.4090936,
-    "ast_hash": "05bc962ff89c072e4df8998582d0e1e5",
+    "mtime": 1798153632.887496,
+    "ast_hash": "7f28d15185a818416095eb2b34774127",
     "semantic_hash": ""
   },
   "client/test/components/chat/ChatHeaderActions.test.jsx": {
@@ -4682,6 +4682,11 @@
   "client/test/components/chat/ConversationGlass.test.jsx": {
     "mtime": 1798153095.2413616,
     "ast_hash": "bed9fa3263392c4dd8217fc8d268cd1b",
+    "semantic_hash": ""
+  },
+  "client/test/components/sidebar/ChatListGlass.test.jsx": {
+    "mtime": 1798154037.9694314,
+    "ast_hash": "1a86bde3332e856a85efeda2af8f52aa",
     "semantic_hash": ""
   }
 }

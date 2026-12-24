@@ -12,6 +12,7 @@ import {
   AlertCircle,
   Bell,
   Chat,
+  ChevronLeft,
   Close,
   LoaderCircle,
   Megaphone,
@@ -195,24 +196,11 @@ export default function SidebarHeader({
 
   return (
     <header
-      className={`ouj-glass ouj-sidebar-header relative shrink-0 border-b border-slate-200 bg-white px-3 dark:border-slate-800 dark:bg-slate-900 ${
-        isCallsMode ? "py-2" : "pt-2 pb-2.5"
-      }`}
+      className="ouj-sidebar-header flex flex-col gap-2"
+      data-compact-search={(isSearchMode && !connectionStatus) || undefined}
     >
-      {isChatsTab && (
-        <div className="ouj-sidebar-brand-row mb-1.5 flex min-h-10 items-center justify-between gap-2 px-1">
-          <div className="min-w-0 flex-1">
-            <BrandIdentity compact />
-          </div>
-          <div className="flex shrink-0 items-center gap-1">
-            <ThemeSwitcher isDark={isDark} onToggle={toggleTheme} />
-            <LanguageSwitcher compact />
-          </div>
-        </div>
-      )}
-
-      <div className="flex min-h-11 w-full items-center justify-between gap-1.5">
-        <div className="flex min-w-0 flex-1 items-center gap-1.5">
+      <div className="ouj-list-actions flex w-full items-center gap-2">
+        <div className="ouj-floating-glass ouj-list-identity flex min-w-0 flex-1 items-center rounded-full">
           {isSearchMode || editMode ? (
             <button
               type="button"
@@ -222,7 +210,11 @@ export default function SidebarHeader({
                 isSearchMode ? "Close search" : "Exit edit mode",
               )}
             >
-              <Close size={20} aria-hidden="true" />
+              {isSearchMode ? (
+                <ChevronLeft size={22} aria-hidden="true" />
+              ) : (
+                <Close size={20} aria-hidden="true" />
+              )}
             </button>
           ) : (
             <>
@@ -261,8 +253,8 @@ export default function SidebarHeader({
             </>
           )}
 
-          <div className="min-w-0 flex-1 ps-0.5">
-            <h2 className="min-w-0 truncate text-[17px] font-bold leading-6 text-slate-900 dark:text-slate-100">
+          <div className="ouj-list-heading relative min-w-0 flex-1">
+            <h2 className="min-w-0 truncate text-lg font-bold leading-6">
               {!editMode && !isSearchMode && chatsScrollable ? (
                 <button
                   type="button"
@@ -295,13 +287,21 @@ export default function SidebarHeader({
                   className="animate-spin text-brand-500"
                   aria-hidden="true"
                 />
-                {connectionStatus}
+                <span className="truncate">{connectionStatus}</span>
               </p>
+            ) : isChatsTab && !editMode && !isSearchMode ? (
+              <BrandIdentity compact />
             ) : null}
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center justify-end gap-1">
+        {isChatsTab && (
+          <div className="ouj-floating-glass ouj-list-utilities flex shrink-0 items-center rounded-full">
+            <ThemeSwitcher isDark={isDark} onToggle={toggleTheme} />
+            <LanguageSwitcher compact />
+          </div>
+        )}
+        <div className="flex shrink-0 items-center justify-end empty:hidden">
           {editMode ? (
             <button
               type="button"
@@ -313,14 +313,12 @@ export default function SidebarHeader({
             >
               <Trash size={19} aria-hidden="true" />
             </button>
-          ) : isSearchMode ? (
-            <span className="inline-block h-10 w-10" aria-hidden="true" />
-          ) : isCallsMode ? (
+          ) : isSearchMode ? null : isCallsMode ? (
             <button
               type="button"
               onClick={onNewCall}
               disabled={Boolean(isInCall || callsDisabled)}
-              className={`${iconButton} disabled:cursor-not-allowed disabled:opacity-40`}
+              className={`${iconButton} ouj-list-create disabled:cursor-not-allowed disabled:opacity-40`}
               title={
                 callsDisabled
                   ? localize("Calls are disabled by the server")
@@ -338,7 +336,7 @@ export default function SidebarHeader({
                 ref={createButtonRef}
                 type="button"
                 onClick={() => setShowCreateMenu((previous) => !previous)}
-                className={`${iconButton} text-brand-700 dark:text-brand-200`}
+                className={`${iconButton} ouj-list-create`}
                 aria-label={localize("Create")}
                 aria-haspopup="menu"
                 aria-expanded={showCreateMenu}
@@ -402,64 +400,62 @@ export default function SidebarHeader({
       </div>
 
       {isChatsTab && (
-        <div className="mt-1.5">
-          <div className="ouj-sidebar-search group relative flex h-10 items-center rounded-xl border border-brand-200 bg-white transition-[background-color,border-color,box-shadow] duration-150 hover:border-brand-300 focus-within:border-brand-400 focus-within:bg-white/80 focus-within:ring-2 focus-within:ring-brand-300/60 dark:border-brand-500/30 dark:bg-slate-900 dark:hover:border-brand-500/50 dark:focus-within:border-brand-500 dark:focus-within:bg-slate-950 motion-reduce:transition-none">
-            <label
-              htmlFor={searchId}
-              className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-brand-600 group-focus-within:text-brand-700 dark:text-brand-300 dark:group-focus-within:text-brand-200"
+        <div className="ouj-floating-glass ouj-sidebar-search group relative flex items-center rounded-full">
+          <label
+            htmlFor={searchId}
+            className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-brand-600 group-focus-within:text-brand-700 dark:text-brand-300 dark:group-focus-within:text-brand-200"
+          >
+            <Search size={18} aria-hidden="true" />
+          </label>
+          <input
+            id={searchId}
+            ref={searchInputRef}
+            type="search"
+            autoComplete="off"
+            value={query}
+            onChange={(event) => onChatsSearchChange?.(event.target.value)}
+            onFocus={onChatsSearchFocus}
+            onBlur={(event) => {
+              // Clicking or tabbing into results must not unmount them before
+              // the result button receives its click/keyboard action.
+              if (
+                isSearchMode &&
+                event.relatedTarget?.closest?.(".ouj-chats-list")
+              )
+                return;
+              onChatsSearchBlur?.(event);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                event.preventDefault();
+                closeSearch();
+              }
+            }}
+            placeholder={localize("Search")}
+            aria-label={localize("Search")}
+            dir="auto"
+            className={`ouj-sidebar-search-input h-full w-full min-w-0 rounded-full bg-transparent ps-11 pe-11 text-base outline-none ${hasPersian(query) ? "font-fa" : ""}`}
+            style={{ unicodeBidi: "plaintext" }}
+          />
+          {hasSearchText && (
+            <button
+              type="button"
+              onPointerDown={(event) => event.preventDefault()}
+              onClick={() => {
+                onChatsSearchChange?.("");
+                searchInputRef.current?.focus({ preventScroll: true });
+              }}
+              className="absolute end-1 inline-flex h-8 w-8 items-center justify-center rounded-full text-slate-500 outline-none transition-colors hover:bg-brand-50 hover:text-brand-700 focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-slate-400 dark:hover:bg-brand-500/10 dark:hover:text-brand-200"
+              aria-label={localize("Clear search")}
             >
-              <Search size={18} aria-hidden="true" />
-            </label>
-            <input
-              id={searchId}
-              ref={searchInputRef}
-              type="search"
-              autoComplete="off"
-              value={query}
-              onChange={(event) => onChatsSearchChange?.(event.target.value)}
-              onFocus={onChatsSearchFocus}
-              onBlur={(event) => {
-                // Clicking or tabbing into results must not unmount them before
-                // the result button receives its click/keyboard action.
-                if (
-                  isSearchMode &&
-                  event.relatedTarget?.closest?.(".ouj-chats-list")
-                )
-                  return;
-                onChatsSearchBlur?.(event);
-              }}
-              onKeyDown={(event) => {
-                if (event.key === "Escape") {
-                  event.preventDefault();
-                  closeSearch();
-                }
-              }}
-              placeholder={localize("Search")}
-              aria-label={localize("Search")}
-              dir="auto"
-              className={`ouj-sidebar-search-input h-full w-full min-w-0 rounded-xl bg-transparent ps-10 pe-10 text-base text-slate-800 outline-none placeholder:text-slate-400 dark:text-slate-100 dark:placeholder:text-slate-500 ${hasPersian(query) ? "font-fa" : ""}`}
-              style={{ unicodeBidi: "plaintext" }}
-            />
-            {hasSearchText && (
-              <button
-                type="button"
-                onPointerDown={(event) => event.preventDefault()}
-                onClick={() => {
-                  onChatsSearchChange?.("");
-                  searchInputRef.current?.focus({ preventScroll: true });
-                }}
-                className="absolute end-1 inline-flex h-8 w-8 items-center justify-center rounded-full text-slate-500 outline-none transition-colors hover:bg-brand-50 hover:text-brand-700 focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-slate-400 dark:hover:bg-brand-500/10 dark:hover:text-brand-200"
-                aria-label={localize("Clear search")}
-              >
-                <Close size={16} aria-hidden="true" />
-              </button>
-            )}
-          </div>
+              <Close size={16} aria-hidden="true" />
+            </button>
+          )}
         </div>
       )}
 
       {showPermissionNotice && (
-        <div className="mt-2.5 flex min-h-11 items-center gap-1 rounded-xl border border-brand-200/80 bg-brand-50/70 p-1.5 dark:border-brand-500/30 dark:bg-brand-500/10">
+        <div className="ouj-floating-glass ouj-list-notice flex items-center gap-1 rounded-full px-1">
           <button
             type="button"
             onClick={activePermission.onRequest}
@@ -485,7 +481,7 @@ export default function SidebarHeader({
       )}
 
       {showInsecureBanner && (
-        <div className="mt-2.5 flex min-h-11 items-center gap-2 rounded-xl border border-rose-200/80 bg-rose-50/70 px-2.5 py-1.5 dark:border-rose-500/30 dark:bg-rose-900/40">
+        <div className="ouj-floating-glass flex min-h-11 items-center gap-2 rounded-3xl border border-rose-300 ps-3 pe-1">
           <AlertCircle
             size={17}
             className="shrink-0 text-rose-600 dark:text-rose-300"
