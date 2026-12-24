@@ -43,6 +43,7 @@ export function createWebSocketGateway({
   sseHub,
   redisClient,
   callManager,
+  callsPaused = false,
   getSessionFromToken,
   onUserConnected,
   onUserDisconnected,
@@ -402,6 +403,10 @@ export function createWebSocketGateway({
             };
             const validData = data === undefined || data === null
               || (typeof data === "object" && !Array.isArray(data));
+            if (callsPaused) {
+              sendCallError("Calls are disabled on this server");
+              return;
+            }
             if (!callManager || !currentSession?.username) {
               sendCallError("Authentication required.");
               return;

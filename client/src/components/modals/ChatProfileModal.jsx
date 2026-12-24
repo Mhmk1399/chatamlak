@@ -4,6 +4,8 @@ import { createPortal } from "react-dom";
 import ContextMenuSurface from "../context-menu/ContextMenuSurface.jsx";
 import {
   Bookmark,
+  ChevronLeft,
+  ImageIcon,
   Chat,
   Check,
   Close,
@@ -53,6 +55,8 @@ export default function ChatProfileModal({
   onClose,
   onOpenChat,
   onStartVoiceCall,
+  onSharedMedia,
+  callsPaused = false,
   onStartVideoCall,
   callsDisabled = false,
   videoCallsDisabled = false,
@@ -312,7 +316,7 @@ export default function ChatProfileModal({
         : targetUser?.color || "#66308d";
   const initials = getAvatarInitials(profileName);
   const isDeletedTarget = Boolean(targetUser?.isDeleted || !targetUser?.username);
-  const callSupported = isCallSupported();
+  const callSupported = callsPaused || isCallSupported();
   const isCallDisabled = isDeletedTarget || !callSupported || isInCall;
   const isVoiceCallDisabled = isCallDisabled || callsDisabled;
   const isVideoCallDisabled = isCallDisabled || callsDisabled || videoCallsDisabled;
@@ -377,7 +381,7 @@ export default function ChatProfileModal({
         role="dialog"
         aria-modal="true"
         aria-label={profileName}
-        className="app-scroll max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-3xl border border-brand-100/70 bg-white p-5 shadow-xl dark:border-brand-500/30 dark:bg-slate-950"
+        className="ouj-peer-profile app-scroll max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-3xl border border-brand-100/70 bg-white p-5 shadow-xl dark:border-brand-500/30 dark:bg-slate-950"
       >        <div className="mb-3 flex items-center justify-between">
           {!isReadOnly && (isGroup || isChannel) && isOwner && onEditGroup ? (
             <button
@@ -585,7 +589,7 @@ export default function ChatProfileModal({
                 )}
               </div>
               <p className="mt-1 text-xs font-semibold">
-                {muted ? localize("Unmute") : localize("Mute")}
+                {muted ? localize("Unmute chat") : localize("Mute chat")}
               </p>
             </button>
             {isGroup || isChannel ? (
@@ -603,6 +607,12 @@ export default function ChatProfileModal({
           </div>
         ) : null}
 
+        {onSharedMedia && !isReadOnly && !isSelfProfile && (
+          <button type="button" className="ouj-shared-media-link" onClick={onSharedMedia}>
+            <ImageIcon size={21} /><span>{localize("Shared media and files")}</span>
+            <ChevronLeft size={18} className="ms-auto ltr:rotate-180" />
+          </button>
+        )}
         {!isReadOnly && (isGroup || isChannel) && canViewInvite ? (
           <div className="mt-4 rounded-2xl border border-brand-200 p-3 dark:border-brand-500/30">
             <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">{localize("Invite link")}</p>

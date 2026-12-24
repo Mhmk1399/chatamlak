@@ -12,6 +12,7 @@ import { createMongoMaintenance } from "./mongoMaintenance.js";
 import { createAppearanceRepository } from "./mongoAppearance.js";
 import { createSupportRepository } from "./mongoSupport.js";
 import { createPlatformIdentityRepository } from "./platformIdentityRepository.js";
+import { PLATFORM_IDENTITY_LINK_COLLECTION } from "./platformIdentitySchema.js";
 import {
   isStoredSessionToken,
   sessionDeviceId,
@@ -547,7 +548,20 @@ export function createMongoRepository({ db, client, encryption = storageEncrypti
   Object.assign(R, createAdminRepository(s, R));
   R.messagingDb = createMessagingRepository(s, R, encryption, visibleFilter, getSetting);
   Object.assign(R, createPlatformIdentityRepository(s));
-  R.provisionNativeWebUser = async ({ webUserId } = {}) => {
+  // Two bounded, indexed reads per directory page. Never create identities while browsing.
+  R.staffLinks = async ({ ids, usernames }) => {
+    const projection = { id: 1, username: 1, nickname: 1, color: 1, avatar_url: 1, banned: 1 };
+    const users = usernames ? await s.many("users", { username: { $in: usernames } }, { projection }) : [];
+    const links = await s.many(PLATFORM_IDENTITY_LINK_COLLECTION, {
+      provider: "owj-web",
+      ...(ids ? { web_user_id: { $in: ids } } : { chat_user_id: { $in: users.map(user => user.id) } }),
+    }, { projection: { web_user_id: 1, chat_user_id: 1, status: 1 } });
+    const byId = new Map((ids && links.length
+      ? await s.many("users", { id: { $in: links.map(link => link.chat_user_id) } }, { projection })
+      : users).map(user => [user.id, user]));
+    return links.map(link => ({ ...link, user: byId.get(link.chat_user_id) }));
+  };
+  R.provisionNativeWebUser = async ({ webUserId, nickname = null } = {}) => {
     const subject = String(webUserId || "").trim();
     if (!/^[0-9a-f]{24}$/.test(subject)) {
       throw Object.assign(new Error("The Web identity subject is invalid."), {
@@ -570,6 +584,10 @@ export function createMongoRepository({ db, client, encryption = storageEncrypti
           status: 403,
         });
       }
+      if (nickname && !user.nickname) {
+        await s.update("users", { id: user.id, nickname: { $in: [null, ""] } }, { nickname });
+        user.nickname = nickname;
+      }
       return { user, link: existing, created: false };
     }
 
@@ -587,7 +605,7 @@ export function createMongoRepository({ db, client, encryption = storageEncrypti
           username = `w${hash.slice(offset, offset + 15)}`;
           if (await R.findUserByUsername(username)) continue;
           try {
-            userId = await R.createUser(username, "!web-federated!", null, null, null, {
+            userId = await R.createUser(username, "!web-federated!", nickname, null, null, {
               role: "user",
               status: "online",
             });

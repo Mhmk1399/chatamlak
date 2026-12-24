@@ -7,6 +7,21 @@ const ok = (body, status = 200) => new Response(JSON.stringify(body), {
 });
 
 describe("native Web identity client", () => {
+  it.each(["", "/"])("uses the trusted Web endpoint with suffix %s and rejects unexpected roles", async suffix => {
+    const input = { subject: "b".repeat(24), authorizationEstablishedAt: new Date().toISOString(), query: "test" };
+    const payload = { version: 1, users: [{ id: "c".repeat(24), role: "admin", name: "Team" }], nextCursor: null };
+    const fetchImpl = vi.fn(async () => ok(payload));
+    const client = createNativeWebIdentityClient({
+      exchangeUrl: "https://web.example.test/api/internal/v1/chat/exchange",
+      statusUrl: "https://web.example.test/api/internal/v1/chat/identity/status" + suffix,
+      serviceToken: "x".repeat(32), fetchImpl,
+    });
+    expect((await client.directory(input)).users).toEqual(payload.users);
+    expect(fetchImpl).toHaveBeenCalledWith("https://web.example.test/api/internal/v1/chat/directory",
+      expect.objectContaining({ method: "POST", cache: "no-store", redirect: "error" }));
+    payload.users[0].role = "agency";
+    await expect(client.directory(input)).rejects.toMatchObject({ code: "WEB_IDENTITY_RESPONSE_INVALID" });
+  });
   it("exchanges a one-time PKCE code without leaking the service token into the body", async () => {
     const fetchImpl = vi.fn(async () => ok({
       version: 1,

@@ -1,6 +1,6 @@
 # Ouj Melk Chat Features
 
-**Ouj Melk Chat / گفتگوی اوج ملک** is the dedicated messenger for **اوج ملک** at `oujamlak.ir`. It includes conversation organization, message search, polls, topics, group controls, and group calls. Open the selected conversation's **three-dot menu → Chat tools** to reach its panels; global **Chat tools** is also available in the account menu. Some panels appear only after selecting a conversation or when your role permits the action.
+**Ouj Melk Chat / گفتگوی اوج ملک** is the dedicated messenger for **اوج ملک** at `oujamlak.ir`. It includes conversation organization, message search, polls, topics, and group controls. Voice and video calls are temporarily inactive. Open the selected conversation's **three-dot menu → Chat tools** to reach its panels; global **Chat tools** is also available in the account menu. Some panels appear only after selecting a conversation or when your role permits the action.
 
 This distribution preserves the applicable open-source license, copyright notices and contributor attribution in the repository's `LICENSE` and README.
 
@@ -30,6 +30,12 @@ Saving uses the authenticated `PUT /api/profile/appearance` endpoint and checks 
 
 Open the **+** menu beside the conversation list to choose **New direct message**, **New group**, or **New channel**. The menu appears beside its button above the surrounding interface, follows the current right-to-left or left-to-right layout, and shifts or opens on the other side when needed to stay within the viewport. Use the arrow keys to move between choices and **Escape** to close it.
 
+In federated mode, opening a new direct conversation, group or channel, or adding members, immediately shows the paginated list of staff authorized by Ouj Web. Search by name and browse further pages to find an eligible person, including someone who has never opened Chat. Starting a direct conversation or adding a group/channel member remains subject to their authorization. In `local_test` mode the people list remains local.
+
+The directory loads 40 accounts per page and verifies up to 200 new members per request. For larger groups, add another batch from the group profile. Install the Web release with the internal `POST /api/internal/v1/chat/directory` route before updating Chat. It uses the existing Chat service credential and the same Web identity service as the status check.
+
+New members with notifications enabled can receive an invitation alert. Files and forwarded messages also trigger notifications. Device preview settings and muted chats apply.
+
 ## Responsive conversation layout
 
 At widths of **768 px and above**, a **76 px** navigation rail sits beside the resizable conversation list. Drag the separator between the list and the conversation to resize it. Your preferred list width is remembered in this browser and constrained by the space available for the conversation.
@@ -46,7 +52,11 @@ The server-to-server contract is `POST /internal/v1/widget/conversations`, authe
 
 Web can navigate to `/chat?chatId=<conversation-uuid>`; Chat handles the deep link after its normal sign-in and authorization checks. Deploy the additive Chat endpoint before depending on it in Web. A missing endpoint or failed service call requires an unavailable state and retry, not a fabricated empty list. Enabling this integration does not itself mark a message as read or prove a push was delivered.
 
-The conversation uses one **72 px** header: mobile Back, avatar/title/status at the start of the current writing direction, then Search, voice/group-call controls and the three-dot menu as available. Video, media, pin/archive, folder assignment, profile, mute, wallpaper, delete and **Chat tools** are reached through that menu according to the conversation and your permissions. Deleting still requires the existing confirmation. Topic and pinned-message strips appear only when relevant content exists, keeping general actions in the header menu.
+The conversation uses one **72 px** header: mobile Back, avatar/title/status at the start of the current writing direction, then Search and the three-dot menu as available. Media, pin/archive, folder assignment, profile, mute, wallpaper, delete and **Chat tools** are reached through that menu according to the conversation and your permissions. Deleting still requires the existing confirmation. Topic and pinned-message strips appear only when relevant content exists, keeping general actions in the header menu.
+
+## Media and attachments
+
+Open the conversation profile or **More → Media** to browse the thumbnail gallery and the conversation's voice/audio and files. From the composer, use the attachment menu for camera, media or document, and use the recording control for voice and video notes. Availability follows your conversation permissions and device capabilities.
 
 ## My listings and daily work report
 
@@ -185,7 +195,7 @@ Check search, skin tones, insertion position and on-screen keyboard layout on th
 
 ## Reactions, pinned messages and mentions
 
-Hold a non-interactive part of a message bubble for about **450 ms** to open its menu, with visual feedback while pressing. Scrolling, swiping, cancelling the gesture or releasing before the threshold cancels the pending hold; links and buttons keep their own actions. Right-click, **Shift+F10** and the **React** button below the message open the same menu.
+Hold a non-interactive part of a message bubble for about **450 ms** to open its menu. Scrolling, swiping or releasing early cancels the hold. Links and buttons keep their own actions. You can also right-click, use **Shift+F10** or select the **React** button that appears when you hover over a message or focus the button with your keyboard.
 
 The reaction row offers these seven reactions: **👍 ❤️ 😂 🎉 😮 😢 👎**. Choose a reaction to add it; choosing your already-selected reaction removes it. Counts update for participants. **Reply**, **Copy**, **Edit**, **Forward**, **Delete** and changing the message's **Topic** follow the existing message permissions.
 
@@ -269,13 +279,9 @@ Under **Group settings**, owners and administrators can configure:
 
 The group owner can promote a member to administrator or remove that role, with confirmation. These are group roles, separate from the server-wide Admin Panel roles. The server enforces the posting restrictions, including when forwarding or dispatching scheduled messages.
 
-## Group voice and video calls
+## Voice and video calls
 
-Open **Group call** in a group conversation. Optionally enable the camera, then choose **Join call**. Allow microphone access and, for video, camera access. During the call, you can mute, toggle an available camera, or leave.
-
-Group calls support **up to six participants** using peer-to-peer WebRTC mesh connections. Audio can continue while the call panel is closed; reopen **Group call** to see its controls. Leaving releases the local microphone/camera streams and peer connections.
-
-Use HTTPS outside localhost. Configure TURN for participants on restrictive or mobile networks; see [Voice and video calls](./Voice-Video-Calls). Mesh calls use more participant upload bandwidth as the room grows. This implementation is for small groups and is not a large-room SFU or a claim of Telegram-scale calling.
+Voice and video calls are temporarily inactive. Choosing a call action shows an explanatory message instead of starting a call. Voice and video messages remain separate composer features.
 
 ## Language and direction
 
@@ -298,7 +304,7 @@ Opening the guide does not request permissions. Microphone and camera checks are
 3. Turn off **Message preview** to hide the message text. The sender or conversation name may still appear on the lock screen.
 4. Open **Set up device permissions** and select **Send test notification**. Check the device's notification center for the result. A successful send alone cannot confirm that you saw it.
 
-Your message-preview preference is preserved. The background worker remembers the selected language for application-owned notification wording, including generic message text and call prompts. Sender names and any permitted message preview retain their received content rather than being translated.
+Notification permission must be granted separately on each device. Muted conversations do not produce Web Push alerts. Your message-preview preference is preserved; when preview is off, message text is hidden. The background worker remembers the selected language for application-owned notification wording, including generic message text. Sender names and any permitted message preview retain their received content rather than being translated.
 
 ### Background delivery and platform support
 
@@ -306,7 +312,7 @@ Web Push can reach the service worker while the app interface is closed. It requ
 
 When Chat has focus, a short banner appears inside the app and each accepted message push requests one system notification. The device controls sound and how alerts appear. Select the notification to open the conversation. See [WebKit's visible-push requirements](https://webkit.org/blog/16535/).
 
-SSE avoids creating a duplicate notification when Web Push is registered. Activity on another device does not suppress pushes to this device. A call-end or dismissal push replaces the incoming-call notice with a quiet **Call ended** notification.
+SSE avoids creating a duplicate notification when Web Push is registered. Activity on another device does not suppress pushes to this device.
 
 If just one conversation is quiet, check whether you muted it. If even the test is missing, check notification access for the site and the browser or installed app in system settings. Restore any blocked permission there, check Focus or Do Not Disturb, then reopen Chat and repeat the test.
 

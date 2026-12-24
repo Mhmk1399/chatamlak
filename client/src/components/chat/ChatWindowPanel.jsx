@@ -131,6 +131,7 @@ export default function ChatWindowPanel({
   copyToastVisible = false,
   registerMessageRef = null,
   onStartVoiceCall,
+  callsPaused = false,
   onStartVideoCall,
   callsDisabled = false,
   videoCallsDisabled = false,
@@ -159,7 +160,7 @@ export default function ChatWindowPanel({
     "#66308d";
   const activePeerInitials = getAvatarInitials(activeFallbackTitle || "S");
   const isDeletedPeer = Boolean(activeHeaderPeer?.isDeleted || !activeHeaderPeer?.username);
-  const callSupported = isCallSupported();
+  const callSupported = callsPaused || isCallSupported();
   const isCallDisabled = isDeletedPeer || !callSupported || isInCall;
   const isVoiceCallDisabled = isCallDisabled || callsDisabled;
   const isVideoCallDisabled = isCallDisabled || callsDisabled || videoCallsDisabled;
@@ -922,7 +923,7 @@ export default function ChatWindowPanel({
   }, []);
 
   const renderMessageItem = (msg, options = {}) => (
-    <>
+    <div className="ouj-message-row">
     <MessageItem
       msg={msg}
       isOffline={isOffline}
@@ -1029,7 +1030,7 @@ export default function ChatWindowPanel({
       }}
     />
     <MessageEngagement message={msg} onOpenContextMenu={onOpenContextMenu} isOffline={isOffline || sseConnected === false} />
-    </>
+    </div>
   );
 
   return (
@@ -1061,12 +1062,12 @@ export default function ChatWindowPanel({
                 className="inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-500 hover:bg-brand-50 dark:text-slate-300 md:hidden"
                 aria-label={localize("Back to chats")}
               >
-                <ArrowLeft size={18} />
+                <ArrowLeft size={20} className="rtl:rotate-180" />
               </button>
             </div>
             <ContextMenuSurface
               as="div"
-              className="order-2 flex min-w-0 flex-1 flex-col items-start justify-center gap-1"
+              className="ouj-peer-info order-2 flex min-w-0 flex-1 flex-col items-start justify-center gap-1"
               contextMenu={headerPrimaryContextMenu}
             >
               <>
@@ -1087,7 +1088,7 @@ export default function ChatWindowPanel({
                     <button
                       type="button"
                       onClick={onOpenHeaderProfile}
-                      className="inline-flex min-w-0 max-w-full items-center gap-0.5 text-start text-lg font-semibold transition hover:text-brand-600 dark:hover:text-brand-300"
+                      className="ouj-peer-name inline-flex min-w-0 max-w-full items-center gap-0.5 text-start text-lg font-semibold transition hover:text-brand-600 dark:hover:text-brand-300"
                       dir="ltr"
                     >
                       <span
@@ -1181,7 +1182,7 @@ export default function ChatWindowPanel({
                 ) : null}
               </>
             </ContextMenuSurface>
-            <div className="order-1 shrink-0">
+            <div className="ouj-peer-avatar order-1 shrink-0">
             {headerAvatarIcon ? (
               <ContextMenuSurface
                 as="div"
@@ -1322,8 +1323,8 @@ export default function ChatWindowPanel({
               top: "calc(84px + var(--chat-tools-height, 0px))",
               // Keep the chip in the DOM at all times so floatingChipRef always
               // has a valid layout position for updateFloatingDayFromScroll.
-              visibility: showFloatingLabel ? "visible" : "hidden",
-              pointerEvents: showFloatingLabel ? "auto" : "none",
+              visibility: showFloatingLabel && !floatingDay.inlineVisible ? "visible" : "hidden",
+              pointerEvents: showFloatingLabel && !floatingDay.inlineVisible ? "auto" : "none",
             }}
           >
             <button

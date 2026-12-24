@@ -14,6 +14,8 @@ import {
 import { t as localize, useLocale as useAppLocale } from "../i18n/locale.js";
 import { useGroupCall } from "../hooks/chat/useGroupCall.js";
 import { GroupCallMedia } from "../components/chat/tools/GroupCallPanel.jsx";
+import { CALLS_PAUSED } from "../../../shared/callAvailability.js";
+import "./conversation.css";
 import {
   MessagingContext,
   useMessagingTools,
@@ -66,7 +68,6 @@ import { useChatNotifications } from "../hooks/chat/useChatNotifications.js";
 import { useDiscoverSearch } from "../hooks/chat/useDiscoverSearch.js";
 import { useActiveChatState } from "../hooks/chat/useActiveChatState.js";
 import { useAppActivity } from "../hooks/chat/useAppActivity.js";
-import { useDmUsernames } from "../hooks/chat/useDmUsernames.js";
 import { useHealthCheck } from "../hooks/chat/useHealthCheck.js";
 import { useMessagesLoader } from "../hooks/chat/useMessagesLoader.js";
 import { useMobileViewport } from "../hooks/chat/useMobileViewport.js";
@@ -818,6 +819,7 @@ function useChatPageState(user) {
  * ChatPageController; this layer preserves existing child-component APIs.
  */
 function ChatPageView({ model }) {
+  const unavailable = () => model.messaging.setPanel("Calls unavailable");
   useEffect(() => {
     const root = document.documentElement;
     root.classList.add(styles.page);
@@ -852,7 +854,6 @@ function ChatPageView({ model }) {
     canDeleteMessageForEveryone,
     canJoinMentionChat,
     canSendInActiveChat,
-    canStartChat,
     canSwipeReply,
     channelSeenCounts,
     chatAppearance,
@@ -992,18 +993,15 @@ function ChatPageView({ model }) {
     mobileTab,
     newCallOpen,
     newChatError,
-    newChatLoading,
+    newChatDirectory,
     newChatOpen,
-    newChatResults,
-    newChatSelection,
     newChatUsername,
     newGroupError,
     newGroupForm,
     newGroupMembers,
     newGroupOpen,
     newGroupSearch,
-    newGroupSearchLoading,
-    newGroupSearchResults,
+    groupDirectory,
     notificationPermission,
     notificationStatusLabel,
     notificationsActive,
@@ -1081,7 +1079,6 @@ function ChatPageView({ model }) {
     setNewCallOpen,
     setNewChatError,
     setNewChatOpen,
-    setNewChatSelection,
     setNewChatUsername,
     setNewGroupError,
     setNewGroupForm,
@@ -1157,9 +1154,9 @@ function ChatPageView({ model }) {
             }}
             onDeleteCall={requestDeleteCall}
             onDeleteSelectedCalls={handleDeleteCalls}
-            onOpenNewCall={handleOpenNewCall}
-            onStartCall={handleStartCallFromRow}
-            callsDisabled={callsDisabledForUser}
+            onOpenNewCall={CALLS_PAUSED ? unavailable : handleOpenNewCall}
+            onStartCall={CALLS_PAUSED ? unavailable : handleStartCallFromRow}
+            callsDisabled={!CALLS_PAUSED && callsDisabledForUser}
             isInCall={isInCall}
             formatChatTimestamp={formatChatCardTimestamp}
             requestDeleteChats={requestDeleteChats}
@@ -1340,10 +1337,11 @@ function ChatPageView({ model }) {
             microphonePermissionStatus={microphonePermission}
             onRequestMicrophonePermission={requestMicrophonePermission}
             registerMessageRef={registerMessageRef}
-            onStartVoiceCall={handleStartVoiceCall}
-            onStartVideoCall={handleStartVideoCall}
-            callsDisabled={callsDisabledForUser}
-            videoCallsDisabled={!CHAT_PAGE_CONFIG.videoCallsEnabled}
+            onStartVoiceCall={CALLS_PAUSED ? unavailable : handleStartVoiceCall}
+            onStartVideoCall={CALLS_PAUSED ? unavailable : handleStartVideoCall}
+            callsPaused={CALLS_PAUSED}
+            callsDisabled={!CALLS_PAUSED && callsDisabledForUser}
+            videoCallsDisabled={!CALLS_PAUSED && !CHAT_PAGE_CONFIG.videoCallsEnabled}
             isInCall={isInCall}
             isDmChat={
               !isActiveGroupChat && !isActiveChannelChat && !isActiveSavedChat
@@ -1418,11 +1416,8 @@ function ChatPageView({ model }) {
                 setNewChatUsername={setNewChatUsername}
                 newChatError={newChatError}
                 setNewChatError={setNewChatError}
-                newChatResults={newChatResults}
-                newChatSelection={newChatSelection}
-                setNewChatSelection={setNewChatSelection}
-                newChatLoading={newChatLoading}
-                canStartChat={canStartChat}
+                directory={newChatDirectory}
+                onComposeGroup={type => { closeNewChatModal(); (type === "channel" ? openNewChannelModal : openNewGroupModal)(); }}
                 startDirectMessage={startDirectMessage}
                 onClose={closeNewChatModal}
               />
@@ -1526,8 +1521,7 @@ function ChatPageView({ model }) {
                 setGroupForm={setNewGroupForm}
                 groupSearchQuery={newGroupSearch}
                 setGroupSearchQuery={setNewGroupSearch}
-                groupSearchResults={newGroupSearchResults}
-                groupSearchLoading={newGroupSearchLoading}
+                directory={groupDirectory}
                 selectedGroupMembers={newGroupMembers}
                 setSelectedGroupMembers={setNewGroupMembers}
                 groupError={newGroupError}
@@ -1650,10 +1644,13 @@ function ChatPageView({ model }) {
                 )}
                 onClose={closeProfileModal}
                 onOpenChat={handleOpenProfileChat}
-                onStartVoiceCall={handleProfileStartVoiceCall}
-                onStartVideoCall={handleProfileStartVideoCall}
-                callsDisabled={callsDisabledForUser}
-                videoCallsDisabled={!CHAT_PAGE_CONFIG.videoCallsEnabled}
+                onStartVoiceCall={CALLS_PAUSED ? unavailable : handleProfileStartVoiceCall}
+                onStartVideoCall={CALLS_PAUSED ? unavailable : handleProfileStartVideoCall}
+                callsPaused={CALLS_PAUSED}
+                callsDisabled={!CALLS_PAUSED && callsDisabledForUser}
+                videoCallsDisabled={!CALLS_PAUSED && !CHAT_PAGE_CONFIG.videoCallsEnabled}
+                onSharedMedia={activeChatId && !mentionProfile && !profileModalMember && !isMentionProfileReadOnly
+                  ? () => { closeProfileModal(); messaging.setPanel("Media"); } : undefined}
                 isInCall={isInCall}
                 onToggleMute={() =>
                   toggleMuteChat(mentionProfileChat?.id || activeChat?.id)
@@ -2004,7 +2001,6 @@ export default function ChatPage({
     fetchHealth,
     intervalMs: CHAT_PAGE_CONFIG.healthCheckIntervalMs,
   });
-  const { dmUsernamesRef } = useDmUsernames({ chats, user });
   const {
     notificationsModalOpen,
     setNotificationsModalOpen,
@@ -2037,17 +2033,11 @@ export default function ChatPage({
     setNewChatUsername,
     newChatError,
     setNewChatError,
-    newChatResults,
-    setNewChatResults,
-    newChatLoading,
-    newChatSelection,
-    setNewChatSelection,
+    newChatDirectory,
   } = useNewChatSearch({
     user,
-    dmUsernamesRef,
     searchUsers,
     debounceMs: NEW_CHAT_SEARCH_DEBOUNCE_MS,
-    maxResults: CHAT_PAGE_CONFIG.newChatSearchMaxResults,
   });
   const {
     chatsSearchQuery,
@@ -2074,9 +2064,7 @@ export default function ChatPage({
     setNewGroupForm,
     newGroupSearch,
     setNewGroupSearch,
-    newGroupSearchResults,
-    setNewGroupSearchResults,
-    newGroupSearchLoading,
+    groupDirectory,
     newGroupMembers,
     setNewGroupMembers,
     newGroupError,
@@ -2098,7 +2086,6 @@ export default function ChatPage({
     editingGroup,
     searchUsers,
     debounceMs: NEW_CHAT_SEARCH_DEBOUNCE_MS,
-    maxResults: CHAT_PAGE_CONFIG.newChatSearchMaxResults,
   });
   const messaging = useMessagingTools({
     user,
@@ -4105,7 +4092,6 @@ export default function ChatPage({
       ? "font-semibold text-brand-500 dark:text-brand-300"
       : "";
   const userColor = user?.color || DEFAULT_AVATAR_COLOR;
-  const canStartChat = Boolean(newChatSelection);
   const isOffline =
     !sseConnected ||
     (typeof navigator !== "undefined" && navigator.onLine === false);
@@ -4322,12 +4308,9 @@ export default function ChatPage({
   const closeNewChatModal = () => {
     setNewChatOpen(false);
     setNewChatUsername("");
-    setNewChatResults([]);
-    setNewChatSelection(null);
     setNewChatError("");
   };
-  async function startDirectMessage() {
-    if (!newChatUsername.trim()) return;
+  async function startDirectMessage(newChatSelection) {
     setNewChatError("");
     try {
       if (!isConnected) {
@@ -4349,7 +4332,7 @@ export default function ChatPage({
         );
       if (!data?.id) throw new Error("Server did not return a chat id.");
       setActiveChatId(data.id);
-      setActivePeer(newChatSelection);
+      setActivePeer({ ...newChatSelection, username: data.username || newChatSelection.username });
       setNewChatUsername("");
       setNewChatOpen(false);
       setMobileTab("chat");
@@ -4475,7 +4458,6 @@ export default function ChatPage({
       remoteChannelLoading: false,
     });
     setNewGroupSearch("");
-    setNewGroupSearchResults([]);
     setNewGroupMembers([]);
     if (pendingGroupAvatarFile?.previewUrl)
       URL.revokeObjectURL(pendingGroupAvatarFile.previewUrl);
@@ -8440,7 +8422,6 @@ export default function ChatPage({
     canDeleteMessageForEveryone,
     canJoinMentionChat,
     canSendInActiveChat,
-    canStartChat,
     canSwipeReply,
     channelSeenCounts,
     chatAppearance,
@@ -8580,18 +8561,15 @@ export default function ChatPage({
     mobileTab,
     newCallOpen,
     newChatError,
-    newChatLoading,
+    newChatDirectory,
     newChatOpen,
-    newChatResults,
-    newChatSelection,
     newChatUsername,
     newGroupError,
     newGroupForm,
     newGroupMembers,
     newGroupOpen,
     newGroupSearch,
-    newGroupSearchLoading,
-    newGroupSearchResults,
+    groupDirectory,
     notificationPermission,
     notificationStatusLabel,
     notificationsActive,
@@ -8669,7 +8647,6 @@ export default function ChatPage({
     setNewCallOpen,
     setNewChatError,
     setNewChatOpen,
-    setNewChatSelection,
     setNewChatUsername,
     setNewGroupError,
     setNewGroupForm,

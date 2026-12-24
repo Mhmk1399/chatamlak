@@ -9,7 +9,8 @@ const SOURCE_MSG_ID = "d0d0d0d0-e1e1-4f2f-b040-171717171717";
 const NEW_MSG_ID = "d1d1d1d1-e2e2-4030-c151-282828282828";
 
 describe("POST /api/messages/forward", () => {
-  test("awaits PostgreSQL message creation before writing the forward origin", async () => {
+  test("persists the forward before notifying only unmuted recipients in its destination", async () => {
+    const sendPushNotificationToUsers = vi.fn();
     const createMessage = vi.fn().mockResolvedValue(NEW_MSG_ID);
     const setMessageForwardOrigin = vi.fn().mockResolvedValue(undefined);
     const user = { id: ALICE_ID, username: "alice", nickname: "Alice", role: "user" };
@@ -33,6 +34,9 @@ describe("POST /api/messages/forward", () => {
         createMessage,
         setMessageForwardOrigin,
         emitChatEvent: vi.fn(),
+        sendPushNotificationToUsers,
+        listChatMembers: async () => [{ id: ALICE_ID }, { id: "bob" }, { id: "muted" }],
+        listMutedUserIdsForChat: async () => [{ user_id: "muted" }],
       },
     });
     sessionStore.createSession(ALICE_ID, "forward-session");
@@ -53,5 +57,9 @@ describe("POST /api/messages/forward", () => {
       NEW_MSG_ID,
       expect.any(Object),
     );
+    await vi.waitFor(() => expect(sendPushNotificationToUsers).toHaveBeenCalledWith(
+      ["bob"], expect.objectContaining({ title: "Target", data: expect.objectContaining({ chatId: TARGET_CHAT_ID }) }),
+    ));
+    expect(sendPushNotificationToUsers).toHaveBeenCalledTimes(1);
   });
 });

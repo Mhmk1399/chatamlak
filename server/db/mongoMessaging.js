@@ -424,7 +424,8 @@ export function createMessagingRepository(s, R, encryption, visibleFilter, getSe
     },
     async media(userId, chatId, offset = 0, kind = "all") {
       const filter = await visibleFilter(userId, chatId);
-      const mime = ["image", "video", "audio"].includes(kind)
+      const mime = kind === "video_note" ? { kind: "video_note" }
+        : ["image", "video", "audio"].includes(kind)
         ? { mime_type: new RegExp(`^${kind}/`) }
         : kind === "document"
           ? { mime_type: { $not: /^(image|video|audio)\// } }
@@ -464,6 +465,9 @@ export function createMessagingRepository(s, R, encryption, visibleFilter, getSe
             message_id: 1,
             original_name: 1,
             mime_type: 1,
+            kind: 1,
+            duration_seconds: 1,
+            hasThumbnail: { $gt: ["$thumb_storage_key", ""] },
             size_bytes: 1,
             created_at: 1,
           },
@@ -472,7 +476,11 @@ export function createMessagingRepository(s, R, encryption, visibleFilter, getSe
       return {
         files: rows
           .slice(0, 40)
-          .map((row) => ({ ...row, url: `/api/uploads/file/${row.id}` })),
+          .map(({ hasThumbnail, ...row }) => ({
+            ...row,
+            ...(hasThumbnail && { thumbUrl: `/api/uploads/thumbs/${row.id}` }),
+            url: `/api/uploads/file/${row.id}`,
+          })),
         hasMore: rows.length > 40,
       };
     },

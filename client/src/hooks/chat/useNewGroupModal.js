@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useStaffSearch } from "./useStaffSearch.js";
 
 export function useNewGroupModal({
   user,
@@ -7,7 +8,6 @@ export function useNewGroupModal({
   editingGroup,
   searchUsers,
   debounceMs,
-  maxResults,
 }) {
   const [newGroupOpen, setNewGroupOpen] = useState(false);
   const [creatingGroup, setCreatingGroup] = useState(false);
@@ -27,8 +27,6 @@ export function useNewGroupModal({
     remoteChannelLoading: false,
   });
   const [newGroupSearch, setNewGroupSearch] = useState("");
-  const [newGroupSearchResults, setNewGroupSearchResults] = useState([]);
-  const [newGroupSearchLoading, setNewGroupSearchLoading] = useState(false);
   const [newGroupMembers, setNewGroupMembers] = useState([]);
   const [newGroupError, setNewGroupError] = useState("");
   const [groupInviteOpen, setGroupInviteOpen] = useState(false);
@@ -38,71 +36,9 @@ export function useNewGroupModal({
   const [regeneratingGroupInviteLink, setRegeneratingGroupInviteLink] =
     useState(false);
 
-  useEffect(() => {
-    if (!newGroupOpen) return;
-    if (!newGroupSearch.trim()) {
-      setNewGroupSearchResults([]);
-      return;
-    }
-    const handle = setTimeout(async () => {
-      try {
-        setNewGroupSearchLoading(true);
-        const res = await searchUsers({
-          exclude: user.username,
-          query: newGroupSearch.trim().toLowerCase(),
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data?.error || "Unable to search users.");
-        }
-        const selectedUsernames = new Set(
-          newGroupMembers.map((member) => String(member?.username || "")),
-        );
-        const currentEditingChat = chats.find(
-          (chat) => String(chat.id || "") === String(activeChatId || ""),
-        );
-        if (
-          editingGroup &&
-          ["group", "channel"].includes(currentEditingChat?.type)
-        ) {
-          (currentEditingChat.members || []).forEach((member) => {
-            const memberUsername = String(member?.username || "").toLowerCase();
-            if (
-              memberUsername &&
-              memberUsername !== String(user.username || "").toLowerCase()
-            ) {
-              selectedUsernames.add(memberUsername);
-            }
-          });
-        }
-        const users = (data.users || [])
-          .filter(
-            (candidate) =>
-              !selectedUsernames.has(
-                String(candidate.username || "").toLowerCase(),
-              ),
-          )
-          .slice(0, maxResults);
-        setNewGroupSearchResults(users);
-      } catch (err) {
-        setNewGroupError(err.message);
-      } finally {
-        setNewGroupSearchLoading(false);
-      }
-    }, debounceMs);
-    return () => clearTimeout(handle);
-  }, [
-    activeChatId,
-    chats,
-    debounceMs,
-    editingGroup,
-    maxResults,
-    newGroupMembers,
-    newGroupOpen,
-    newGroupSearch,
-    searchUsers,
-    user.username,
-  ]);
+  const directory = useStaffSearch({ open: newGroupOpen, username: user.username, query: newGroupSearch, searchUsers, debounceMs });
+  const existing = new Set(editingGroup && newGroupOpen ? chats.find(chat => chat.id === activeChatId)?.members?.map(member => member.username) : []);
+  const groupDirectory = { ...directory, users: directory.users.filter(person => !existing.has(person.username)) };
 
   return {
     newGroupOpen,
@@ -115,9 +51,7 @@ export function useNewGroupModal({
     setNewGroupForm,
     newGroupSearch,
     setNewGroupSearch,
-    newGroupSearchResults,
-    setNewGroupSearchResults,
-    newGroupSearchLoading,
+    groupDirectory,
     newGroupMembers,
     setNewGroupMembers,
     newGroupError,

@@ -1,6 +1,8 @@
 # 📞 Voice & Video Calls
 
-Ouj Melk Chat supports real-time peer-to-peer 1-on-1 voice and video calling in direct messages using WebRTC with low-latency WebSocket signaling.
+**Calls are temporarily unavailable.** While `CALLS_PAUSED` in `shared/callAvailability.js` is enabled, selecting a voice, video or group call shows a notice. Voice messages and video notes remain available.
+
+The following describes the WebRTC implementation for when calling is enabled. Rebuild and deploy the client and server together when changing this setting.
 
 ## Architecture Overview
 

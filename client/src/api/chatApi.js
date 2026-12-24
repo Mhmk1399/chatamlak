@@ -23,11 +23,12 @@ export const fetchHealth = () => apiFetch(`${API_BASE}/api/health`);
 export const fetchPresence = (username) =>
   apiFetch(`${API_BASE}/api/presence?username=${encodeURIComponent(username)}`);
 
-export const searchUsers = ({ exclude, query }) =>
+export const searchUsers = ({ exclude, query, directory, cursor, signal }) =>
   apiFetch(
     `${API_BASE}/api/users?exclude=${encodeURIComponent(exclude)}&query=${encodeURIComponent(
       query,
-    )}`,
+    )}${directory ? "&directory=1" : ""}${cursor ? "&cursor=" + encodeURIComponent(cursor) : ""}`,
+    { signal },
   );
 
 export const resolveMentions = ({ username, mentions }) =>

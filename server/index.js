@@ -17,6 +17,7 @@ import { createSseHub } from "./lib/sse.js";
 import { createWebSocketGateway } from "./lib/websocketGateway.js";
 import { createPresenceTracker } from "./lib/presenceTracker.js";
 import { createCallManager } from "./lib/callManager.js";
+import { CALLS_PAUSED } from "../shared/callAvailability.js";
 import { createPushService } from "./lib/push.js";
 import { createUploadTools } from "./lib/uploads.js";
 import { resolveAppOrigins, ensureBucketCors } from "./lib/bucketCors.js";
@@ -1195,7 +1196,7 @@ const apiDeps = {
   adminResetDatabase,
   // Settings
   loadSettings,
-  getSetting,
+  getSetting: (key, ...args) => CALLS_PAUSED && (key === "CALL" || key === "CALL_VIDEO") ? false : getSetting(key, ...args),
   getAllSettings,
   setSetting,
   setSettings,
@@ -1542,6 +1543,7 @@ const wsGateway = createWebSocketGateway({
   server,
   sseHub,
   redisClient,
+  callsPaused: CALLS_PAUSED,
   callManager,
   getSessionFromToken: getValidatedSessionFromToken,
   onUserConnected: (username, ws) => presenceTracker.markConnected(username, ws),

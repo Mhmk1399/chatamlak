@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
+import { createStaffDirectory } from "./staffDirectory.js";
 import {
   NativeWebAuthError,
   createNativeWebIdentityClient,
@@ -120,6 +121,7 @@ export function createNativeWebAuthRuntime({
     });
     const provisioned = await repository.provisionNativeWebUser({
       webUserId: authorization.subject,
+      ...(authorization.displayName ? { nickname: authorization.displayName } : {}),
     });
     if (!provisioned?.user?.id) {
       throw new NativeWebAuthError("IDENTITY_LINK_REQUIRED", "A Chat account link is required.", 409);
@@ -193,6 +195,7 @@ export function createNativeWebAuthRuntime({
     validateSession,
     apiDeps: {
       nativeAuthMode: mode,
+      staffDirectory: createStaffDirectory({ client, repository }),
       startNativeWebAuthorization: startAuthorization,
       completeNativeWebAuthorization: completeAuthorization,
     },

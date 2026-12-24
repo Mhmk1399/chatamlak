@@ -26,8 +26,7 @@ import { getAvatarInitials } from "../../utils/avatarInitials.js";
 import { useNameLimits } from "../../utils/nameLimits.js";
 import ConfirmPasswordModal from "./ConfirmPasswordModal.jsx";
 import Avatar from "../common/Avatar.jsx";
-import UserRoleBadge from "../common/UserRoleBadge.jsx";
-import VerifiedBadge from "../common/VerifiedBadge.jsx";
+import StaffList from "./StaffList.jsx";
 import Tooltip from "../common/Tooltip.jsx";
 import { useFocusTrap } from "../../hooks/useFocusTrap.js";
 
@@ -37,6 +36,7 @@ export default function NewGroupModal({
   setGroupForm,
   groupSearchQuery,
   setGroupSearchQuery,
+  directory,
   groupSearchResults,
   groupSearchLoading,
   selectedGroupMembers,
@@ -75,7 +75,7 @@ export default function NewGroupModal({
   addAllMembersSelected = false,
   onToggleAddAllMembers,
 }) {
-  useAppLocale();
+  const locale = useAppLocale();
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [remoteSourceMenuOpen, setRemoteSourceMenuOpen] = useState(false);
   const [inviteLinkCopied, setInviteLinkCopied] = useState(false);
@@ -211,27 +211,27 @@ export default function NewGroupModal({
           role="dialog"
           aria-modal="true"
           aria-labelledby="new-group-modal-title"
-          className="app-scroll max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-2xl border border-brand-100/70 bg-white p-6 shadow-xl dark:border-brand-500/30 dark:bg-slate-950"
+          className="ouj-group-sheet flex max-h-[calc(100dvh-2rem)] w-full max-w-lg flex-col overflow-hidden rounded-3xl bg-white text-slate-900 shadow-xl dark:bg-slate-950 dark:text-slate-100"
         >
-          <div className="flex items-center justify-between">
-            <h3 id="new-group-modal-title" className="text-lg font-semibold text-brand-700 dark:text-brand-200">
+          <div className="flex shrink-0 items-center justify-between px-4 py-2">
+            <h3 id="new-group-modal-title" className="text-lg font-bold">
               {localize(title)}
             </h3>
             <button
               type="button"
               onClick={onClose}
-              className="flex items-center justify-center rounded-full border border-rose-200 p-2 text-rose-600 transition hover:border-rose-300 hover:bg-rose-50 hover:shadow-[0_0_16px_rgba(244,63,94,0.2)] dark:border-rose-500/30 dark:text-rose-200 dark:hover:bg-rose-500/10"
+              aria-label={localize("Close")}
+              className="ouj-icon-button"
             >
               <Close size={18} className="icon-anim-pop" />
             </button>
           </div>
 
-          <div className="mt-4 space-y-3">
+          <div className="app-scroll min-h-0 overflow-y-auto overscroll-contain px-4 pb-3">
+          <div className="ouj-group-form">
             {showAvatarField ? (
-              <div className="py-2">
-                <p className="text-center text-sm font-semibold text-slate-700 dark:text-slate-200">
-                  {localize(entityLabel)}{" "}{localize("photo")}</p>
-                <div className="mt-3 flex justify-center">
+              <div className="ouj-group-avatar">
+                <div className="flex justify-center">
                   <div className="relative">
                     <button
                       type="button"
@@ -258,7 +258,7 @@ export default function NewGroupModal({
                           className={`flex h-full w-full items-center justify-center text-lg font-bold ${hasPersian(getAvatarInitials(avatarName || "G")) ? "font-fa" : ""}`}
                           style={getAvatarStyle(avatarColor || "#66308d")}
                         >
-                          {getAvatarInitials(avatarName || "G")}
+                          {avatarName?.trim() && avatarName !== entityLabel ? getAvatarInitials(avatarName) : <ImageIcon size={22} />}
                         </span>
                       )}
                       {fileUploadEnabled ? (
@@ -297,10 +297,11 @@ export default function NewGroupModal({
             ) : null}
 
             <div>
-              <label className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-                {localize(entityLabel)}{" "}{localize("nickname")}</label>
+              <label htmlFor="ouj-group-title" className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                {localize("{entity} name", { entity: localize(entityLabel) })}</label>
               <div className="relative mt-2">
                 <input
+                  id="ouj-group-title"
                   value={groupForm.nickname}
                   onChange={(event) => {
                     setGroupForm((prev) => ({
@@ -325,10 +326,11 @@ export default function NewGroupModal({
             </div>
 
             <div>
-              <label className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-                {localize(entityLabel)}{" "}{localize("username")}</label>
+              <label htmlFor="ouj-group-handle" className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                {localize("{entity} username", { entity: localize(entityLabel) })}</label>
               <div className="relative mt-2">
                 <input
+                  id="ouj-group-handle"
                   value={groupForm.username}
                   onChange={(event) => {
                     setGroupForm((prev) => ({
@@ -354,8 +356,8 @@ export default function NewGroupModal({
 
             {extraFields}
 
-            <div className="rounded-2xl border border-brand-200 p-3 dark:border-brand-500/30">
-              <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">{localize("Privacy")}</p>
+            <div className="ouj-group-privacy">
+              <p className="sr-only">{localize("Privacy")}</p>
               <div className="mt-2 space-y-2">
                 <button
                   type="button"
@@ -683,9 +685,12 @@ export default function NewGroupModal({
             {showRemoteChannelSettings && remoteQueueSlot ? remoteQueueSlot : null}
 
             {showMemberSearch ? (
-            <div className="rounded-2xl border border-brand-200 p-3 dark:border-brand-500/30">
+            <div className="ouj-group-members">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">{localize("Add Members")}</p>
+                {!!selectedGroupMembers.length && <span role="status" className="text-xs font-semibold text-brand-700 dark:text-brand-200">
+                  {localize("{count} selected", { count: selectedGroupMembers.length.toLocaleString(locale) })}
+                </span>}
               </div>
               {autoAddToggleSlot ? <div className="mt-2">{autoAddToggleSlot}</div> : null}
               <div className="relative mt-2">
@@ -696,7 +701,9 @@ export default function NewGroupModal({
                     setGroupSearchQuery(event.target.value);
                     setGroupError("");
                   }}
-                  placeholder={localize("username")}
+                  placeholder={localize(directory ? "Search colleagues" : "username")}
+                  aria-label={localize(directory ? "Search colleagues" : "username")}
+                  maxLength={directory ? 64 : undefined}
                   disabled={addAllMembersSelected}
                   lang={groupSearchHasPersian ? "fa" : "en"}
                   dir={groupSearchHasPersian ? "rtl" : "ltr"}
@@ -734,84 +741,8 @@ export default function NewGroupModal({
                   </button>
                 ) : null}
               </div>
-              <div className="mt-3 space-y-2">
-                {groupSearchResults.length ? (
-                  <div className="app-scroll max-h-64 space-y-2 overflow-y-auto pr-1">
-                    {groupSearchResults.map((result) => {
-                      const selected = selectedMemberNames.has(result.username);
-                      const label = result.nickname || result.username;
-                      const avatarInitials = getAvatarInitials(label);
-                      return (
-                        <button
-                          key={result.username}
-                          type="button"
-                          onMouseDown={(event) => event.preventDefault()}
-                          onClick={() => {
-                            if (selected) {
-                              setSelectedGroupMembers((prev) =>
-                                prev.filter(
-                                  (member) =>
-                                    member.username !== result.username,
-                                ),
-                              );
-                              groupSearchInputRef.current?.focus?.();
-                              return;
-                            }
-                            setSelectedGroupMembers((prev) => [
-                              ...prev,
-                              result,
-                            ]);
-                            setGroupSearchQuery("");
-                            groupSearchInputRef.current?.focus?.();
-                          }}
-                          className={`flex w-full items-center gap-3 rounded-2xl border px-3 py-3 text-start text-sm font-medium transition ${
-                            selected
-                              ? "border-brand-500 border-2 bg-brand-50 text-brand-900 shadow-md dark:border-brand-400 dark:bg-brand-500/20 dark:text-brand-100"
-                              : "border-brand-100/70 bg-white/80 text-slate-700 hover:border-brand-300 dark:border-brand-500/30 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-900/50"
-                          }`}
-                        >
-                          <Avatar
-                            src={result.avatar_url}
-                            alt={localize(label)}
-                            name={label}
-                            color={result.color || "#66308d"}
-                            initials={avatarInitials}
-                            showOnlineBadge={
-                              String(result.status || "").toLowerCase() ===
-                              "online"
-                            }
-                            className="h-8 w-8"
-                          />
-                          <div className="min-w-0">
-                            <Tooltip label={localize(label)} asChild>
-                              <p
-                                className="flex items-center gap-0.5 truncate font-semibold"
-                                dir="ltr"
-                              >
-                                <span className={`truncate ${hasPersian(label) ? "font-fa" : ""}`} dir="auto">{localize(label)}</span>
-                                {Boolean(result.verified) && <VerifiedBadge size={14} />}
-                                <UserRoleBadge role={result.role} size={14} />
-                              </p>
-                            </Tooltip>
-                            <p
-                              className="truncate text-xs text-slate-500 dark:text-slate-400"
-                              dir="auto"
-                            >
-                              @{result.username}
-                            </p>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                ) : groupSearchLoading ? (
-                  <p className="text-xs text-slate-500 dark:text-slate-400">{localize("Searching...")}</p>
-                ) : groupSearchQuery.trim() ? (
-                  <p className="text-xs text-slate-500 dark:text-slate-400">{localize("No users found.")}</p>
-                ) : null}
-              </div>
               {selectedGroupMembers.length && !hideSelectedMemberChips ? (
-                <div className="mt-3 flex flex-wrap gap-2">
+                <div className="app-scroll mt-2 flex gap-2 overflow-x-auto py-1 [&>button]:shrink-0">
                   {selectedGroupMembers.map((member) => {
                     const label = member.nickname || member.username;
                     const initials = getAvatarInitials(label);
@@ -836,9 +767,9 @@ export default function NewGroupModal({
                           initials={initials}
                           className="h-4 w-4 text-[9px]"
                         />
-                        <Tooltip label={member.username} asChild>
+                        <Tooltip label={member.staffRole ? label : member.username} asChild>
                           <span className="max-w-[160px] truncate" dir="auto">
-                            @{member.username}
+                            {member.staffRole ? label : "@" + member.username}
                           </span>
                         </Tooltip>
                         <Close size={12} />
@@ -847,15 +778,18 @@ export default function NewGroupModal({
                   })}
                 </div>
               ) : null}
+              <StaffList className="mt-2 max-h-64"
+                directory={directory || { users: groupSearchResults, loading: groupSearchLoading }}
+                selected={selectedMemberNames} disabled={addAllMembersSelected || creatingGroup}
+                onPick={person => {
+                  setSelectedGroupMembers(prev => selectedMemberNames.has(person.username)
+                    ? prev.filter(item => item.username !== person.username) : [...prev, person]);
+                  setGroupError("");
+                  if (groupSearchQuery) groupSearchInputRef.current?.focus?.();
+                }} />
             </div>
             ) : null}
           </div>
-
-          {groupError ? (
-            <p className="mt-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs text-rose-700 dark:border-rose-500/30 dark:bg-rose-900/40 dark:text-rose-200">
-              {localizeError(groupError)}
-            </p>
-          ) : null}
 
           {onDeleteChat ? (
             <button
@@ -867,7 +801,13 @@ export default function NewGroupModal({
             </button>
           ) : null}
 
-          <div className="mt-4 flex items-center justify-end gap-2">
+          </div>
+          {groupError ? (
+            <p role="alert" className="max-h-20 overflow-y-auto bg-rose-50 px-4 py-2 text-xs text-rose-700 dark:bg-rose-900/40 dark:text-rose-200">
+              {localizeError(groupError)}
+            </p>
+          ) : null}
+          <div className="ouj-group-actions flex shrink-0 items-center gap-2 px-4 py-3">
             <button
               type="button"
               onClick={onClose}

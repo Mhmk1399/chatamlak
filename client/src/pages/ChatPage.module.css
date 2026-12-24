@@ -51,8 +51,8 @@
 }
 
 .page :global(.chat-scroll[role="log"] [data-message-bubble]) {
-  border: 1px solid var(--ouj-chat-stroke);
-  box-shadow: var(--ouj-chat-shadow);
+  border: 0;
+  box-shadow: var(--owj-shadow-small);
   line-height: 1.52;
   overflow-wrap: anywhere;
   -webkit-tap-highlight-color: transparent;
@@ -62,32 +62,26 @@
     box-shadow 160ms ease;
 }
 
-.page
-  :global(
-    .chat-scroll[role="log"]
-      [data-message-bubble]:not(.ouj-voice-bubble):not(.ouj-video-bubble)
-  ) {
-  border-radius: 1.125rem;
+.page :global(.chat-scroll[role="log"] [data-message-bubble]:not(.ouj-video-bubble, .ouj-property-message)) {
+  background: var(--ouj-surface);
+  color: var(--owj-color-text);
+  border-radius: 1.05rem;
+  border-end-start-radius: .35rem;
+  padding: .5rem .76rem .38rem;
 }
-
-/* Logical corners: outgoing and incoming tails remain correct for RTL. */
-.page
-  :global(
-    .chat-scroll[role="log"]
-      [data-message-bubble].rounded-br-md:not(.ouj-voice-bubble):not(
-        .ouj-video-bubble
-      )
-  ) {
-  border-end-end-radius: 0.4rem;
+.page :global(.chat-scroll[role="log"] [data-message-bubble][data-outgoing="true"]:not(.ouj-video-bubble, .ouj-property-message)) {
+  background: var(--color-brand-100);
+  border-end-start-radius: 1.05rem;
+  border-end-end-radius: .35rem;
 }
-.page
-  :global(
-    .chat-scroll[role="log"]
-      [data-message-bubble].rounded-bl-md:not(.ouj-voice-bubble):not(
-        .ouj-video-bubble
-      )
-  ) {
-  border-end-start-radius: 0.4rem;
+.page:global(.dark) :global(.chat-scroll[role="log"] [data-message-bubble][data-outgoing="true"]:not(.ouj-video-bubble, .ouj-property-message)) {
+  background: var(--color-brand-800);
+}
+.page :global(.chat-scroll[role="log"] [data-message-bubble].ouj-video-bubble) {
+  box-shadow: none;
+}
+.page :global(.chat-scroll[role="log"] [data-message-bubble] .ouj-markdown) {
+  font-size: .94rem;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -169,7 +163,7 @@
   :global(
     form:has(textarea[name="message"]) textarea[name="message"]:focus-visible
   ) {
-  box-shadow: 0 0 0 3px var(--ouj-chat-focus);
+  box-shadow: none;
 }
 .page :global(form:has(textarea[name="message"]) button[type="submit"]) {
   box-shadow: 0 6px 16px rgba(102, 48, 141, 0.19);
@@ -206,13 +200,6 @@
   }
   .page :global(.chat-scroll[role="log"])::-webkit-scrollbar {
     width: 0;
-  }
-  .page
-    :global(
-      .chat-scroll[role="log"]
-        [data-message-bubble]:not(.ouj-voice-bubble):not(.ouj-video-bubble)
-    ) {
-    border-radius: 1.05rem;
   }
   .page :global(form:has(textarea[name="message"]) textarea[name="message"]) {
     font-size: 16px; /* iOS: avoid auto-zoom when focusing composer */

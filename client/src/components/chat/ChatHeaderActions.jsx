@@ -26,7 +26,7 @@ export default function ChatHeaderActions({ onVoiceCall, onVideoCall, voiceDisab
   const options = [
     onOpenProfile && ["Open profile", Info, onOpenProfile],
     onVideoCall && ["Video call", Video, onVideoCall, videoDisabled, videoHint],
-    actions.toggleMute && context?.chat?.type !== "saved" && [context?.chat?._muted ? "Unmute" : "Mute", context?.chat?._muted ? Volume2 : VolumeX, actions.toggleMute, context?.busy],
+    actions.toggleMute && context?.chat?.type !== "saved" && [context?.chat?._muted ? "Unmute chat" : "Mute chat", context?.chat?._muted ? Volume2 : VolumeX, actions.toggleMute, context?.busy],
     context?.activeChatId && ["Media", ImageIcon, () => context.setPanel("Media")],
     context?.activeChatId && [Number(preference.pinned) ? "Unpin chat" : "Pin chat", Pin, () => update({ pinned: !Number(preference.pinned) }), context.busy],
     context?.activeChatId && [Number(preference.archived) ? "Unarchive" : "Archive", Archive, () => update({ archived: !Number(preference.archived) }), context.busy],

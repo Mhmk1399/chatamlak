@@ -72,6 +72,15 @@ describe("background notification language", () => {
     const subject = worker(); await subject.dispatch("notificationclick", { chatId: "chat-42" });
     expect(subject.openWindow).toHaveBeenCalledWith("https://chat.example.test/chat?chatId=chat-42");
   });
+  test.each([["joined_channel", "شما به این کانال اضافه شدید."], ["video_note", "پیام ویدیویی جدید"]])(
+    "localizes %s even in the foreground without leaking hidden previews", async (event, body) => {
+      const subject = worker({ focused: true });
+      await subject.dispatch("push", { title: "همکاران", data: { event }, locale: "fa" });
+      expect(subject.show).toHaveBeenLastCalledWith("همکاران", expect.objectContaining({ body, silent: true }));
+      await subject.dispatch("push", { data: { event }, locale: "fa", previewHidden: true });
+      expect(subject.show).toHaveBeenLastCalledWith("گفتگوی اوج ملک", expect.objectContaining({ body: "پیام جدید" }));
+    },
+  );
   test("localizes private notifications without rewriting real message text", async () => {
     const subject = worker(); await subject.dispatch("push", { body: "New message", previewHidden: true, locale: "fa" });
     expect(subject.show).toHaveBeenCalledWith("گفتگوی اوج ملک", expect.objectContaining({ body: "پیام جدید" }));

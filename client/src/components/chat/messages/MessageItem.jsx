@@ -912,8 +912,8 @@ export const MessageItem = memo(function MessageItem({
       data-msg-day-key={msg?._dayKey || ""}
       style={{ scrollMarginTop: "96px" }}
       ref={visibilityRef}
-      className={`w-full max-w-full overflow-x-hidden px-0 pb-3 md:px-3 ${
-        isFirstInGroup ? "pt-2" : ""
+      className={`w-full max-w-full overflow-x-hidden px-0 pb-1 md:px-3 ${
+        isFirstInGroup ? "pt-1.5" : ""
       }`}
     >
       {String(unreadMarkerId || "") === String(msg.id || "") ? (
@@ -1098,7 +1098,7 @@ export const MessageItem = memo(function MessageItem({
               </ContextMenuSurface>
               <ContextMenuSurface
                 as="div"
-                data-message-bubble
+                data-message-bubble data-outgoing={isOwn ? "true" : "false"}
                 tabIndex={onOpenContextMenu ? 0 : undefined}
                 aria-haspopup={onOpenContextMenu ? "dialog" : undefined}
                 className={listingCard ? "ouj-property-message" : `${mediaBubbleClass} relative rounded-2xl px-4 py-3 text-sm shadow-xs overflow-visible max-w-[calc(100vw-5.5rem)] sm:max-w-[86%] md:max-w-[min(84%,calc(100%-2rem))] ${
@@ -1257,7 +1257,7 @@ export const MessageItem = memo(function MessageItem({
           ) : (
             <ContextMenuSurface
               as="div"
-              data-message-bubble
+              data-message-bubble data-outgoing={isOwn ? "true" : "false"}
               tabIndex={onOpenContextMenu ? 0 : undefined}
               aria-haspopup={onOpenContextMenu ? "dialog" : undefined}
               className={listingCard ? "ouj-property-message" : `${mediaBubbleClass} relative rounded-2xl px-4 py-3 text-sm shadow-xs overflow-visible max-w-[78%] sm:max-w-[82%] md:max-w-[75%] ${

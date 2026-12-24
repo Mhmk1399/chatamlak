@@ -65,31 +65,25 @@ export function createPushService({
     if (!targets.length) return { sent: 0, failed: 0 };
     const report = { sent: 0, failed: 0 };
 
-    const badgeByUserId = {};
-    for (const sub of targets) {
-      const uid = sub.user_id;
-      if (!(uid in badgeByUserId)) {
-        try {
-          const rawCount = getTotalUnreadCount
-            ? getTotalUnreadCount(uid)
-            : 1;
-          badgeByUserId[uid] =
-            rawCount && typeof rawCount.then === "function"
-              ? await rawCount
-              : rawCount;
-        } catch {
-          badgeByUserId[uid] = 1;
+    // Limit both badge reads and deliveries for large channels. Devices of one user share a read.
+    const badges = new Map();
+    const truncate = (text, max) => {
+      if (typeof text !== "string" || text.length <= max) return text;
+      const points = Array.from(text.slice(0, max * 2 + 1));
+      return points.length > max ? points.slice(0, max).join("") + "…" : text;
+    };
+    const preview = { ...payload, title: truncate(payload.title, 100), body: truncate(payload.body, 450) };
+    const queue = targets.values();
+    async function deliver() {
+      for (const sub of queue) {
+        if (!badges.has(sub.user_id)) {
+          badges.set(sub.user_id, Promise.resolve().then(() => getTotalUnreadCount?.(sub.user_id) ?? 1).catch(() => 1));
         }
-      }
-    }
-
-    await Promise.all(
-      targets.map(async (sub) => {
-        const badge = Math.max(0, Math.floor(Number(badgeByUserId[sub.user_id]) || 0));
+        const badge = Math.max(0, Math.floor(Number(await badges.get(sub.user_id)) || 0));
         const showPreview = sub.message_preview !== 0;
         const perUserPayload = showPreview
-          ? { ...payload, badge, accountId: sub.user_id, locale: sub.locale || "fa" }
-          : { ...payload, body: "New message", previewHidden: true, badge, accountId: sub.user_id, locale: sub.locale || "fa" };
+          ? { ...preview, badge, accountId: sub.user_id, locale: sub.locale || "fa" }
+          : { ...preview, body: "New message", previewHidden: true, badge, accountId: sub.user_id, locale: sub.locale || "fa" };
         const perUserBody = JSON.stringify(perUserPayload);
         try {
           const sendOptions = { urgency: "high", TTL: 86400 };
@@ -130,8 +124,9 @@ export function createPushService({
             });
           }
         }
-      }),
-    );
+      }
+    }
+    await Promise.all(Array.from({ length: Math.min(8, targets.length) }, deliver));
     return report;
   }
 

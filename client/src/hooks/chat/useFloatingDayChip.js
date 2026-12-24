@@ -44,9 +44,15 @@ export function useFloatingDayChip() {
     const groups = Array.from(target.querySelectorAll("[id^='day-group-']"));
     if (groups.length) {
       let chosen = groups[0];
+      let inlineVisible = false;
       groups.forEach((groupNode) => {
-        if (groupNode.getBoundingClientRect().top <= targetTop + 1) {
+        const rect = groupNode.getBoundingClientRect();
+        if (rect.top <= targetTop + 1) {
           chosen = groupNode;
+        }
+        // Share the slot with the real day separators as they pass the header.
+        if (rect.bottom > scrollerRect.top && rect.top < (floatingRect?.bottom ?? targetTop)) {
+          inlineVisible = true;
         }
       });
       const key = (chosen.id || "").replace(/^day-group-/, "");
@@ -54,7 +60,8 @@ export function useFloatingDayChip() {
       const label = labelNode?.textContent?.trim() || "";
       if (key && label) {
         setFloatingDay((prev) =>
-          prev.key === key && prev.label === label ? prev : { key, label },
+          prev.key === key && prev.label === label && prev.inlineVisible === inlineVisible
+            ? prev : { key, label, inlineVisible },
         );
       }
     }
@@ -114,6 +121,7 @@ export function useFloatingDayChip() {
         if (releaseLock) {
           floatingDayLockByClickRef.current = false;
           floatingDayLockUntilRef.current = Date.now() + 120;
+          setFloatingDay({ key: currentKey, label: currentLabel, inlineVisible: true });
         }
       };
 

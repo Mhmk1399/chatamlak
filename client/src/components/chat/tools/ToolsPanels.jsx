@@ -8,6 +8,7 @@ import { toolButton, toolInput } from "./toolStyles.js";
 import { readOutboxMessages } from "../../../utils/chatOutbox.js";
 import { PersianDateField } from "../../common/PersianDateTimeField.jsx";
 import DynamicSelect from "../../common/DynamicSelect.jsx";
+import SharedMedia from "../media/SharedMedia.jsx";
 import ScheduleMessageForm from "./ScheduleMessageForm.jsx";
 import { formatTehranDateTime, tehranDayBoundary } from "../../../utils/persianDateTime.js";
 
@@ -292,76 +293,8 @@ export function SearchPanel() {
 
 export function MediaPanel() {
   useLocale();
-  const mediaKindId = useId();
-  const context = useMessagingContext();
-  const [kind, setKind] = useState("all");
-  const [offset, setOffset] = useState(0);
-  const remote = useToolData(
-    `/chats/${context.activeChatId}/media?kind=${kind}&offset=${offset}`,
-  );
-  return (
-    <div className="space-y-3">
-      <div className="grid min-w-0 gap-1">
-        <label htmlFor={mediaKindId} className="text-xs font-medium text-slate-700 dark:text-slate-200">{t("Media")}</label>
-        <DynamicSelect id={mediaKindId} label={t("Media")} value={kind}
-          onChange={value => { setKind(value); setOffset(0); }}
-          options={[
-            ["all", "All"],
-            ["image", "Images"],
-            ["video", "Videos"],
-            ["audio", "Voice and audio"],
-            ["document", "Documents"],
-          ].map(([value, label]) => ({ value, label: t(label) }))}
-        />
-      </div>
-      <RemoteStatus
-        {...remote}
-        empty={remote.data && !remote.data.files.length}
-      />
-      <ul className="space-y-2">
-        {remote.data?.files.map((file) => (
-          <li
-            key={file.id}
-            className="rounded-xl border border-slate-200 p-3 dark:border-slate-800"
-          >
-            <a
-              href={file.url}
-              target="_blank"
-              rel="noreferrer"
-              className="block break-words text-sm text-brand-700 underline dark:text-brand-200"
-              dir="auto"
-            >
-              {file.original_name}
-            </a>
-            <p className="mt-1 text-xs text-slate-500">
-              {Math.ceil(file.size_bytes / 1024)}{t(" KB ·")}{" "}
-              {formatLocalDate(file.created_at)}
-            </p>
-          </li>
-        ))}
-      </ul>
-      <div className="flex justify-between gap-2">
-        {offset > 0 && (
-          <button
-            type="button"
-            className={toolButton}
-            onClick={() => setOffset(Math.max(0, offset - 40))}
-          >
-            {t("Previous")}
-          </button>
-        )}
-        {remote.data?.hasMore && (
-          <button
-            type="button"
-            className={toolButton}
-            onClick={() => setOffset(offset + 40)}
-          >
-            {t("Load more")}
-          </button>
-        )}
-      </div>
-    </div>
-  );
+  const { activeChatId } = useMessagingContext();
+  return <SharedMedia key={activeChatId} chatId={activeChatId} />;
 }
 
 export function DevicesPanel() {

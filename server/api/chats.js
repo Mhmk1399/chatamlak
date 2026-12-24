@@ -1,5 +1,6 @@
 import path from "node:path";
 import { createInviteToken } from "../lib/inviteTokens.js";
+import { directoryResponse } from "../lib/staffDirectory.js";
 import { createMembershipService } from "../lib/services/membershipService.js";
 import { createDeletionService } from "../lib/services/deletionService.js";
 import { normalizeOujChatSource, normalizeTelegramSource, resolveOujChatSource } from "../lib/remoteChannels.js";
@@ -7,6 +8,19 @@ import { resolveThumbUrl } from "../lib/thumbUrl.js";
 import { validateUuidParams, validateUuidBody } from "../lib/uuidMiddleware.js";
 
 function registerChatRoutes(app, deps) {
+  async function notifyAddedMembers(chatId, type, title, addedIds) {
+    if (!addedIds.length || !deps.sendPushNotificationToUsers) return;
+    try {
+      const muted = await deps.listMutedUserIdsForChat?.(chatId);
+      const excluded = new Set((muted || []).map(row => row?.user_id || row));
+      const targets = [...new Set(addedIds)].filter(id => id && !excluded.has(id));
+      if (targets.length) await deps.sendPushNotificationToUsers(targets, {
+        title, body: type === "channel" ? "You were added to a channel" : "You were added to a group",
+        data: { chatId, event: "joined_" + type },
+      });
+    } catch { /* Membership is already saved even if the device cannot be notified. */ }
+  }
+
   const {
     USERNAME_REGEX,
     USER_COLORS,
@@ -493,7 +507,12 @@ function registerChatRoutes(app, deps) {
 
     const rawFromUser = findUserByUsername(from.toLowerCase());
     const fromUser = rawFromUser && typeof rawFromUser.then === "function" ? await rawFromUser : rawFromUser;
-    const rawToUser = findUserByUsername(to.toLowerCase());
+    const destinations = deps.staffDirectory
+      ? await directoryResponse(res, () => deps.staffDirectory.resolve(session, [to]))
+      : [String(to).toLowerCase()];
+    if (!destinations) return;
+    if (!destinations[0]) return res.status(400).json({ error: "User not found." });
+    const rawToUser = findUserByUsername(destinations[0]);
     const toUser = rawToUser && typeof rawToUser.then === "function" ? await rawToUser : rawToUser;
     if (!fromUser || !toUser) {
       return res.status(404).json({ error: "User not found." });
@@ -508,7 +527,7 @@ function registerChatRoutes(app, deps) {
       const u2 = unhideChat(toUser.id, existingId);
       if (u2 && typeof u2.then === "function") await u2;
 
-      return res.json({ id: existingId });
+      return res.json({ id: existingId, ...(deps.staffDirectory && { username: toUser.username }) });
     }
 
     const rawChatId = createChat(null, "dm");
@@ -522,7 +541,7 @@ function registerChatRoutes(app, deps) {
     const m2 = addChatMember(chatId, toUser.id, "member");
     if (m2 && typeof m2.then === "function") await m2;
 
-    res.json({ id: chatId });
+    res.json({ id: chatId, ...(deps.staffDirectory && { username: toUser.username }) });
   });
 
   app.post("/api/chats", async (req, res) => {
@@ -542,6 +561,10 @@ function registerChatRoutes(app, deps) {
       return res.status(404).json({ error: "Creator not found." });
     }
 
+    const resolved = deps.staffDirectory
+      ? await directoryResponse(res, () => deps.staffDirectory.resolve(session, members))
+      : (Array.isArray(members) ? members : []);
+    if (!resolved) return;
     const normalizedType = type === "channel" ? "channel" : "group";
     const rawChatId = createChat(name || "Untitled", normalizedType);
     const chatId = rawChatId && typeof rawChatId.then === "function" ? await rawChatId : rawChatId;
@@ -550,19 +573,22 @@ function registerChatRoutes(app, deps) {
     if (m1 && typeof m1.then === "function") await m1;
 
     const memberSet = new Set(
-      members.map((value) => value.toString().toLowerCase()),
+      resolved.map((value) => value.toString().toLowerCase()),
     );
     memberSet.delete(creatorUser.username);
 
+    const addedIds = [];
     for (const username of memberSet) {
       const rawMember = findUserByUsername(username);
       const member = rawMember && typeof rawMember.then === "function" ? await rawMember : rawMember;
       if (member) {
         const m = addChatMember(chatId, member.id, "member");
         if (m && typeof m.then === "function") await m;
+        addedIds.push(member.id);
       }
     }
 
+    void notifyAddedMembers(chatId, normalizedType, name || "Untitled", addedIds);
     res.json({ id: chatId });
   });
 
@@ -652,6 +678,10 @@ function registerChatRoutes(app, deps) {
       USER_COLORS.includes(suppliedGroupColor)
       ? suppliedGroupColor
       : "";
+    const resolved = deps.staffDirectory
+      ? await directoryResponse(res, () => deps.staffDirectory.resolve(session, members))
+      : (Array.isArray(members) ? members : []);
+    if (!resolved) return;
     const inviteToken = createInviteToken(crypto);
     const rawChatId = createChat(groupNickname, normalizedType, {
       groupUsername,
@@ -671,17 +701,19 @@ function registerChatRoutes(app, deps) {
     if (mOwner && typeof mOwner.then === "function") await mOwner;
 
     const memberSet = new Set(
-      (Array.isArray(members) ? members : [])
+      (Array.isArray(resolved) ? resolved : [])
         .map((value) => String(value || "").toLowerCase())
         .filter(Boolean),
     );
     memberSet.delete(String(creatorUser.username || "").toLowerCase());
+    const addedIds = [];
     for (const memberUsername of memberSet) {
       const rawMember = findUserByUsername(memberUsername);
       const member = rawMember && typeof rawMember.then === "function" ? await rawMember : rawMember;
       if (member) {
         const m = addChatMember(chatId, member.id, "member");
         if (m && typeof m.then === "function") await m;
+        addedIds.push(member.id);
       }
     }
 
@@ -723,6 +755,7 @@ function registerChatRoutes(app, deps) {
 
     emitChatListChangedToChatParticipants(chatId);
 
+    void notifyAddedMembers(chatId, normalizedType, groupNickname, addedIds);
     const createdChat = await resolveMaybePromise(findChatById(chatId));
     const baseOrigin = resolveClientBaseOrigin(req);
     const inviteLink = buildGroupInviteLink(baseOrigin, createdChat, inviteToken);
@@ -1159,6 +1192,10 @@ function registerChatRoutes(app, deps) {
       return res.status(409).json({ error: `${label} username already exists.` });
     }
 
+    const resolved = deps.staffDirectory
+      ? await directoryResponse(res, () => deps.staffDirectory.resolve(session, memberUsernames, chatMembers))
+      : (Array.isArray(memberUsernames) ? memberUsernames : []);
+    if (!resolved) return;
     const updateFn = chat.type === "channel" ? updateChannelChat : updateGroupChat;
     const resUpdate = updateFn(chatId, {
       name: normalizedNickname,
@@ -1169,11 +1206,12 @@ function registerChatRoutes(app, deps) {
     if (resUpdate && typeof resUpdate.then === "function") await resUpdate;
 
     const nextMembers = new Set(
-      (Array.isArray(memberUsernames) ? memberUsernames : [])
+      (Array.isArray(resolved) ? resolved : [])
         .map((item) => String(item || "").toLowerCase())
         .filter(Boolean),
     );
     nextMembers.delete(String(user.username || "").toLowerCase());
+    const addedIds = [];
     for (const memberUsername of nextMembers) {
       const rawMember = findUserByUsername(memberUsername);
       const member = rawMember && typeof rawMember.then === "function" ? await rawMember : rawMember;
@@ -1193,6 +1231,7 @@ function registerChatRoutes(app, deps) {
       if (u && typeof u.then === "function") await u;
       const a = addChatMember(chatId, member.id, "member");
       if (a && typeof a.then === "function") await a;
+      addedIds.push(member.id);
       if (chat.type === "group") {
         const body = `[[system:joined:${member.nickname || member.username}]]`;
         await resolveMaybePromise(createMessage(
@@ -1220,6 +1259,7 @@ function registerChatRoutes(app, deps) {
 
     const updated = await resolveMaybePromise(findChatById(chatId));
     const baseOrigin = resolveClientBaseOrigin(req);
+    void notifyAddedMembers(chatId, chat.type, normalizedNickname, addedIds);
     emitChatListChangedToChatParticipants(chatId);
     return res.json({
       ok: true,
@@ -1758,6 +1798,19 @@ function registerChatRoutes(app, deps) {
     const exclude = req.query.exclude?.toString();
     const query = req.query.query?.toString();
     if (exclude && !requireSessionUsernameMatch(res, session, exclude)) return;
+
+    if (deps.staffDirectory && req.query.directory === "1") {
+      res.set("Cache-Control", "private, no-store");
+      const page = await directoryResponse(res, () => deps.staffDirectory.list(session, req.query));
+      if (!page) return;
+      return res.json({
+        ...page,
+        users: page.users.map(item => ({
+          ...item,
+          avatar_url: item.id && item.avatar_url ? ensureAvatarExists(item.id, item.avatar_url) : null,
+        })),
+      });
+    }
 
     const rawUsers = query ? searchUsers(query.toLowerCase(), exclude) : listUsers(exclude);
     const userList = (rawUsers && typeof rawUsers.then === "function" ? await rawUsers : rawUsers) || [];

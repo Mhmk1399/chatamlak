@@ -91,7 +91,6 @@ test("changing the media kind resets pagination to the start of the chosen media
   await page.getByRole("button", { name: "Load more" }).click();
   const lastPath = () => messagingRequest.mock.calls.at(-1)?.[0];
   await expect.poll(lastPath).toContain("kind=all&offset=40");
-  await page.getByRole("combobox", { name: "Media", exact: true }).click();
-  await page.getByRole("option", { name: "Videos", exact: true }).click();
+  await page.getByRole("button", { name: "Videos", exact: true }).click();
   await expect.poll(lastPath).toContain("kind=video&offset=0");
 });

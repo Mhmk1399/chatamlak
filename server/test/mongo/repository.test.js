@@ -105,7 +105,11 @@ describe("native MongoDB repositories on a real replica set", () => {
   });
   test("preserves voice/video metadata and hides expired shared media", async () => {
     const chat = await group(), id = await R.createMessage(chat, alice, "Sent a media file");
-    await R.createMessageFiles(id, [{ kind: "video_note", originalName: "video.webm", storedName: "video.webm", mimeType: "video/webm", durationSeconds: 4, widthPx: 480, heightPx: 480 }]);
+    await R.createMessageFiles(id, [{ kind: "video_note", originalName: "video.webm", storedName: "video.webm", mimeType: "video/webm", durationSeconds: 4, widthPx: 480, heightPx: 480, thumbStorageKey: "private-thumbnail.jpg" }]);
+    const gallery = await R.messagingDb.media(bob, chat, 0, "video_note");
+    expect(gallery.files[0]).toMatchObject({ kind: "video_note", duration_seconds: 4, thumbUrl: expect.stringMatching(/^\/api\/uploads\/thumbs\//) });
+    expect(gallery.files[0]).not.toHaveProperty("thumb_storage_key");
+    expect((await R.messagingDb.media(bob, chat, 0, "audio")).files).toEqual([]);
     const files = await R.listMessageFilesByMessageIds([id]);
     expect(files[0]).toMatchObject({ kind: "video_note", duration_seconds: 4, width_px: 480 });
     expect((await R.messagingDb.media(bob, chat)).files).toHaveLength(1);

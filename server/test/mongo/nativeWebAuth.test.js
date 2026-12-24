@@ -2,6 +2,18 @@ import { describe, expect, test } from "vitest";
 import { R, db } from "./helpers.js";
 
 describe("native Web auth persistence on isolated MongoDB", () => {
+  test("browsing never creates users and a first invitation binds to the subsequent sign-in", async () => {
+    const id = "b".repeat(24);
+    expect(await R.staffLinks({ ids: [id] })).toEqual([]);
+    const invited = await R.provisionNativeWebUser({ webUserId: id, nickname: "همکار" });
+    const returning = await R.provisionNativeWebUser({ webUserId: id, nickname: "Other" });
+    expect(returning.user.id).toBe(invited.user.id);
+    expect(returning.user.nickname).toBe("همکار");
+    const links = await R.staffLinks({ ids: [id] });
+    expect(links).toEqual(await R.staffLinks({ usernames: [invited.user.username] }));
+    expect(links[0].user.nickname).toBe("همکار");
+    expect(links[0].user).not.toHaveProperty("password_hash");
+  });
   test("consumes a browser-bound PKCE transaction exactly once", async () => {
     await R.createNativeWebAuthTransaction({
       id: "auth-transaction-1",

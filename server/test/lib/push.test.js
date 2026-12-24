@@ -8,6 +8,23 @@ describe("createPushService", () => {
     subject: "mailto:admin@example.com",
   };
 
+  test("keeps long Persian previews within a device payload and respects hidden previews", async () => {
+    const sendNotification = vi.fn();
+    const service = createPushService({
+      webpush: { setVapidDetails: vi.fn(), sendNotification },
+      listPushSubscriptionsByUserIds: () => [1, 0].map(message_preview => ({ user_id: "1", message_preview })),
+      vapid: dummyVapid,
+    });
+    await service.sendPushNotificationToUsers(["1"], { title: "تیم", body: "سلام 🌳".repeat(2000), data: { chatId: "group" } });
+    const results = sendNotification.mock.calls.map(([, raw]) => {
+      expect(Buffer.byteLength(raw)).toBeLessThan(4000);
+      return JSON.parse(raw);
+    });
+    expect(results).toHaveLength(2);
+    expect(results.find(payload => payload.previewHidden)?.body).toBe("New message");
+    expect(results.find(payload => !payload.previewHidden)?.body).toMatch(/^سلام 🌳.*…$/);
+  });
+
   test("deletes subscription when push service returns 403 with VAPID credential mismatch", async () => {
     const deletePushSubscription = vi.fn().mockResolvedValue(true);
     const fakeWebpush = {

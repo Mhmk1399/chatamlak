@@ -147,6 +147,17 @@ self.addEventListener("fetch", (event) => {
   );
 });
 
+const persianChatEvents = new Map([
+  ["joined_group", "شما به این گروه اضافه شدید."],
+  ["joined_channel", "شما به این کانال اضافه شدید."],
+  ["video_note", "پیام ویدیویی جدید"],
+  ["video", "ویدیوی جدید"],
+  ["image", "عکس جدید"],
+  ["audio", "پیام صوتی جدید"],
+  ["document", "فایل جدید"],
+  ["attachments", "چند فایل جدید"],
+]);
+
 self.addEventListener("push", (event) => {
   let payload = {};
   try {
@@ -221,8 +232,10 @@ self.addEventListener("push", (event) => {
       const locale = ["fa", "en"].includes(payload.locale) ? payload.locale : await notificationLocale();
       const title = payload.isTest ? (locale === "fa" ? "گفتگوی اوج ملک" : "Ouj Melk Chat") : payload.title || (locale === "fa" ? "گفتگوی اوج ملک" : "Ouj Melk Chat");
       // Notification bodies containing user-written messages stay unchanged.
+      const genericBody = locale === "fa" ? "پیام جدید" : "New message";
+      const eventLabel = locale === "fa" && persianChatEvents.get(data.event);
       options.body = payload.isTest ? (locale === "fa" ? "اعلان آزمایشی؛ دریافت پیام‌ها فعال است." : "Test notification. Message alerts are working.")
-        : payload.previewHidden ? (locale === "fa" ? "پیام جدید" : "New message") : payload.body || (locale === "fa" ? "پیام جدید" : "New message");
+        : payload.previewHidden ? genericBody : eventLabel || payload.body || genericBody;
       options.lang = locale;
       options.dir = locale === "fa" ? "rtl" : "ltr";
       // Some operating systems suppress heads-up banners for the foreground PWA.

@@ -952,7 +952,7 @@ export function MessageComposer({
             <span>{t("Uploading files...")}</span>
             <span>{Math.round(activeUploadProgress)}%</span>
           </div>
-          <div className="h-2 overflow-hidden rounded-full bg-brand-100 dark:bg-slate-800">
+          <div role="progressbar" aria-label={t("Uploading files...")} aria-valuenow={Math.round(activeUploadProgress)} className="h-1.5 overflow-hidden rounded-full bg-brand-100 dark:bg-slate-800">
             <div
               className="h-full rounded-full bg-brand-600 transition-[width] duration-150"
               style={{ width: `${activeUploadProgress}%` }}
@@ -960,7 +960,7 @@ export function MessageComposer({
           </div>
         </div>
       ) : null}
-      <div className="flex min-w-0 flex-row items-center gap-1.5 md:gap-3">
+      <div className={`ouj-compose-row flex min-w-0 flex-row items-center ${isRecording ? "is-recording" : ""}`}>
         {!isRecording ? (
           <>
             <div className="relative" ref={uploadMenuRef}>
@@ -989,7 +989,7 @@ export function MessageComposer({
                 aria-expanded={Boolean(showUploadMenu && !uploadBusy)}
                 aria-controls={showUploadMenu && !uploadBusy ? uploadMenuId : undefined}
               >
-                <Paperclip size={18} className="icon-anim-sway" />
+                <Paperclip size={22} className="icon-anim-sway" />
               </button>
               <ComposerBusinessActions contextKey={recordingContext} accountKey={draftOwner} returnFocusRef={uploadButtonRef}
                 onShareListing={async (listing) => {
@@ -1013,7 +1013,7 @@ export function MessageComposer({
                     }}
                     className="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 py-2.5 text-start transition hover:bg-brand-50 hover:text-brand-700 dark:hover:bg-brand-500/10 dark:hover:text-brand-200"
                   >
-                    <ImageIcon size={18} className="shrink-0 text-brand-500 icon-anim-sway" />{t("Photo or Video")}</button>
+                    <span className="ouj-attachment-choice"><ImageIcon size={19} /></span>{t("Photo or Video")}</button>
                   {CAMERA_PICKERS.map(({ kind, label, Icon }) => (
                     <button
                       key={label}
@@ -1025,7 +1025,7 @@ export function MessageComposer({
                       onClick={() => openCameraPicker(kind === "photo" ? photoCaptureRef : videoCaptureRef)}
                       className="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 py-2.5 text-start transition hover:bg-brand-50 hover:text-brand-700 dark:hover:bg-brand-500/10 dark:hover:text-brand-200"
                     >
-                      <Icon size={18} className="shrink-0 text-brand-500" />{t(label)}
+                      <span className="ouj-attachment-choice" data-camera=""><Icon size={19} /></span>{t(label)}
                     </button>
                   ))}
                   <button
@@ -1040,7 +1040,7 @@ export function MessageComposer({
                     }}
                     className="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 py-2.5 text-start transition hover:bg-brand-50 hover:text-brand-700 dark:hover:bg-brand-500/10 dark:hover:text-brand-200"
                   >
-                    <File size={18} className="shrink-0 text-brand-500 icon-anim-lift" />{t("Document")}</button>
+                    <span className="ouj-attachment-choice"><File size={19} /></span>{t("Document")}</button>
                   {businessMenuItems}
                 </AnchoredMenu>
               ) : null}

@@ -120,6 +120,7 @@ function parseAuthorization(body, expectedSubject = null) {
   const crmActorAuthorization = crmActorProof(body.crmActorAuthorization);
   return {
     subject,
+    ...(typeof body.displayName === "string" && body.displayName.trim() ? { displayName: body.displayName.trim().slice(0, 100) } : {}),
     accountStatus: "active",
     scopes: [...new Set(body.scopes)],
     authorizationEstablishedAt,
@@ -144,6 +145,8 @@ export function createNativeWebIdentityClient({
 } = {}) {
   const exchangeEndpoint = configuredUrl(exchangeUrl, "OWJ_CHAT_NATIVE_WEB_EXCHANGE_URL", allowHttp);
   const statusEndpoint = configuredUrl(statusUrl, "OWJ_CHAT_NATIVE_WEB_STATUS_URL", allowHttp);
+  const directoryEndpoint = new URL(statusEndpoint);
+  directoryEndpoint.pathname = directoryEndpoint.pathname.replace(/\/identity\/status\/?$/, "/directory");
   const credential = typeof serviceToken === "string" ? serviceToken.trim() : "";
   if (credential.length < 32 || typeof fetchImpl !== "function") {
     fail("WEB_IDENTITY_NOT_CONFIGURED", "The Web identity service is not configured.", 503);
@@ -206,5 +209,21 @@ export function createNativeWebIdentityClient({
     }), subject);
   }
 
-  return { exchange, status };
+  async function directory({ subject, authorizationEstablishedAt, query = "", cursor = "", subjects }) {
+    if (!directoryEndpoint.pathname.endsWith("/directory")) fail("WEB_IDENTITY_NOT_CONFIGURED", "Invalid team directory endpoint.", 503);
+    const body = await post(directoryEndpoint.href, {
+      version: 1, subject, authorizationEstablishedAt,
+      ...(subjects ? { subjects } : { query, cursor }),
+    });
+    const roles = new Set(["admin", "superadmin", "marketing_manager", "supervisor", "consultant"]);
+    if (body.version !== 1 || !Array.isArray(body.users) || body.users.length > 40 ||
+      (body.nextCursor !== null && (!SUBJECT.test(body.nextCursor) || body.nextCursor <= cursor)) ||
+      body.users.some(row => typeof row?.id !== "string" || !SUBJECT.test(row.id) || row.id === subject ||
+        typeof row.name !== "string" || row.name.length > 100 || !roles.has(row.role))) {
+      fail("WEB_IDENTITY_RESPONSE_INVALID", "Invalid team directory.", 502);
+    }
+    return { users: body.users, nextCursor: body.nextCursor };
+  }
+
+  return { exchange, status, directory };
 }

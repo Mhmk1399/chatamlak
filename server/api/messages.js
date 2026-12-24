@@ -131,6 +131,27 @@ function registerMessageRoutes(app, deps) {
   const resolveMaybePromise = async (value) =>
     value && typeof value.then === "function" ? await value : value;
 
+  async function notifyMessage(chatId, chat, user, body, event, recipients) {
+    if (!sendPushNotificationToUsers) return;
+    try {
+      const ids = recipients ?? await messagePubService.calculatePushRecipients(chatId, user.id);
+      if (!ids.length) return;
+      const title = chat.type === "dm" ? user.nickname || user.username
+        : chat.name || (chat.type === "channel" ? "Channel" : "Group");
+      await sendPushNotificationToUsers(ids, {
+        title, body: body || "New message", data: { chatId, ...(event && { event }) },
+      });
+    } catch { /* Notification delivery must not cause a second message submission. */ }
+  }
+
+  function attachmentEvent(files) {
+    if (files.length !== 1) return "attachments";
+    const [file] = files;
+    if (file.kind === "video_note") return "video_note";
+    const category = String(file.mimeType).toLowerCase().split("/")[0];
+    return ["image", "video", "audio"].includes(category) ? category : "document";
+  }
+
   const computeTextExpiryIso = (createdAt) => {
     const textRetentionDays = Number(getSetting("MESSAGE_TEXT_RETENTION") || 0);
     if (textRetentionDays <= 0) return null;
@@ -1672,39 +1693,8 @@ function registerMessageRoutes(app, deps) {
         });
 
         if (!editTarget && !dedupedMessage) {
-          void (async () => {
-            try {
-              const rawMembers = listChatMembers(chatId);
-              const members = (rawMembers && typeof rawMembers.then === "function" ? await rawMembers : rawMembers) || [];
-              const rawMuted = listMutedUserIdsForChat(chatId);
-              const mutedRows = (rawMuted && typeof rawMuted.then === "function" ? await rawMuted : rawMuted) || [];
-              const mutedIds = new Set(
-                mutedRows.map((row) => row?.user_id || row).filter(Boolean),
-              );
-              const recipientIds = members
-                .filter((member) => member.id !== user.id)
-                .map((member) => member.id)
-                .filter(
-                  (memberId) =>
-                    memberId && !mutedIds.has(memberId),
-                );
-              if (recipientIds.length) {
-                const title =
-                  chat.type === "dm"
-                    ? user.nickname || user.username
-                    : chat.name || (chat.type === "channel" ? "Channel" : "Group");
-                const notifyBody =
-                  trimmedBody || fileSummaryText || "New message";
-                await sendPushNotificationToUsers(recipientIds, {
-                  title,
-                  body: notifyBody,
-                  data: { url: "/", chatId },
-                });
-              }
-            } catch {
-              // ignore push failures
-            }
-          })();
+          void notifyMessage(chatId, chat, user, trimmedBody || fileSummaryText,
+            trimmedBody ? null : attachmentEvent(normalizedFiles));
         }
 
         return;
@@ -1865,21 +1855,7 @@ function registerMessageRoutes(app, deps) {
     }
 
     if (result.pushRecipients.length) {
-      void (async () => {
-        try {
-          const title =
-            chat.type === "dm"
-              ? user.nickname || user.username
-              : chat.name || (chat.type === "channel" ? "Channel" : "Group");
-          const trimmedBody = bodyText.trim();
-          const notifyBody = trimmedBody || "New message";
-          await sendPushNotificationToUsers(result.pushRecipients, {
-            title,
-            body: notifyBody,
-            data: { chatId },
-          });
-        } catch (_) {}
-      })();
+      void notifyMessage(chatId, chat, user, bodyText.trim(), null, result.pushRecipients);
     }
   });
 
@@ -2170,6 +2146,7 @@ function registerMessageRoutes(app, deps) {
             }
           : {}),
       });
+      if (!isSavedTargetChat) void notifyMessage(targetChatId, targetChat, user, forwardBody);
       forwardedIds.push(nextMessageId);
     }
 

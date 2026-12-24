@@ -329,6 +329,7 @@ export function createMessagePublicationService(dbApi) {
   }
 
   return {
+    calculatePushRecipients,
     publishTextMessage,
     publishUploadMessage,
     editTextMessage,
