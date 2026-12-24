@@ -125,9 +125,15 @@ const ServicesTab = forwardRef(function ServicesTab(
   const database = data?.database || null;
   const turn = data?.turn || null;
 
+  const withLatency = (label, service, separator = " · ") => {
+    const latency = service?.reachable && service.latencyMs != null
+      ? separator + localize("{time}ms", { time: service.latencyMs }) : "";
+    return localize(label) + latency;
+  };
+
   const workerDescription = mediaWorker?.configured
     ? mediaWorker.reachable
-      ? `Reachable${mediaWorker.latencyMs != null ? ` · ${mediaWorker.latencyMs}ms` : ""}`
+      ? withLatency("Reachable", mediaWorker)
       : "Configured but unreachable."
     : "Local fallback mode — no external worker configured.";
 
@@ -139,7 +145,7 @@ const ServicesTab = forwardRef(function ServicesTab(
     : remoteEnvManaged
       ? "Telegram credentials are set in .env"
       : remoteLinked
-        ? `Telegram linked${remoteChannel.telegramConnected ? " · connected" : ""}`
+        ? remoteChannel.telegramConnected ? "Telegram linked · connected" : "Telegram linked"
         : "Not linked — set up to link Telegram.";
 
   const handleWorkerCheck = async () => {
@@ -156,9 +162,7 @@ const ServicesTab = forwardRef(function ServicesTab(
   };
 
   const storageReachable = storage?.reachable;
-  const storageDescription =
-    `Driver: ${storage?.driver || "local"}` +
-    (storageReachable && storage?.latencyMs != null ? ` · ${storage.latencyMs}ms` : "");
+  const storageDescription = withLatency(localize("Driver: {driver}", { driver: !storage?.driver || storage.driver === "local" ? localize("local") : storage.driver }), storage);
   const handleStorageCheck = async () => {
     flashStatus("storage", "busy", "Checking…");
     try {
@@ -179,16 +183,14 @@ const ServicesTab = forwardRef(function ServicesTab(
   const databaseDescription = !isDatabaseConfigured
     ? "Database disabled."
     : database?.client === "mongodb"
-      ? databaseReachable === false ? "MongoDB configured but unreachable." : `MongoDB${databaseReachable && database?.latencyMs != null ? ` | ${database.latencyMs}ms` : ""}`
+      ? databaseReachable === false ? "MongoDB configured but unreachable." : withLatency("MongoDB", database, " | ")
     : isPostgres
       ? databaseReachable === false
         ? "PostgreSQL configured but unreachable."
-        : `PostgreSQL` +
-          (databaseReachable && database?.latencyMs != null ? ` · ${database.latencyMs}ms` : "")
+        : withLatency("PostgreSQL", database)
       : databaseReachable === false
         ? "SQLite unreachable."
-        : `SQLite · local` +
-          (databaseReachable && database?.latencyMs != null ? ` · ${database.latencyMs}ms` : "");
+        : withLatency("SQLite · local", database);
   const handleDatabaseCheck = async () => {
     flashStatus("database", "busy", "Checking…");
     try {
@@ -209,8 +211,7 @@ const ServicesTab = forwardRef(function ServicesTab(
     ? "STUN only — no TURN relay configured."
     : turnReachable === false
       ? "Configured but unreachable."
-      : (turn?.managed ? "Cloudflare TURN" : "TURN relay") +
-        (turnReachable && turn?.latencyMs != null ? ` · ${turn.latencyMs}ms` : "");
+      : withLatency(turn?.managed ? "Cloudflare TURN" : "TURN relay", turn);
 
   const handleTurnCheck = async () => {
     flashStatus("turn", "busy", "Checking…");

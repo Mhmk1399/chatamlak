@@ -1,11 +1,12 @@
 import LanguageSwitcher from "../common/LanguageSwitcher.jsx";
 import ThemeSwitcher from "../common/ThemeSwitcher.jsx";
 import { t as localize, useLocale as useAppLocale } from "../../i18n/locale.js";
-import { useCallback, useEffect, useRef, useState, Activity } from "react";
+import { useCallback, useId, useEffect, useRef, useState, Activity } from "react";
 import {
   ArrowLeft,
   ArrowLeftFromLine,
-  ArrowRight,
+  ChevronDown,
+  ChevronRight,
   ArrowRightFromLine,
   Blocks,
   Chat,
@@ -18,6 +19,7 @@ import { api } from "./adminShared.js";
 import { GaugeIcon, LayoutDashboardIcon } from "../../icons/AnimatedIcons.jsx";
 import { useAdminCache } from "../../hooks/useAdminCache.js";
 import Tooltip from "../common/Tooltip.jsx";
+import ActivitySummary from "./ActivitySummary.jsx";
 import DashboardTab from "./DashboardTab.jsx";
 import UsersTab from "./UsersTab.jsx";
 import ChatsTab from "./ChatsTab.jsx";
@@ -26,15 +28,63 @@ import LogsTab from "./LogsTab.jsx";
 import SettingsTab from "./SettingsTab.jsx";
 import ServicesTab from "./ServicesTab.jsx";
 
-const TABS = [
-  { id: "dashboard", label: "Dashboard", icon: GaugeIcon,         anim: "" },
-  { id: "users",     label: "Users",     icon: Users,             anim: "icon-anim-pop" },
-  { id: "chats",     label: "Chats",     icon: Chat,              anim: "icon-anim-bob" },
-  { id: "actions",   label: "Actions",   icon: Wrench,            anim: "icon-anim-wiggle" },
-  { id: "services",  label: "Services",  icon: Blocks,            anim: "icon-anim-bob" },
-  { id: "settings",  label: "Settings",  icon: Settings,          anim: "icon-anim-spin-dir" },
-  { id: "logs",      label: "Logs",      icon: ScrollText,        anim: "icon-anim-sway" },
+const PRIMARY_TABS = [
+  { id: "dashboard", label: "Dashboard", icon: GaugeIcon },
+  { id: "users",     label: "Users",     icon: Users },
+  { id: "chats",     label: "Chats",     icon: Chat },
 ];
+
+const ADVANCED_TABS = [
+  { id: "actions",   label: "Actions",   icon: Wrench },
+  { id: "services",  label: "Services",  icon: Blocks },
+  { id: "settings",  label: "Settings",  icon: Settings },
+  { id: "logs",      label: "Logs",      icon: ScrollText },
+];
+
+const TABS = [...PRIMARY_TABS, ...ADVANCED_TABS];
+
+function AdminNavigation({ tab, selectTab, collapsed = false, expanded, toggleAdvanced }) {
+  const sectionId = useId();
+  const renderTab = ({ id, label, icon: Icon }) => {
+    const active = tab === id;
+    const text = localize(label);
+    return (
+      <Tooltip key={id} label={collapsed ? text : ""} className="w-full">
+        <button type="button" onClick={() => selectTab(id)} aria-current={active ? "page" : undefined} aria-label={text}
+          className={`flex min-h-11 w-full items-center rounded-xl text-start text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-brand-500
+            ${collapsed ? "justify-center" : "gap-3 px-3"}
+            ${active
+              ? "bg-brand-50 font-bold text-brand-700 dark:bg-brand-500/15 dark:text-brand-200"
+              : "text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/5"}`}>
+          <Icon size={18} aria-hidden="true" className="shrink-0" />
+          {!collapsed && <span className="flex-1">{text}</span>}
+          {!collapsed && <ChevronRight className="size-4 text-slate-400 md:hidden" aria-hidden="true" />}
+        </button>
+      </Tooltip>
+    );
+  };
+  return (
+    <div className="space-y-1">
+      {PRIMARY_TABS.map(renderTab)}
+      <div className="mt-3 border-t border-slate-200 pt-2 dark:border-white/10">
+        <Tooltip label={collapsed ? localize("Advanced tools") : ""} className="w-full">
+          <button type="button" onClick={toggleAdvanced} aria-label={localize("Advanced tools")}
+            aria-expanded={expanded} aria-controls={sectionId}
+            className={`flex min-h-11 w-full items-center rounded-xl text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-white/5 ${collapsed ? "justify-center" : "gap-3 px-3"}`}>
+            <Settings size={17} aria-hidden="true" className={expanded ? "text-brand-600 dark:text-brand-300" : ""} />
+            {!collapsed && <>
+              <span className="flex-1 text-start">{localize("Advanced tools")}</span>
+              <ChevronDown size={16} aria-hidden="true" className={`motion-safe:transition-transform ${expanded ? "rotate-180" : ""}`} />
+            </>}
+          </button>
+        </Tooltip>
+        <div id={sectionId} hidden={!expanded} className="mt-1 space-y-0.5">
+          {expanded && ADVANCED_TABS.map(renderTab)}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 // Auto-exit the panel after this much inactivity (no mouse/keyboard/touch).
 const IDLE_TIMEOUT_MS = 15 * 60 * 1000;
@@ -59,6 +109,8 @@ export default function AdminPanel({ user, onBack, isDark, onToggleTheme }) {
   const [tab, setTab]                 = useState("dashboard");
   const [sidebarOpen, setSidebarOpen] = useState(getInitialSidebarOpen);
   const tabRefs = useRef({});
+  const scrollRef = useRef(null);
+  const [advancedOpen, setAdvancedOpen] = useState(false);
 
   // ── Centralised cache ────────────────────────────────────────────────────
   // Each fetcher returns raw data that gets stored in the cache and passed
@@ -80,6 +132,7 @@ export default function AdminPanel({ user, onBack, isDark, onToggleTheme }) {
 
   // Convenience aliases so downstream JSX stays readable.
   const stats = cache.stats?.data ?? null;
+  const statsLoading = cache.stats?.loading ?? !cache.stats;
 
   // On phone-sized screens the sidebar becomes a full-page menu.
   const [isDesktopView, setIsDesktopView] = useState(
@@ -106,6 +159,7 @@ export default function AdminPanel({ user, onBack, isDark, onToggleTheme }) {
   }, []);
 
   const selectTab = useCallback((id) => {
+    scrollRef.current?.scrollTo(0, 0);
     setTab(id);
     setMobileView("detail");
   }, []);
@@ -216,6 +270,16 @@ export default function AdminPanel({ user, onBack, isDark, onToggleTheme }) {
   const activeTab = TABS.find((t) => t.id === tab);
   // The collapse/expand toggle only applies to the desktop sidebar.
   const showLabels = sidebarOpen;
+  const navigation = {
+    tab, selectTab, expanded: advancedOpen,
+    toggleAdvanced: () => {
+      if (advancedOpen && ADVANCED_TABS.some(item => item.id === tab)) {
+        setTab("dashboard");
+        scrollRef.current?.scrollTo(0, 0);
+      }
+      setAdvancedOpen(!advancedOpen);
+    },
+  };
 
   return (
     <div className="ouj-admin-panel relative flex h-full w-full overflow-hidden bg-slate-50 dark:bg-slate-900">
@@ -236,53 +300,39 @@ export default function AdminPanel({ user, onBack, isDark, onToggleTheme }) {
             </label>
           )}
           <Tooltip label={sidebarOpen ? localize("Collapse") : localize("Expand")} className="shrink-0">
-            <button type="button" onClick={toggleSidebar}
+            <button type="button" onClick={toggleSidebar} aria-label={sidebarOpen ? localize("Collapse") : localize("Expand")} aria-expanded={sidebarOpen}
               className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-transparent text-slate-400 transition hover:border-brand-200/60 hover:bg-brand-50/50 hover:text-brand-600 dark:text-slate-500 dark:hover:border-brand-500/20 dark:hover:bg-brand-500/5 dark:hover:text-brand-400">
-              {sidebarOpen ? <ArrowLeftFromLine size={15} className="icon-anim-nudge" /> : <ArrowRightFromLine size={15} className="icon-anim-nudge" />}
+              {sidebarOpen ? <ArrowLeftFromLine size={15} /> : <ArrowRightFromLine size={15} />}
             </button>
           </Tooltip>
         </div>
 
-        <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto p-2">
-          {TABS.map(({ id, label, icon: Icon, anim }) => (
-            <Tooltip key={id} label={!showLabels ? label : ""} className="w-full">
-              <button type="button"
-                onClick={() => selectTab(id)}
-                className={`flex h-9 w-full items-center rounded-xl border transition
-                  ${showLabels ? "gap-2.5 px-3 text-sm font-semibold" : "justify-center"}
-                  ${tab === id
-                    ? "border-brand-400 bg-brand-50 text-brand-700 dark:border-brand-400/60 dark:bg-brand-500/10 dark:text-brand-300"
-                    : "border-transparent text-slate-700 hover:bg-brand-50 hover:text-brand-700 dark:text-slate-100 dark:hover:bg-brand-500/10 dark:hover:text-brand-200"
-                  }`}>
-                <Icon size={15} className={`shrink-0 text-brand-500 ${anim}`} />
-                {showLabels && <span className="truncate">{localize(label)}</span>}
-              </button>
-            </Tooltip>
-          ))}
+        <div className="app-scroll min-h-0 flex-1 overflow-y-auto p-2">
+          <AdminNavigation {...navigation} collapsed={!showLabels} />
         </div>
 
         <div className="shrink-0 border-t border-slate-100 p-2 dark:border-white/5">
-          <Tooltip label={!showLabels ? localize("Exit") : ""} className="w-full">
+          <Tooltip label={!showLabels ? localize("Back to chats") : ""} className="w-full">
             <button type="button" onClick={onBack}
-              className={`flex h-9 w-full items-center rounded-xl text-rose-600 transition
-                hover:bg-rose-50 dark:text-rose-300 dark:hover:bg-rose-500/10
+              className={`flex h-11 w-full items-center rounded-xl text-slate-600 transition
+                hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5
                 ${showLabels ? "gap-2.5 px-3 text-sm font-semibold" : "justify-center"}`}>
-              <ArrowLeft size={15} className="shrink-0 icon-anim-slide" />
-              {showLabels && <span className="truncate">{localize("Exit")}</span>}
+              <ArrowLeft size={15} className="shrink-0" />
+              {showLabels && <span className="truncate">{localize("Back to chats")}</span>}
             </button>
           </Tooltip>
         </div>
       </nav>
 
       {/* Mobile full-page menu */}
-      <nav className={`
+      <nav inert={isDesktopView || mobileView !== "menu"} aria-hidden={isDesktopView || mobileView !== "menu"} className={`
         absolute inset-y-0 left-0 z-30 flex w-full flex-col
         bg-slate-50 transition-transform duration-300 ease-out will-change-transform
         dark:bg-slate-900
         md:hidden
         ${mobileView === "menu" ? "translate-x-0" : "-translate-x-full"}
       `}>
-        <div className="flex h-[72px] shrink-0 items-center gap-3 border-b border-slate-300/80 bg-white px-4 py-4 dark:border-brand-500/20 dark:bg-slate-900">
+        <div className="flex h-16 shrink-0 items-center gap-3 border-b border-slate-300/80 bg-white px-4 py-4 dark:border-brand-500/20 dark:bg-slate-900">
           <button type="button" onClick={onBack} aria-label={localize("Exit admin panel")}
             className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-rose-200 bg-white/80 text-rose-600 transition hover:border-rose-300 hover:shadow-md dark:border-rose-500/30 dark:bg-slate-950 dark:text-rose-200">
             <ArrowLeft size={18} />
@@ -293,18 +343,10 @@ export default function AdminPanel({ user, onBack, isDark, onToggleTheme }) {
           <LanguageSwitcher compact />
         </div>
 
-        <div className="app-scroll min-h-0 flex-1 overflow-y-auto p-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:pb-5">
-          <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs dark:border-white/5 dark:bg-slate-950/60">
-            {TABS.map(({ id, label, icon: Icon, anim }, index) => (
-              <button key={id} type="button"
-                onClick={() => selectTab(id)}
-                className={`flex h-14 w-full items-center gap-3 px-4 text-start transition active:bg-brand-50 dark:active:bg-brand-500/10
-                  ${index > 0 ? "border-t border-slate-100 dark:border-white/5" : ""}`}>
-                <Icon size={22} className={`shrink-0 text-brand-500 ${anim}`} />
-                <span className="flex-1 truncate text-base font-semibold text-slate-700 dark:text-slate-100">{localize(label)}</span>
-                <ArrowRight size={16} className="shrink-0 text-slate-300 dark:text-slate-600" />
-              </button>
-            ))}
+        <div className="app-scroll min-h-0 flex-1 space-y-4 overflow-y-auto p-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          {!isDesktopView && mobileView === "menu" && <ActivitySummary stats={stats} loading={statsLoading} />}
+          <div className="rounded-2xl border border-slate-200 bg-white p-2 dark:border-white/10 dark:bg-slate-950">
+            <AdminNavigation {...navigation} />
           </div>
         </div>
       </nav>
@@ -318,12 +360,14 @@ export default function AdminPanel({ user, onBack, isDark, onToggleTheme }) {
           md:relative md:z-auto md:w-auto md:translate-x-0
           ${mobileView === "detail" ? "translate-x-0" : "translate-x-full"}
         `}
+        inert={!isDesktopView && mobileView !== "detail"}
+        aria-hidden={!isDesktopView && mobileView !== "detail"}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
       >
-        <div className="ouj-admin-tab-header ouj-glass relative flex h-[72px] shrink-0 items-center gap-3 border-b border-slate-300/80 bg-white px-4 py-4 dark:border-brand-500/20 dark:bg-slate-900 md:h-12 md:gap-2 md:border-slate-200/80 md:bg-white/80 md:px-3 md:py-0 md:backdrop-blur-xs md:dark:border-white/5 md:dark:bg-slate-900/80">
-          <div className="relative z-10 ms-auto flex items-center gap-2"><ThemeSwitcher isDark={isDark} onToggle={onToggleTheme} /><LanguageSwitcher compact /></div>
+        <div className="ouj-admin-tab-header ouj-glass relative flex h-16 shrink-0 items-center gap-3 border-b border-slate-300/80 bg-white px-4 py-4 dark:border-brand-500/20 dark:bg-slate-900 md:h-14 md:gap-2 md:border-slate-200/80 md:bg-white/80 md:px-3 md:py-0 md:backdrop-blur-xs md:dark:border-white/5 md:dark:bg-slate-900/80">
+          <div className="relative z-10 flex items-center gap-2 md:ms-auto"><ThemeSwitcher isDark={isDark} onToggle={onToggleTheme} /><LanguageSwitcher compact /></div>
           <button type="button" onClick={() => setMobileView("menu")} aria-label={localize("Back to menu")}
             className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-brand-200 bg-white/80 text-brand-700 transition hover:border-brand-300 hover:shadow-md dark:border-brand-500/30 dark:bg-slate-950 dark:text-brand-200 md:hidden">
             <ArrowLeft size={18} />
@@ -333,9 +377,9 @@ export default function AdminPanel({ user, onBack, isDark, onToggleTheme }) {
           </span>
         </div>
 
-        <div className="app-scroll min-h-0 flex-1 overflow-y-auto p-4 pb-[calc(4.75rem+env(safe-area-inset-bottom))] md:p-5 md:pb-5">
-            <Activity mode={tab === "dashboard" ? "visible" : "hidden"}>
-              <DashboardTab ref={(r) => { tabRefs.current.dashboard = r; }} stats={stats} onStatsChange={refreshStats} />
+        <div ref={scrollRef} className="app-scroll min-h-0 flex-1 overflow-y-auto p-3 pb-[calc(4.75rem+env(safe-area-inset-bottom))] md:p-5 md:pb-5">
+            <Activity mode={tab === "dashboard" && (isDesktopView || mobileView === "detail") ? "visible" : "hidden"}>
+              <DashboardTab ref={(r) => { tabRefs.current.dashboard = r; }} stats={stats} loading={statsLoading} onNavigate={selectTab} onStatsChange={refreshStats} />
             </Activity>
             <Activity mode={tab === "services" ? "visible" : "hidden"}>
               <ServicesTab

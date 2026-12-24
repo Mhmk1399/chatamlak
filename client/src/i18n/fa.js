@@ -1,3 +1,4 @@
+import { faAdmin } from "./fa-admin.js";
 import { faUi } from "./fa-ui.js";
 import { faSettings } from "./fa-settings.js";
 import { faErrors } from "./fa-errors.js";
@@ -164,3 +165,5 @@ Object.assign(fa, {
   "Send message": "ارسال پیام", "Record voice message": "ضبط ویس", "Stop recording": "پایان ضبط", "Save edit": "ذخیرهٔ ویرایش",
   "Play voice message": "پخش ویس", "Pause voice message": "توقف پخش ویس", "Recording voice": "در حال ضبط ویس",
 });
+
+Object.assign(fa, faAdmin);

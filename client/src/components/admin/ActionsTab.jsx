@@ -106,7 +106,7 @@ function CheckUpdateRow({ appInfo }) {
   useAppLocale();
   const [status, setStatus] = useState(null);
   const resetRef = useRef(null);
-  const versionLabel = String(appInfo?.version || "Unknown").trim() || "Unknown";
+  const versionLabel = String(appInfo?.version || "").trim() || localize("Unknown");
 
   useEffect(
     () => () => {
@@ -473,7 +473,7 @@ const ActionsTab = forwardRef(function ActionsTab({ serviceStatus }, ref) {
         title={localize("Restore database")}
         message={
           pendingFile
-            ? `Replace the current database with "${pendingFile.name}"? This overwrites all existing data and cannot be undone.`
+            ? localize('Replace the current database with "{file}"? This overwrites all existing data and cannot be undone.', { file: pendingFile.name })
             : ""
         }
         confirmLabel={rowStatus.restore?.type === "busy" ? localize("Restoring…") : localize("Restore")}

@@ -1,408 +1,162 @@
-import { t as localize, useLocale as useAppLocale } from "../../i18n/locale.js";
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
-import {
-  Activity,
-  Ban,
-  Bell,
-  Chat,
-  Database,
-  Files,
-  Megaphone,
-  MemoryStick,
-  MessageCircleMore,
-  MonitorDot,
-  User,
-  Users,
-  UserPlus,
-  Wifi,
-} from "../../icons/lucide.js";
-import { api, cardCls, fmtBytes, fmtUptime } from "./adminShared.js";
-import { SectionHeading } from "./AdminCommon.jsx";
+import { forwardRef, useCallback, useEffect, useId, useImperativeHandle, useRef, useState } from "react";
+import { ChevronDown, ChevronRight, Chat, Refresh, Users } from "../../icons/lucide.js";
+import { formatNumber, t, useLocale } from "../../i18n/locale.js";
+import { api, fmtBytes, fmtUptime } from "./adminShared.js";
+import ActivitySummary from "./ActivitySummary.jsx";
 import Tooltip from "../common/Tooltip.jsx";
 
-const prefersReducedMotion = () =>
-  typeof window !== "undefined" &&
-  window.matchMedia &&
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const additionalStats = [
+  ["newUsers7d", "New Users (7d)", "Users registered in the last 7 days"],
+  ["bannedUsers", "Banned"],
+  ["groupChats", "Total Groups"],
+  ["channelChats", "Total Channels"],
+  ["totalMessages", "Total Messages"],
+  ["totalFiles", "Uploaded Files", "Total media/files attached to messages"],
+  ["pushSubscriptions", "Push Devices", "Registered web-push notification subscriptions"],
+  ["totalSessions", "Active Sessions"],
+];
 
-// Eases a value toward `target`, starting from 0 on first mount and smoothly
-// tweening from the last shown value on subsequent updates (e.g. auto-refresh).
-function useCountUp(target, duration = 900) {
-  const [val, setVal] = useState(0);
-  const fromRef = useRef(0);
-  const rafRef = useRef(0);
-
-  useEffect(() => {
-    if (typeof target !== "number" || !Number.isFinite(target))
-      return undefined;
-    if (prefersReducedMotion()) {
-      fromRef.current = target;
-      setVal(target);
-      return undefined;
-    }
-    const from = fromRef.current;
-    const start = performance.now();
-    const ease = (t) => 1 - Math.pow(1 - t, 3);
-    const tick = (now) => {
-      const p = Math.min(1, (now - start) / duration);
-      const cur = from + (target - from) * ease(p);
-      fromRef.current = cur;
-      setVal(cur);
-      if (p < 1) rafRef.current = requestAnimationFrame(tick);
-      else fromRef.current = target;
-    };
-    cancelAnimationFrame(rafRef.current);
-    rafRef.current = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafRef.current);
-  }, [target, duration]);
-
-  return val;
-}
-
-function CountUp({ value }) {
-  const numeric = typeof value === "number" && Number.isFinite(value);
-  const animated = useCountUp(numeric ? value : NaN);
-  if (!numeric) return value ?? "—";
-  return Math.round(animated).toLocaleString();
-}
-
-const GAUGE_COLORS = {
-  emerald: { track: "#d1fae5", fill: "#66308d", dark_track: "#064e3b" },
-  orange: { track: "#fed7aa", fill: "#f97316", dark_track: "#431407" },
-  rose: { track: "#fecdd3", fill: "#f43f5e", dark_track: "#4c0519" },
-};
-
-function SemiCircleGauge({
-  pct,
-  color = "emerald",
-  label,
-  sublabel,
-  size = 120,
-}) {
-  useAppLocale();
-  const target = Math.max(0, Math.min(100, pct || 0));
-  const safe = useCountUp(target);
-  const r = 44,
-    cx = 60,
-    cy = 60;
-  const circ = Math.PI * r;
-  const offset = circ - (safe / 100) * circ;
-  const c = GAUGE_COLORS[color] || GAUGE_COLORS.emerald;
-  const isDark =
-    typeof document !== "undefined" &&
-    document.documentElement.classList.contains("dark");
-  const trackColor = isDark ? c.dark_track : c.track;
-
+function Resource({ label, used, total, detail }) {
+  const valid = Number.isFinite(used) && total > 0;
+  const percent = valid ? Math.min(100, Math.max(0, Math.round(100 * used / total))) : 0;
+  const fill = percent > 85 ? "bg-rose-500" : percent > 65 ? "bg-amber-500" : "bg-accent-600";
   return (
-    <div className="flex flex-col items-center" style={{ width: size }}>
-      <svg
-        viewBox="0 0 120 68"
-        width={size}
-        height={size * 0.6}
-        style={{ overflow: "visible" }}
-        aria-hidden="true"
-      >
-        <path
-          d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`}
-          fill="none"
-          stroke={trackColor}
-          strokeWidth="6"
-          strokeLinecap="round"
-        />
-        <path
-          d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`}
-          fill="none"
-          stroke={c.fill}
-          strokeWidth="6"
-          strokeLinecap="round"
-          strokeDasharray={`${circ}`}
-          strokeDashoffset={`${offset}`}
-        />
-        <text
-          x={cx}
-          y={cy - 4}
-          textAnchor="middle"
-          fontSize="16"
-          fontWeight="700"
-          fill={c.fill}
-          fontFamily="inherit"
-        >
-          {safe.toFixed(0)}%
-        </text>
-      </svg>
-      {label && (
-        <p className="mt-1 text-center text-xs font-semibold text-slate-600 dark:text-slate-300">
-          {localize(label)}
-        </p>
-      )}
-      {sublabel && (
-        <p className="text-center text-[10px] text-slate-400 dark:text-slate-500">
-          {sublabel}
-        </p>
-      )}
+    <div className="min-w-0 space-y-2">
+      <div className="flex items-center justify-between gap-2 text-sm font-medium">
+        <span>{label}</span>
+        <span className="text-xs tabular-nums">{valid ? formatNumber(percent / 100, { style: "percent" }) : "—"}</span>
+      </div>
+      <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-white/10">
+        <div className={`h-full rounded-full motion-safe:transition-[width] ${fill}`} style={{ width: percent + "%" }} />
+      </div>
+      <p className="text-xs text-slate-500 dark:text-slate-400">
+        {valid ? detail ?? `${fmtBytes(used)} / ${fmtBytes(total)}` : t("Unavailable")}
+      </p>
     </div>
   );
 }
 
-const DashboardTab = forwardRef(function DashboardTab({ stats, onStatsChange }, ref) {
-  useAppLocale();
-  const [sys, setSys] = useState(null);
-  // Parent owns `/api/admin/stats` polling; keep a stable ref so manual refresh
-  // can still bump stats without putting an unstable callback in effect deps.
-  const onStatsChangeRef = useRef(onStatsChange);
-  useEffect(() => {
-    onStatsChangeRef.current = onStatsChange;
-  }, [onStatsChange]);
-
-  const loadSys = useCallback(async () => {
+// Mounted only after the manager explicitly requests technical details.
+const Resources = forwardRef(function Resources(_, ref) {
+  const [data, setData] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const inFlight = useRef(false);
+  const refresh = useCallback(async () => {
+    if (inFlight.current || document.visibilityState === "hidden") return;
+    inFlight.current = true;
     try {
-      const d = await api.get("/api/admin/system");
-      setSys(d);
-    } catch {}
+      const result = await api.get("/api/admin/system");
+      if (!result?.memory) throw new Error();
+      setData(result);
+      setFailed(false);
+    } catch { setFailed(true); }
+    finally { inFlight.current = false; }
   }, []);
-
-  // Poll system gauges only. Stats are refreshed by AdminPanel's interval —
-  // calling onStatsChange here previously created a fetch/render loop whenever
-  // the parent passed a new inline callback.
+  useImperativeHandle(ref, () => ({ refresh }), [refresh]);
   useEffect(() => {
-    let cancelled = false;
-    const tick = () => {
-      if (cancelled) return;
-      if (typeof document !== "undefined" && document.visibilityState === "hidden") {
-        return;
-      }
-      loadSys();
-    };
-    tick();
-    const onVisible = () => {
-      if (document.visibilityState === "visible") tick();
-    };
-    document.addEventListener("visibilitychange", onVisible);
-    return () => {
-      cancelled = true;
-      document.removeEventListener("visibilitychange", onVisible);
-    };
-  }, [loadSys]);
+    refresh();
+    document.addEventListener("visibilitychange", refresh);
+    return () => document.removeEventListener("visibilitychange", refresh);
+  }, [refresh]);
 
-  useImperativeHandle(ref, () => ({
-    refresh: () => {
-      loadSys();
-      onStatsChangeRef.current?.();
-    },
-  }), [loadSys]);
-
-  // `sys` retains the last successfully fetched data; it is never reset to null
-  // after the first load, so a refresh in-flight keeps showing the prior values.
-  const displaySys = sys;
-
-  const sysPct = displaySys
-    ? Math.round((displaySys.memory.systemUsed / displaySys.memory.systemTotal) * 100)
-    : 0;
-  const heapPct = displaySys
-    ? Math.round((displaySys.memory.heapUsed / displaySys.memory.heapTotal) * 100)
-    : 0;
-  const load1 = displaySys?.loadAvg?.[0] ?? null;
-  const loadPct = displaySys
-    ? Math.round(Math.min(100, (load1 / (displaySys.cpuCount || 1)) * 100))
-    : 0;
-  const diskTotal = displaySys?.storage?.diskTotalBytes ?? 0;
-  const diskUsed = displaySys?.storage?.diskUsedBytes ?? 0;
-  const diskPct = diskTotal > 0 ? Math.round((diskUsed / diskTotal) * 100) : 0;
-  const databaseSize = displaySys?.storage?.dbSizeBytes;
-
-  const gaugeColor = (pct) =>
-    pct > 85 ? "rose" : pct > 65 ? "orange" : "emerald";
-
-  const chatBreakdown = stats
-    ? `${stats.groupChats ?? 0} groups · ${stats.channelChats ?? 0} channels`
-    : undefined;
-
-  const statCards = [
-    {
-      label: "Total Users",
-      value: stats?.totalUsers,
-      icon: User,
-      accent: "emerald",
-    },
-    {
-      label: "Online Users",
-      value: stats?.onlineUsers,
-      icon: Wifi,
-      accent: "emerald",
-      hint: "Users currently active (seen in the last 30 seconds)",
-    },
-    {
-      label: "New Users (7d)",
-      value: stats?.newUsers7d,
-      icon: UserPlus,
-      accent: "emerald",
-      hint: "Users registered in the last 7 days",
-    },
-    { label: "Banned", value: stats?.bannedUsers, icon: Ban, accent: "rose" },
-    {
-      label: "Total Chats",
-      value: stats?.totalChats,
-      icon: Chat,
-      accent: "emerald",
-      hint: chatBreakdown,
-    },
-    {
-      label: "Total Groups",
-      value: stats?.groupChats,
-      icon: Users,
-      accent: "emerald",
-      hint: "Group chats",
-    },
-    {
-      label: "Total Channels",
-      value: stats?.channelChats,
-      icon: Megaphone,
-      accent: "emerald",
-      hint: "Channels",
-    },
-    {
-      label: "Total Messages",
-      value: stats?.totalMessages,
-      icon: MessageCircleMore,
-      accent: "emerald",
-    },
-    {
-      label: "Messages (24h)",
-      value: stats?.messagesLast24h,
-      icon: MessageCircleMore,
-      accent: "emerald",
-      hint: "Messages sent in the last 24 hours",
-    },
-    {
-      label: "Uploaded Files",
-      value: stats?.totalFiles,
-      icon: Files,
-      accent: "emerald",
-      hint: "Total media/files attached to messages",
-    },
-    {
-      label: "Push Devices",
-      value: stats?.pushSubscriptions,
-      icon: Bell,
-      accent: "emerald",
-      hint: "Registered web-push notification subscriptions",
-    },
-    {
-      label: "Active Sessions",
-      value: stats?.totalSessions,
-      icon: MonitorDot,
-      accent: "emerald",
-    },
-  ];
-
-  const infoCards = [
-    {
-      label: "Database Size",
-      value: databaseSize != null ? fmtBytes(databaseSize) : "—",
-      icon: Database,
-      hint: "Database storage size",
-    },
-    {
-      label: "Process RSS",
-      value: displaySys ? fmtBytes(displaySys.memory.rss) : "—",
-      icon: MemoryStick,
-      hint: "Total RAM used by the server process (Resident Set Size)",
-    },
-    {
-      label: "Uptime",
-      value: displaySys ? fmtUptime(displaySys.uptime) : "—",
-      icon: Activity,
-      accent: true,
-    },
-  ];
-
+  const { memory, storage, loadAvg, cpuCount } = data ?? {};
   return (
-    <div className="space-y-5">
-      {/* Resource gauges */}
-      <div>
-        <SectionHeading>{localize("Resources")}</SectionHeading>
-        <div className={cardCls + " p-4"}>
-          <div className="flex flex-wrap items-start justify-around gap-2">
-            <SemiCircleGauge
-              pct={loadPct}
-              color={gaugeColor(loadPct)}
-              label={localize("CPU Load")}
-              sublabel={displaySys ? `${load1?.toFixed(2)} avg · ${displaySys.cpuCount} core${displaySys.cpuCount !== 1 ? "s" : ""}` : "—"}
-            />
-            <SemiCircleGauge
-              pct={heapPct}
-              color={gaugeColor(heapPct)}
-              label={localize("App Memory")}
-              sublabel={displaySys ? `${fmtBytes(displaySys.memory.heapUsed)} / ${fmtBytes(displaySys.memory.heapTotal)}` : "—"}
-            />
-            <SemiCircleGauge
-              pct={sysPct}
-              color={gaugeColor(sysPct)}
-              label={localize("System Memory")}
-              sublabel={displaySys ? `${fmtBytes(displaySys.memory.systemUsed)} / ${fmtBytes(displaySys.memory.systemTotal)}` : "—"}
-            />
-            <SemiCircleGauge
-              pct={diskPct}
-              color={gaugeColor(diskPct)}
-              label={localize("Disk Storage")}
-              sublabel={displaySys
-                ? (diskTotal > 0 ? `${fmtBytes(diskUsed)} / ${fmtBytes(diskTotal)}` : "Unavailable")
-                : "—"}
-            />
-          </div>
+    <section className="space-y-4 border-t border-slate-200 pt-4 dark:border-white/10">
+      <h3 className="font-semibold">{t("Resources")}</h3>
+      {failed && <p role="status" className="text-sm text-rose-600 dark:text-rose-300">{t("Server resources unavailable.")}</p>}
+      {!data && !failed && <p role="status" className="text-sm">{t("Loading…")}</p>}
+      {data && <>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Resource label={t("CPU Load")} used={loadAvg?.[0]} total={cpuCount}
+            detail={t(cpuCount === 1 ? "{load} avg · {count} core" : "{load} avg · {count} cores", {
+              load: formatNumber(loadAvg?.[0], { maximumFractionDigits: 2 }), count: cpuCount,
+            })} />
+          <Resource label={t("App Memory")} used={memory.heapUsed} total={memory.heapTotal} />
+          <Resource label={t("System Memory")} used={memory.systemUsed} total={memory.systemTotal} />
+          <Resource label={t("Disk Storage")} used={storage?.diskUsedBytes} total={storage?.diskTotalBytes} />
         </div>
-
-        <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {infoCards.map(({ label, value, icon: Icon, accent, hint }) => (
-            <Tooltip key={label} label={localize(hint)} placement="bottom" as="div" className="w-full">
-              <div className={cardCls + " w-full px-4 py-3"}>
-                <div className="mb-1 flex items-center gap-1.5">
-                  <Icon size={11} className="shrink-0 text-brand-500" />
-                  <span className="truncate text-[10px] font-semibold uppercase tracking-[0.15em] text-slate-400 dark:text-slate-500">
-                    {localize(label)}
-                  </span>
-                </div>
-                <span
-                  className={`text-base font-bold ${accent ? "text-brand-600 dark:text-brand-400" : "text-slate-700 dark:text-slate-200"}`}
-                >
-                  {value}
-                </span>
-              </div>
-            </Tooltip>
+        <dl className="grid gap-3 text-xs sm:grid-cols-3">
+          {[
+            ["Database Size", fmtBytes(storage?.dbSizeBytes), "Database storage size"],
+            ["Process RSS", fmtBytes(memory.rss), "Total RAM used by the server process (Resident Set Size)"],
+            ["Uptime", fmtUptime(data.uptime)],
+          ].map(([label, value, hint]) => (
+            <div key={label} className="flex flex-wrap justify-between gap-2 sm:flex-col">
+              <dt className="text-slate-500 dark:text-slate-400"><Tooltip label={t(hint)}><span>{t(label)}</span></Tooltip></dt>
+              <dd className="font-bold">{value}</dd>
+            </div>
           ))}
-        </div>
-      </div>
-
-      {/* Overview stat cards */}
-      <div>
-        <SectionHeading>{localize("Overview")}</SectionHeading>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {statCards.map(({ label, value, icon: Icon, accent, hint }) => (
-            <Tooltip key={label} label={localize(hint)} placement="bottom" as="div" className="w-full">
-              <div className={cardCls + " w-full px-4 py-3"}>
-                <div className="flex items-center gap-1.5">
-                  <Icon
-                    size={12}
-                    className={
-                      accent === "rose" ? "text-rose-400" : "text-brand-500"
-                    }
-                  />
-                  <p className="truncate text-[10px] font-semibold uppercase tracking-[0.15em] text-slate-400 dark:text-slate-500">
-                    {localize(label)}
-                  </p>
-                </div>
-                <p
-                  className={`mt-1.5 text-2xl font-bold ${accent === "rose" ? "text-rose-500 dark:text-rose-400" : "text-brand-700 dark:text-brand-300"}`}
-                >
-                  <CountUp value={value} />
-                </p>
-              </div>
-            </Tooltip>
-          ))}
-        </div>
-      </div>
-    </div>
+        </dl>
+      </>}
+    </section>
   );
 });
 
+const DashboardTab = forwardRef(function DashboardTab({ stats, loading, onNavigate, onStatsChange }, ref) {
+  useLocale();
+  const [expanded, setExpanded] = useState(false);
+  const detailsId = useId();
+  const resources = useRef(null);
+  const refreshResources = useCallback(() => resources.current?.refresh(), []);
+  useImperativeHandle(ref, () => ({ refresh: refreshResources }), [refreshResources]);
+  const actions = [
+    { id: "users", title: t("Manage users"), Icon: Users, hint: stats?.newUsers7d != null && t("{count} new in the last 7 days", { count: stats.newUsers7d }) },
+    { id: "chats", title: t("Manage chats"), Icon: Chat, hint: stats?.groupChats != null && stats?.channelChats != null && t("{groups} groups · {channels} channels", { groups: stats.groupChats, channels: stats.channelChats }) },
+  ];
+
+  return (
+    <div className="mx-auto max-w-5xl space-y-4 text-slate-800 dark:text-slate-100 sm:space-y-5">
+      <section aria-labelledby={detailsId + "-title"}>
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <h2 id={detailsId + "-title"} className="text-base font-bold">{t("Chat activity")}</h2>
+          <Tooltip label={t("Refresh statistics")}>
+            <button type="button" aria-label={t("Refresh statistics")} disabled={loading}
+              onClick={() => { onStatsChange(); refreshResources(); }}
+              className="inline-flex size-11 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-white/10">
+              <Refresh size={17} className={loading ? "motion-safe:animate-spin" : ""} />
+            </button>
+          </Tooltip>
+        </div>
+        <ActivitySummary stats={stats} loading={loading} />
+      </section>
+      <div className="grid gap-2 sm:grid-cols-2 sm:gap-4">
+        {actions.map(({ id, title, hint, Icon }) => (
+          <button type="button" key={id} onClick={() => onNavigate(id)}
+            className="group flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3 text-start transition-colors hover:border-brand-300 focus-visible:outline-2 focus-visible:outline-brand-500 dark:border-white/10 dark:bg-slate-950 dark:hover:border-brand-400 sm:p-5">
+            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-200"><Icon size={21} /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-bold">{title}</span>
+              {hint && <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">{hint}</span>}
+            </span>
+            <ChevronRight className="size-4 shrink-0 text-slate-400 group-hover:text-brand-500" />
+          </button>
+        ))}
+      </div>
+      <section className="rounded-2xl border border-slate-200 bg-white dark:border-white/10 dark:bg-slate-950">
+        <h2>
+          <button type="button" onClick={() => setExpanded(open => !open)} aria-expanded={expanded} aria-controls={detailsId}
+            className="flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl px-4 py-3 text-start text-sm font-semibold text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-white/5">
+            {t("More statistics and server resources")}
+            <ChevronDown size={16} className={`shrink-0 motion-safe:transition-transform ${expanded ? "rotate-180" : ""}`} />
+          </button>
+        </h2>
+        <div id={detailsId} hidden={!expanded} className="space-y-5 p-4 pt-2">
+          {expanded && <>
+            <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {additionalStats.map(([key, label, hint]) => (
+                <div key={key} className="rounded-xl bg-slate-50 px-3 py-2 dark:bg-white/5">
+                  <dt className="text-xs leading-5 text-slate-600 dark:text-slate-400">
+                    <Tooltip label={t(hint)}><span>{t(label)}</span></Tooltip>
+                  </dt>
+                  <dd className="mt-1 text-base font-semibold tabular-nums">{stats?.[key] == null ? "—" : formatNumber(stats[key])}</dd>
+                </div>
+              ))}
+            </dl>
+            <Resources ref={resources} />
+          </>}
+        </div>
+      </section>
+    </div>
+  );
+});
 export default DashboardTab;

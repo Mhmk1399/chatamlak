@@ -45,8 +45,8 @@
     "semantic_hash": ""
   },
   "client/src/components/admin/ActionsTab.jsx": {
-    "mtime": 1797676145.8171604,
-    "ast_hash": "aa4296e5a897347d51b815159b1ee459",
+    "mtime": 1798148753.0594063,
+    "ast_hash": "1061e327483fcdd587659a3ed48a8a38",
     "semantic_hash": ""
   },
   "client/src/components/admin/AdminClaimCard.jsx": {
@@ -55,38 +55,38 @@
     "semantic_hash": ""
   },
   "client/src/components/admin/AdminCommon.jsx": {
-    "mtime": 1795953103.0867243,
-    "ast_hash": "43c8de8946266c99c14f5ad2ab192269",
+    "mtime": 1798148943.1675959,
+    "ast_hash": "1295a5cf8d206c8536c3ce4785994595",
     "semantic_hash": ""
   },
   "client/src/components/admin/AdminGroupModal.jsx": {
-    "mtime": 1794210066.9480793,
-    "ast_hash": "0ddc900611698e982a629916281b6533",
+    "mtime": 1798148943.1838086,
+    "ast_hash": "33b47b7c0c5e668f6095df0645d0756c",
     "semantic_hash": ""
   },
   "client/src/components/admin/AdminPanel.jsx": {
-    "mtime": 1795953265.673548,
-    "ast_hash": "821965e1ffaf159389be0303b1e65508",
+    "mtime": 1798148753.0494192,
+    "ast_hash": "c3a933ce677d28b4ecd4a3a2b41de1dc",
     "semantic_hash": ""
   },
   "client/src/components/admin/AdminUserModal.jsx": {
-    "mtime": 1795953103.0822704,
-    "ast_hash": "864e845a4a1288d9063e2c893663d39d",
+    "mtime": 1798148943.1862085,
+    "ast_hash": "3f1c441e1104a2f67e61e3becc48d7e8",
     "semantic_hash": ""
   },
   "client/src/components/admin/ChatsTab.jsx": {
-    "mtime": 1793687767.2350557,
-    "ast_hash": "be421a8724b5790d8f4f8e1565979de1",
+    "mtime": 1798147729.4871964,
+    "ast_hash": "ac57318df2fc8cb97dc3e394f87a7294",
     "semantic_hash": ""
   },
   "client/src/components/admin/DashboardTab.jsx": {
-    "mtime": 1796717377.0670166,
-    "ast_hash": "c9ae4c67c0af36e003892bd73c5fb829",
+    "mtime": 1798148753.0526514,
+    "ast_hash": "2de4826c6048eade97abbf0ad651ce7e",
     "semantic_hash": ""
   },
   "client/src/components/admin/LogsTab.jsx": {
-    "mtime": 1793687240.5186753,
-    "ast_hash": "7bc75461b78a8fbc6dcb3dcd6d3d4b6a",
+    "mtime": 1798148725.088349,
+    "ast_hash": "9cb9ec6800276dff5e33757731e49480",
     "semantic_hash": ""
   },
   "client/src/components/admin/RemoteChannelSetupModal.jsx": {
@@ -95,18 +95,18 @@
     "semantic_hash": ""
   },
   "client/src/components/admin/ServicesTab.jsx": {
-    "mtime": 1793699341.6468625,
-    "ast_hash": "5d86d46e3adc9e886436504a0e3b0eb8",
+    "mtime": 1798147729.4941618,
+    "ast_hash": "de04711da3c739ce2b1edc2109d3cebc",
     "semantic_hash": ""
   },
   "client/src/components/admin/SettingsTab.jsx": {
-    "mtime": 1794210066.9358838,
-    "ast_hash": "d3e922281709d21ee09e0576964037c9",
+    "mtime": 1798147663.8586833,
+    "ast_hash": "8aae1e5521cb2ed4d869cdf300067b33",
     "semantic_hash": ""
   },
   "client/src/components/admin/UsersTab.jsx": {
-    "mtime": 1793784321.5692444,
-    "ast_hash": "a1e613714125de2758f519f139068239",
+    "mtime": 1798147729.4827855,
+    "ast_hash": "4795cf9169282a6fbc265a4270c871e4",
     "semantic_hash": ""
   },
   "client/src/components/admin/adminShared.js": {
@@ -285,8 +285,8 @@
     "semantic_hash": ""
   },
   "client/src/components/modals/ConfirmModal.jsx": {
-    "mtime": 1795952748.9031599,
-    "ast_hash": "ee0c07a2d75eea938a20fa46fb03ecde",
+    "mtime": 1798147663.8629239,
+    "ast_hash": "efd8ba8cf045b5c5833f1619ee9c84a8",
     "semantic_hash": ""
   },
   "client/src/components/modals/ConfirmPasswordModal.jsx": {
@@ -570,8 +570,8 @@
     "semantic_hash": ""
   },
   "client/src/i18n/fa.js": {
-    "mtime": 1797676711.2451525,
-    "ast_hash": "34c93f85fe546d25cef49dcd3a13c84c",
+    "mtime": 1798147460.8746407,
+    "ast_hash": "8444ad081c46f3e9f890d5582a4e9fd9",
     "semantic_hash": ""
   },
   "client/src/i18n/locale.js": {
@@ -2670,8 +2670,8 @@
     "semantic_hash": ""
   },
   "docs/Admin-Panel.md": {
-    "mtime": 1797676144.618349,
-    "ast_hash": "7258ee8593e44bb8f0077066b1b126a1",
+    "mtime": 1798148429.0574267,
+    "ast_hash": "424659593c132b83766cff4c575ee6be",
     "semantic_hash": ""
   },
   "docs/CDN-Setup.md": {
@@ -2765,8 +2765,8 @@
     "semantic_hash": ""
   },
   "docs/fa/Admin-Panel.md": {
-    "mtime": 1797676144.3144262,
-    "ast_hash": "f341713f8baa698334bfd181308cb92b",
+    "mtime": 1798148406.2111087,
+    "ast_hash": "1805281ee7100098870a9d97db27b140",
     "semantic_hash": ""
   },
   "docs/fa/CDN-Setup.md": {
@@ -4652,6 +4652,31 @@
   "shared/callAvailability.js": {
     "mtime": 1798144062.7766767,
     "ast_hash": "037d8262aa4313e839cd656776bd96b4",
+    "semantic_hash": ""
+  },
+  "client/src/components/admin/ActivitySummary.jsx": {
+    "mtime": 1798148406.2071962,
+    "ast_hash": "e79ed8aad3908588787583537a8b2324",
+    "semantic_hash": ""
+  },
+  "client/src/components/admin/UserActions.jsx": {
+    "mtime": 1798147546.2506933,
+    "ast_hash": "a67c378b2c5eb12af427df8cb7407bc9",
+    "semantic_hash": ""
+  },
+  "client/src/components/admin/useAdminConfirmation.js": {
+    "mtime": 1798147728.0544307,
+    "ast_hash": "9d8a91c834a7e8298cb34c19e7efac6a",
+    "semantic_hash": ""
+  },
+  "client/src/i18n/fa-admin.js": {
+    "mtime": 1798148943.1908164,
+    "ast_hash": "512a932f92f8ad2d22c9ddd705ec4a71",
+    "semantic_hash": ""
+  },
+  "client/test/components/admin/AdminPersian.test.jsx": {
+    "mtime": 1798148895.5725715,
+    "ast_hash": "721039790f585b3d44285f8e70d2c188",
     "semantic_hash": ""
   }
 }

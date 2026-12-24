@@ -1,4 +1,4 @@
-import { t as localize, useLocale as useAppLocale } from "../../i18n/locale.js";
+import { getLocale, t as localize, tError, useLocale as useAppLocale } from "../../i18n/locale.js";
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import {
   Ban,
@@ -29,9 +29,43 @@ import {
 import { api, cardCls, btnDanger, fmtDateTime, DEFAULT_PAGE_SIZE } from "./adminShared.js";
 import { LoadingRows, EmptyState, Pagination, TabToolbar, TabSearchInput } from "./AdminCommon.jsx";
 import ConfirmModal from "../modals/ConfirmModal.jsx";
-import { hasPersian } from "../../utils/fontUtils.js";
+
+// Only parse the structured details written by the admin endpoints. Account names,
+// chat titles, settings keys, filenames and raw server logs stay verbatim.
+function eventDetail({ action, details }) {
+  if (!details || getLocale() !== "fa") return details;
+  if (action === "user.role" || action === "user.create") {
+    const role = /^role=(user|owner|admin)$/.exec(details)?.[1];
+    if (role) return localize("Role: {role}", { role: localize(role) });
+  }
+  if (action === "chat.member_role") {
+    const change = /^(@\S+) → (member|admin|owner)$/.exec(details);
+    if (change) return localize("{account} · Role: {role}", { account: change[1], role: localize(change[2]) });
+  }
+  if (action === "chat.create" || action === "chat.member_add") {
+    const counts = /^(?:type=(group|channel) added_all|all added)=(\d+) skipped_left=(\d+)$/.exec(details);
+    if (counts) {
+      const summary = localize("{added} added · {skipped} previously left", {
+        added: Number(counts[2]), skipped: Number(counts[3]),
+      });
+      return counts[1] ? localize(counts[1]) + " · " + summary : summary;
+    }
+  }
+  if (action === "admin.claim_success") {
+    const role = /^User promoted to (owner|admin) via admin API token$/.exec(details)?.[1];
+    if (role) return localize("Admin token granted the {role} role", { role: localize(role) });
+  }
+  if (action === "remoteChannel.test" && details.startsWith("Connected as ")) {
+    return localize("Connected as {account}", { account: details.slice("Connected as ".length) });
+  }
+  return localize(details);
+}
 
 const LOG_ACTION_META = {
+  "chat.remote_edit": { label: "Remote channel edited", color: "slate", icon: Pencil },
+  "service.restart_blocked": { label: "Service restart blocked", color: "rose", icon: ShieldOff },
+  "service.stop_blocked": { label: "Service stop blocked", color: "rose", icon: ShieldOff },
+  "nginx.reload_blocked": { label: "Nginx reload blocked", color: "rose", icon: ShieldOff },
   "user.create":                        { label: "User created",                color: "emerald", icon: UserPlus },
   "user.edit":                          { label: "User edited",                 color: "slate",   icon: Pencil },
   "user.delete":                        { label: "User deleted",                color: "rose",    icon: Trash },
@@ -148,7 +182,7 @@ const AdminLogView = forwardRef(function AdminLogView({ currentUser, active = tr
       <TabToolbar>
         <TabSearchInput value={search} onChange={changeSearch} placeholder={localize("Search logs…")} />
         {isOwner && (
-          <button type="button" onClick={() => setConfirmOpen(true)}
+          <button type="button" onClick={() => setConfirmOpen(true)} aria-label={localize("Clear admin logs")}
             className={btnDanger + " w-9 shrink-0 justify-center px-0 sm:w-auto sm:justify-start sm:px-3"}>
             <Trash size={16} className="icon-anim-slide shrink-0" />
             <span className="hidden sm:inline">{localize("Clear")}</span>
@@ -173,8 +207,7 @@ const AdminLogView = forwardRef(function AdminLogView({ currentUser, active = tr
               const meta   = LOG_ACTION_META[entry.action] || { label: entry.action, color: "slate", icon: History };
               const Icon   = meta.icon || History;
               const colors = LOG_COLORS[meta.color] || LOG_COLORS.slate;
-              const detailText      = [entry.targetLabel, entry.details].filter(Boolean).join(" · ");
-              const detailHasPersian = hasPersian(detailText);
+              const details = eventDetail(entry);
               return (
                 <div key={i} className={`flex items-start gap-3 px-4 py-3 ${i < logs.length - 1 ? "border-b border-slate-100 dark:border-white/5" : ""}`}>
                   <div className={`flex h-7 w-7 shrink-0 items-center justify-center ${colors.icon}`}>
@@ -183,12 +216,12 @@ const AdminLogView = forwardRef(function AdminLogView({ currentUser, active = tr
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span className="text-xs font-bold text-slate-700 dark:text-slate-200">{localize(meta.label)}</span>
-                      {entry.status === "error" && <span className="text-[10px] font-semibold text-rose-500">{localize("failed")}</span>}
+                      {(entry.status === "error" || entry.status === "failure") && <span className="text-[10px] font-semibold text-rose-500">{localize("failed")}</span>}
                     </div>
-                    <p className={`mt-0.5 truncate text-[11px] text-slate-400 dark:text-slate-500 ${detailHasPersian ? "font-fa" : ""}`} dir="ltr">
-                      <bdi>{detailText}</bdi>
-                      {detailText ? " · " : ""}
-                      {entry.actorUsername ? `@${entry.actorUsername}` : localize("system")} · {fmtDateTime(entry.ts)}
+                    <p className="mt-1 text-xs leading-5 text-slate-500 [overflow-wrap:anywhere] dark:text-slate-400">
+                      {entry.targetLabel && <><bdi>{entry.targetLabel}</bdi> · </>}
+                      {details && <><bdi>{details}</bdi> · </>}
+                      {entry.actorUsername ? <bdi dir="ltr">@{entry.actorUsername}</bdi> : localize("system")} · {fmtDateTime(entry.ts)}
                     </p>
                   </div>
                 </div>
@@ -241,7 +274,7 @@ const SystemLogView = forwardRef(function SystemLogView({ source, cachedData, on
   return (
     <div className="space-y-3">
       {!initialized ? <LoadingRows /> : !cachedData?.available ? (
-        <EmptyState message={cachedData?.reason || "Logs not available."} />
+        <EmptyState message={tError(cachedData?.reason || "Logs not available.")} />
       ) : cachedData.lines.length === 0 ? (
         <EmptyState message="Log is empty." />
       ) : (

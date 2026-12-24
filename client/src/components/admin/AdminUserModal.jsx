@@ -1,5 +1,5 @@
 import { tError as localizeError } from "../../i18n/locale.js";
-import { t as localize, useLocale as useAppLocale } from "../../i18n/locale.js";
+import { formatNumber, t as localize, useLocale as useAppLocale } from "../../i18n/locale.js";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -65,7 +65,7 @@ const EYE_BTN =
 function PwToggle({ show, onToggle }) {
   useAppLocale();
   return (
-    <button type="button" onClick={onToggle} className={EYE_BTN}>
+    <button type="button" onClick={onToggle} aria-label={show ? localize("Hide password") : localize("Show password")} className={EYE_BTN}>
       {show ? (
         <EyeOff size={16} className="icon-anim-peek" />
       ) : (
@@ -83,7 +83,7 @@ export default function AdminUserModal({
   onClose,
   onSaved,
 }) {
-  useAppLocale();
+  const locale = useAppLocale();
   const { nicknameMax: NICKNAME_MAX, usernameMax: USERNAME_MAX } =
     useNameLimits();
   const creating = mode === "create";
@@ -277,8 +277,8 @@ export default function AdminUserModal({
 
   // ─── Derived ──────────────────────────────────────────────────────────────
 
-  const nickHasPersian = hasPersian(nick);
-  const unameHasPersian = hasPersian(uname);
+  const nickHasPersian = nick ? hasPersian(nick) : locale === "fa";
+  const unameHasPersian = uname ? hasPersian(uname) : locale === "fa";
   const profileIdentity = nick || uname || "U";
 
   if (typeof document === "undefined") return null;
@@ -397,11 +397,11 @@ export default function AdminUserModal({
                   aria-invalid={importedNameTooLong || undefined}
                   lang={nickHasPersian ? "fa" : "en"}
                   dir={nickHasPersian ? "rtl" : "ltr"}
-                  className={`${INPUT} ${nickHasPersian ? "font-fa text-end" : "text-start"}`}
+                  className={`${INPUT} ${nickHasPersian ? "font-fa text-start" : "text-start"}`}
                   style={{ unicodeBidi: "plaintext" }}
                 />
                 <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 dark:text-slate-500">
-                  {nick.length}/{NICKNAME_MAX}
+                  {formatNumber(nick.length)}/{formatNumber(NICKNAME_MAX)}
                 </span>
               </div>
             </label>
@@ -430,11 +430,11 @@ export default function AdminUserModal({
                   autoCapitalize="none"
                   lang={unameHasPersian ? "fa" : "en"}
                   dir={unameHasPersian ? "rtl" : "ltr"}
-                  className={`${INPUT} ${unameHasPersian ? "font-fa text-end" : "text-start"}`}
+                  className={`${INPUT} ${unameHasPersian ? "font-fa text-start" : "text-start"}`}
                   style={{ unicodeBidi: "plaintext" }}
                 />
                 <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 dark:text-slate-500">
-                  {uname.length}/{USERNAME_MAX}
+                  {formatNumber(uname.length)}/{formatNumber(USERNAME_MAX)}
                 </span>
               </div>
             </label>
@@ -528,6 +528,7 @@ export default function AdminUserModal({
                   <input
                     type={showPw ? "text" : "password"}
                     value={pw}
+                    aria-label={creating ? localize("Password") : localize("New password")}
                     onChange={(e) => setPw(e.target.value)}
                     placeholder={
                       creating
@@ -547,6 +548,7 @@ export default function AdminUserModal({
                     <input
                       type={showConfirmPw ? "text" : "password"}
                       value={confirmPw}
+                      aria-label={localize("Repeat password")}
                       onChange={(e) => setConfirmPw(e.target.value)}
                       placeholder={localize("Repeat password")}
                       className={PW_INPUT}
@@ -605,7 +607,7 @@ export default function AdminUserModal({
         <ConfirmModal
           open={pwConfirmOpen}
           title={localize("Reset password")}
-          message={`Reset the password for @${user.username}? They will be signed out of all sessions.`}
+          message={localize("Reset the password for @{username}? They will be signed out of all sessions.", { username: user.username })}
           confirmLabel={pwBusy ? localize("Resetting…") : localize("Reset")}
           busy={pwBusy}
           onConfirm={doPasswordReset}

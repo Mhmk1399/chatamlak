@@ -1,4 +1,4 @@
-import { t as localize, useLocale as useAppLocale } from "../../i18n/locale.js";
+import { formatNumber, t as localize, useLocale as useAppLocale } from "../../i18n/locale.js";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -54,9 +54,9 @@ export function TabToolbar({ children }) {
 
 // Shared search field used by UsersTab, ChatsTab, and LogsTab.
 export function TabSearchInput({ value, onChange, placeholder = "Searchâ€¦" }) {
-  useAppLocale();
-  const isPersian = hasPersian(value);
+  const locale = useAppLocale();
   const hasSearchText = Boolean(String(value || "").trim());
+  const isPersian = hasSearchText ? hasPersian(value) : locale === "fa";
   return (
     <label className="group relative block min-w-0 flex-1 sm:min-w-40">
       <span className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2">
@@ -117,10 +117,10 @@ export function RoleBadge({ role, banned = false }) {
   const r = (role === 0 || role === "0" || !role) ? "user" : String(role);
   if (r === "user") return <span className="text-xs text-slate-600 dark:text-slate-300">{localize("user")}</span>;
   if (r === "owner") return (
-    <span className={`${ROLE_CHIP_BASE} border-amber-300 bg-amber-50 text-amber-600 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-400`}>{r}</span>
+    <span className={`${ROLE_CHIP_BASE} border-amber-300 bg-amber-50 text-amber-600 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-400`}>{localize(r)}</span>
   );
   return (
-    <span className={`${ROLE_CHIP_BASE} border-brand-200 bg-brand-50 text-brand-600 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400`}>{r}</span>
+    <span className={`${ROLE_CHIP_BASE} border-brand-200 bg-brand-50 text-brand-600 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400`}>{localize(r)}</span>
   );
 }
 
@@ -155,17 +155,17 @@ function PageSizeSelect({ value, onChange, options, disabled = false }) {
       <Tooltip label={localize("Rows per page")}>
         <button ref={btnRef} type="button" onClick={disabled ? undefined : toggle} disabled={disabled}
           aria-expanded={isOpen}
-          className="relative flex h-8 items-center gap-1.5 rounded-xl border border-brand-200/70 bg-white/90 pl-3 pr-7 text-xs font-semibold text-slate-600 outline-hidden transition hover:border-brand-300 hover:bg-brand-50 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-brand-200/70 disabled:hover:bg-white/90 dark:border-brand-500/30 dark:bg-slate-900/50 dark:text-slate-300 dark:hover:bg-brand-500/5 dark:disabled:hover:bg-slate-900/50">
-          <span className="truncate">{value}{localize(" / page")}</span>
-          <ChevronDown size={15} className={`absolute right-2 top-1/2 -translate-y-1/2 text-brand-500 transition-transform ${isOpen ? "" : "rotate-180"}`} />
+          className="relative flex h-8 items-center gap-1.5 rounded-xl border border-brand-200/70 bg-white/90 ps-3 pe-7 text-xs font-semibold text-slate-600 outline-hidden transition hover:border-brand-300 hover:bg-brand-50 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-brand-200/70 disabled:hover:bg-white/90 dark:border-brand-500/30 dark:bg-slate-900/50 dark:text-slate-300 dark:hover:bg-brand-500/5 dark:disabled:hover:bg-slate-900/50">
+          <span className="truncate">{formatNumber(value)}{localize(" / page")}</span>
+          <ChevronDown size={15} className={`absolute end-2 top-1/2 -translate-y-1/2 text-brand-500 transition-transform ${isOpen ? "" : "rotate-180"}`} />
         </button>
       </Tooltip>
       {isOpen && (
-        <div ref={menuRef} className="absolute bottom-full right-0 z-50 mb-1.5 min-w-max overflow-hidden rounded-xl border border-brand-200 bg-white p-1 text-xs font-semibold text-slate-700 shadow-xl shadow-brand-950/10 dark:border-brand-500/30 dark:bg-slate-900 dark:text-slate-100">
+        <div ref={menuRef} className="absolute bottom-full end-0 z-50 mb-1.5 min-w-max overflow-hidden rounded-xl border border-brand-200 bg-white p-1 text-xs font-semibold text-slate-700 shadow-xl shadow-brand-950/10 dark:border-brand-500/30 dark:bg-slate-900 dark:text-slate-100">
           {options.map((opt) => (
             <button key={opt} type="button" onClick={() => { onChange(opt); setOpen(false); }}
               className={`flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-start transition hover:bg-brand-50 hover:text-brand-700 dark:hover:bg-brand-500/10 dark:hover:text-brand-200 ${opt === value ? "text-brand-700 dark:text-brand-300" : ""}`}>
-              <span>{opt}{localize(" / page")}</span>
+              <span>{formatNumber(opt)}{localize(" / page")}</span>
               {opt === value && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand-600" />}
             </button>
           ))}
@@ -215,20 +215,20 @@ export function Pagination({
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 px-1 pt-1">
       <p className="text-[11px] text-slate-400 dark:text-slate-500">
-        <span className="font-semibold text-slate-600 dark:text-slate-300">{first}â€“{last}</span>{" "}{localize("of")}{" "}
-        <span className="font-semibold text-slate-600 dark:text-slate-300">{safeTotal}</span>
+        <span className="font-semibold text-slate-600 dark:text-slate-300">{formatNumber(first)}â€“{formatNumber(last)}</span>{" "}{localize("of")}{" "}
+        <span className="font-semibold text-slate-600 dark:text-slate-300">{formatNumber(safeTotal)}</span>
       </p>
       <div className="flex items-center gap-1.5">
         <Tooltip label={localize("Previous page")}>
-          <button type="button" onClick={() => go(current - 1)} disabled={locked || busy || current <= 1} className={navBtn}>
+          <button type="button" aria-label={localize("Previous page")} onClick={() => go(current - 1)} disabled={locked || busy || current <= 1} className={navBtn}>
             <ChevronLeft size={16} />
           </button>
         </Tooltip>
         <span className="px-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
-          {current} / {pageCount}
+          {formatNumber(current)} / {formatNumber(pageCount)}
         </span>
         <Tooltip label={localize("Next page")}>
-          <button type="button" onClick={() => go(current + 1)} disabled={locked || busy || current >= pageCount} className={navBtn}>
+          <button type="button" aria-label={localize("Next page")} onClick={() => go(current + 1)} disabled={locked || busy || current >= pageCount} className={navBtn}>
             <ChevronRight size={16} />
           </button>
         </Tooltip>
@@ -269,16 +269,16 @@ export function CustomSelect({ value, onChange, options, placeholder = "Selectâ€
   return (
     <div className="relative">
       <button ref={btnRef} type="button" onClick={toggle} aria-expanded={open}
-        className="relative flex w-full items-center rounded-2xl border border-brand-200 bg-white px-4 py-3 pr-10 text-start text-sm font-semibold text-slate-700 outline-hidden transition hover:border-brand-300 hover:bg-brand-50 focus:border-brand-400 focus:ring-2 focus:ring-brand-300/60 dark:border-brand-500/30 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-brand-500/10">
+        className="relative flex w-full items-center rounded-2xl border border-brand-200 bg-white px-4 py-3 pe-10 text-start text-sm font-semibold text-slate-700 outline-hidden transition hover:border-brand-300 hover:bg-brand-50 focus:border-brand-400 focus:ring-2 focus:ring-brand-300/60 dark:border-brand-500/30 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-brand-500/10">
         <span className="flex-1 truncate">{localize(label)}</span>
-        <ChevronDown size={15} className={`absolute right-3 top-1/2 -translate-y-1/2 text-brand-500 transition-transform ${open ? "rotate-180" : ""}`} />
+        <ChevronDown size={15} className={`absolute end-3 top-1/2 -translate-y-1/2 text-brand-500 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
         <div ref={menuRef} className="absolute left-0 right-0 z-50 mt-1.5 overflow-hidden rounded-2xl border border-brand-200 bg-white p-1 text-sm font-semibold text-slate-700 shadow-xl shadow-brand-950/10 dark:border-brand-500/30 dark:bg-slate-900 dark:text-slate-100">
           {options.map(([v, l]) => (
             <button key={v} type="button" onClick={() => { onChange(v); setOpen(false); }}
               className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-start transition hover:bg-brand-50 hover:text-brand-700 dark:hover:bg-brand-500/10 dark:hover:text-brand-200 ${v === value ? "text-brand-700 dark:text-brand-300" : ""}`}>
-              <span className="truncate">{l}</span>
+              <span className="truncate">{localize(l)}</span>
               {v === value && <span className="ml-2 h-2 w-2 shrink-0 rounded-full bg-brand-600" />}
             </button>
           ))}
@@ -296,16 +296,16 @@ export function CompactSelect({ value, onChange, options, placeholder = "Selectâ
   return (
     <div className="relative">
       <button ref={btnRef} type="button" onClick={toggle} aria-expanded={open}
-        className="relative flex w-full items-center rounded-xl border border-brand-200/70 bg-white/90 py-2 pl-3 pr-7 text-start text-xs font-semibold text-slate-600 outline-hidden transition hover:border-brand-300 hover:bg-brand-50 dark:border-brand-500/30 dark:bg-slate-900/50 dark:text-slate-300 dark:hover:bg-brand-500/5">
+        className="relative flex w-full items-center rounded-xl border border-brand-200/70 bg-white/90 py-2 ps-3 pe-7 text-start text-xs font-semibold text-slate-600 outline-hidden transition hover:border-brand-300 hover:bg-brand-50 dark:border-brand-500/30 dark:bg-slate-900/50 dark:text-slate-300 dark:hover:bg-brand-500/5">
         <span className="flex-1 truncate">{localize(label)}</span>
-        <ChevronDown size={12} className={`absolute right-2 top-1/2 -translate-y-1/2 text-brand-500 transition-transform ${open ? "rotate-180" : ""}`} />
+        <ChevronDown size={12} className={`absolute end-2 top-1/2 -translate-y-1/2 text-brand-500 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
         <div ref={menuRef} className={`${inline ? "mt-1.5 w-full" : "absolute left-0 right-0 z-50 mt-1.5"} overflow-hidden rounded-xl border border-brand-200 bg-white p-1 text-xs font-semibold text-slate-700 shadow-lg shadow-brand-950/5 dark:border-brand-500/30 dark:bg-slate-900 dark:text-slate-100`}>
           {options.map(([v, l]) => (
             <button key={v} type="button" onClick={() => { onChange(v); setOpen(false); }}
               className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-start transition hover:bg-brand-50 hover:text-brand-700 dark:hover:bg-brand-500/10 dark:hover:text-brand-200 ${v === value ? "text-brand-700 dark:text-brand-300" : ""}`}>
-              <span className="truncate">{l}</span>
+              <span className="truncate">{localize(l)}</span>
               {v === value && <span className="ml-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-600" />}
             </button>
           ))}
@@ -339,7 +339,7 @@ export function FilterPopover({ sections = [], onReset }) {
         <ChevronDown size={12} className={`hidden text-brand-500 transition-transform sm:inline-flex ${open ? "rotate-180" : ""}`} />
         {activeCount > 0 && (
           <span className="absolute -right-1 -top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-600 px-1 text-[10px] font-bold text-white shadow-xs">
-            {activeCount}
+            {formatNumber(activeCount)}
           </span>
         )}
       </button>
@@ -347,7 +347,7 @@ export function FilterPopover({ sections = [], onReset }) {
       {open && (
         <div
           ref={menuRef}
-          className="absolute right-0 z-50 mt-1.5 w-56 max-h-[85vh] flex flex-col rounded-2xl border border-brand-200 bg-white p-2.5 text-xs font-semibold text-slate-700 shadow-xl shadow-brand-950/10 dark:border-brand-500/30 dark:bg-slate-900 dark:text-slate-100 sm:w-60"
+          className="absolute end-0 z-50 mt-1.5 w-56 max-h-[min(60dvh,26rem)] flex flex-col rounded-2xl border border-brand-200 bg-white p-2.5 text-xs font-semibold text-slate-700 shadow-xl shadow-brand-950/10 dark:border-brand-500/30 dark:bg-slate-900 dark:text-slate-100 sm:w-60"
         >
           <div className="flex shrink-0 items-center justify-between border-b border-slate-100 pb-2 mb-2 dark:border-white/5">
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">{localize("Filter Options")}</span>
@@ -389,14 +389,14 @@ export function FilterDropdown({ value, onChange, options, icon: Icon = Filter }
         {isActive && (
           <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-brand-600 sm:hidden" />
         )}
-        <ChevronDown size={12} className={`absolute right-2 top-1/2 hidden -translate-y-1/2 text-brand-500 transition-transform sm:inline-flex ${open ? "rotate-180" : ""}`} />
+        <ChevronDown size={12} className={`absolute end-2 top-1/2 hidden -translate-y-1/2 text-brand-500 transition-transform sm:inline-flex ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
-        <div ref={menuRef} className="absolute right-0 z-50 mt-1.5 min-w-max overflow-hidden rounded-2xl border border-brand-200 bg-white p-1 text-xs font-semibold text-slate-700 shadow-xl shadow-brand-950/10 dark:border-brand-500/30 dark:bg-slate-900 dark:text-slate-100">
+        <div ref={menuRef} className="absolute end-0 z-50 mt-1.5 min-w-max overflow-hidden rounded-2xl border border-brand-200 bg-white p-1 text-xs font-semibold text-slate-700 shadow-xl shadow-brand-950/10 dark:border-brand-500/30 dark:bg-slate-900 dark:text-slate-100">
           {options.map(([v, l]) => (
             <button key={v} type="button" onClick={() => { onChange(v); setOpen(false); }}
               className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-start transition hover:bg-brand-50 hover:text-brand-700 dark:hover:bg-brand-500/10 dark:hover:text-brand-200 ${v === value ? "text-brand-700 dark:text-brand-300" : ""}`}>
-              <span>{l}</span>
+              <span>{localize(l)}</span>
               {v === value && <span className="ml-3 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-600" />}
             </button>
           ))}
@@ -446,15 +446,17 @@ export function TypedConfirmModal({ open, title, message, phrase, busy = false, 
   const [text, setText] = useState("");
   useEffect(() => { if (open) setText(""); }, [open]);
   if (!open) return null;
-  const matched = text.trim() === phrase;
+  // Only the visible challenge is localized. ActionsTab sends the original API phrase.
+  const challenge = localize(phrase);
+  const matched = Boolean(challenge) && text.trim() === challenge;
   if (typeof document === "undefined") return null;
   return createPortal(
     <div className="ouj-modal-frame fixed inset-0 z-200 flex items-center justify-center bg-black/40 px-6" onClick={(e) => { if (e.target === e.currentTarget && !busy) onClose(); }}>
       <div role="dialog" aria-modal="true" aria-label={localize(title)} className="w-full max-w-sm rounded-2xl border border-rose-100/70 bg-white p-6 shadow-xl dark:border-rose-500/30 dark:bg-slate-950">
         <h3 className="text-lg font-semibold text-rose-600 dark:text-rose-300">{localize(title)}</h3>
         <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{localize(message)}</p>
-        <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">{localize("Type")}{" "}<span className="font-semibold text-rose-600 dark:text-rose-300">{phrase}</span>{" "}{localize("to confirm.")}</p>
-        <input autoFocus value={text} onChange={(e) => setText(e.target.value)} placeholder={phrase}
+        <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">{localize("Enter the following phrase to confirm")} <strong className="block text-rose-600 dark:text-rose-300">{challenge}</strong></p>
+        <input autoFocus value={text} onChange={(e) => setText(e.target.value)} placeholder={challenge} aria-label={localize("Enter the following phrase to confirm")} autoComplete="off"
           className="mt-2 w-full rounded-xl border border-rose-200 bg-white px-3 py-2 text-base text-slate-700 outline-hidden transition focus:border-rose-400 focus:ring-2 focus:ring-rose-300/40 dark:border-rose-500/30 dark:bg-slate-900 dark:text-slate-100" />
         <div className="mt-4 flex items-center justify-end gap-2">
           <button type="button" onClick={onClose} disabled={busy}

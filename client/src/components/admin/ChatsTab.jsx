@@ -1,9 +1,10 @@
-import { t as localize, useLocale as useAppLocale } from "../../i18n/locale.js";
+import { formatNumber, t as localize, useLocale as useAppLocale } from "../../i18n/locale.js";
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { ChevronDown, Globe, Lock, Megaphone, MessageCircleMore, Pencil, Plus, Trash, Users } from "../../icons/lucide.js";
 import { api, cardCls, btnPrimary, iconBtn, fmtDate, DEFAULT_PAGE_SIZE } from "./adminShared.js";
 import { LoadingRows, EmptyState, FilterPopover, SortTh, Pagination, TabToolbar, TabSearchInput } from "./AdminCommon.jsx";
 import AdminGroupModal from "./AdminGroupModal.jsx";
+import { useAdminConfirmation } from "./useAdminConfirmation.js";
 import ConfirmModal from "../modals/ConfirmModal.jsx";
 import Avatar from "../common/Avatar.jsx";
 import VerifiedBadge from "../common/VerifiedBadge.jsx";
@@ -29,7 +30,7 @@ const ChatsTab = forwardRef(function ChatsTab({ active = true, onMutated, onStat
   const [editChat, setEditChat]       = useState(null);
   const [createType, setCreateType]   = useState(null);
   const [createMenuOpen, setCreateMenuOpen] = useState(false);
-  const [pendingDelete, setPendingDelete] = useState(null);
+  const { pending: pendingDelete, setPending: setPendingDelete, submit, dialogProps } = useAdminConfirmation();
   const createMenuRef = useRef(null);
   const debounceRef = useRef(null);
   const requestIdRef = useRef(0);
@@ -105,10 +106,9 @@ const ChatsTab = forwardRef(function ChatsTab({ active = true, onMutated, onStat
     });
   };
 
-  const handleDelete = async (c) => {
-    await api.delete(`/api/admin/chats/${c.id}`);
-    refresh(); onMutated(); onStatsChange();
-  };
+  const handleDelete = () => submit(() => api.delete(`/api/admin/chats/${pendingDelete.id}`), () => {
+    refresh(); onMutated?.(); onStatsChange?.();
+  });
 
   const chatFilterSections = [
     {
@@ -169,13 +169,13 @@ const ChatsTab = forwardRef(function ChatsTab({ active = true, onMutated, onStat
         <TabSearchInput value={search} onChange={changeSearch} placeholder={localize("Search chats…")} />
         <FilterPopover sections={chatFilterSections} onReset={resetChatFilters} />
         <div ref={createMenuRef} className="relative shrink-0">
-          <button type="button" onClick={() => setCreateMenuOpen((o) => !o)} aria-expanded={createMenuOpen}
+          <button type="button" aria-label={localize("New chat")} onClick={() => setCreateMenuOpen((o) => !o)} aria-expanded={createMenuOpen}
             className={btnPrimary + " w-9 shrink-0 justify-center px-0 sm:w-auto sm:justify-start sm:px-3"}>
             <Plus size={16} className="icon-anim-pop shrink-0" /> <span className="hidden sm:inline">{localize("New chat")}</span>
             <ChevronDown size={12} className={`hidden transition-transform sm:inline-flex ${createMenuOpen ? "rotate-180" : ""}`} />
           </button>
           {createMenuOpen ? (
-            <div className="absolute right-0 z-50 mt-1.5 w-44 overflow-hidden rounded-2xl border border-brand-200 bg-white p-1 text-sm font-semibold text-slate-700 shadow-xl shadow-brand-950/10 dark:border-brand-500/30 dark:bg-slate-900 dark:text-slate-100">
+            <div className="absolute end-0 z-50 mt-1.5 w-44 overflow-hidden rounded-2xl border border-brand-200 bg-white p-1 text-sm font-semibold text-slate-700 shadow-xl shadow-brand-950/10 dark:border-brand-500/30 dark:bg-slate-900 dark:text-slate-100">
               <button type="button" onClick={() => { setCreateMenuOpen(false); setCreateType("group"); }}
                 className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-start transition hover:bg-brand-50 hover:text-brand-700 dark:hover:bg-brand-500/10 dark:hover:text-brand-200">
                 <Users size={15} className="text-brand-500 icon-anim-sway" />{localize("New group")}</button>
@@ -192,7 +192,7 @@ const ChatsTab = forwardRef(function ChatsTab({ active = true, onMutated, onStat
           {/* Mobile card list */}
           <div className="space-y-2 sm:hidden">
             {chats.map((c) => {
-              const chatName = c.name || `Chat #${c.id}`;
+              const chatName = c.name || localize("Chat #{id}", { id: c.id });
               const nameHasPersian = hasPersian(chatName);
               return (
               <div key={c.id} className={"p-3 " + cardCls}>
@@ -220,14 +220,14 @@ const ChatsTab = forwardRef(function ChatsTab({ active = true, onMutated, onStat
                     <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] text-slate-500 dark:text-slate-400">
                       <span className="flex items-center gap-1 capitalize">
                         {c.type === "channel" ? <Megaphone size={12} className="text-brand-500" /> : <Users size={12} className="text-brand-500" />}
-                        {c.type}
+                        {localize(c.type)}
                       </span>
                       <span className="flex items-center gap-1 capitalize">
                         {(c.group_visibility || "public") === "private" ? <Lock size={12} className="text-brand-500" /> : <Globe size={12} className="text-brand-500" />}
-                        {c.group_visibility || localize("public")}
+                        {localize(c.group_visibility || "public")}
                       </span>
-                      <span className="flex items-center gap-1"><Users size={11} className="text-slate-400" />{c.member_count}</span>
-                      <span className="flex items-center gap-1"><MessageCircleMore size={11} className="text-slate-400" />{c.message_count}</span>
+                      <span className="flex items-center gap-1"><Users size={11} className="text-slate-400" />{formatNumber(c.member_count)}</span>
+                      <span className="flex items-center gap-1"><MessageCircleMore size={11} className="text-slate-400" />{formatNumber(c.message_count)}</span>
                       <span className="text-slate-400 dark:text-slate-500">{fmtDate(c.created_at)}</span>
                     </div>
                   </div>
@@ -254,7 +254,7 @@ const ChatsTab = forwardRef(function ChatsTab({ active = true, onMutated, onStat
                 </thead>
                 <tbody className="divide-y divide-slate-50 dark:divide-white/4">
                   {chats.map((c) => {
-                    const chatName = c.name || `Chat #${c.id}`;
+                    const chatName = c.name || localize("Chat #{id}", { id: c.id });
                     const nameHasPersian = hasPersian(chatName);
                     return (
                     <tr key={c.id} className="hover:bg-brand-50/30 dark:hover:bg-brand-500/5">
@@ -278,20 +278,20 @@ const ChatsTab = forwardRef(function ChatsTab({ active = true, onMutated, onStat
                       <td className="px-4 py-2.5 text-xs capitalize text-slate-600 dark:text-slate-300">
                         <span className="flex items-center gap-1.5">
                           {c.type === "channel" ? <Megaphone size={13} className="text-brand-500" /> : <Users size={13} className="text-brand-500" />}
-                          {c.type}
+                          {localize(c.type)}
                         </span>
                       </td>
                       <td className="px-4 py-2.5 text-xs capitalize text-slate-600 dark:text-slate-300">
                         <span className="flex items-center gap-1.5">
                           {(c.group_visibility || "public") === "private" ? <Lock size={13} className="text-brand-500" /> : <Globe size={13} className="text-brand-500" />}
-                          {c.group_visibility || localize("public")}
+                          {localize(c.group_visibility || "public")}
                         </span>
                       </td>
                       <td className="px-4 py-2.5 text-xs text-slate-600 dark:text-slate-300">
-                        <span className="flex items-center gap-1"><Users size={11} className="text-slate-400" />{c.member_count}</span>
+                        <span className="flex items-center gap-1"><Users size={11} className="text-slate-400" />{formatNumber(c.member_count)}</span>
                       </td>
                       <td className="px-4 py-2.5 text-xs text-slate-600 dark:text-slate-300">
-                        <span className="flex items-center gap-1"><MessageCircleMore size={11} className="text-slate-400" />{c.message_count}</span>
+                        <span className="flex items-center gap-1"><MessageCircleMore size={11} className="text-slate-400" />{formatNumber(c.message_count)}</span>
                       </td>
                       <td className="px-4 py-2.5 text-[11px] text-slate-400 dark:text-slate-500">{fmtDate(c.created_at)}</td>
                       <td className="px-4 py-2.5">
@@ -318,10 +318,10 @@ const ChatsTab = forwardRef(function ChatsTab({ active = true, onMutated, onStat
       <ConfirmModal
         open={Boolean(pendingDelete)}
         title={localize("Delete chat")}
-        message={`Permanently delete "${pendingDelete?.name || `Chat #${pendingDelete?.id}`}"? This cannot be undone.`}
+        message={localize('Permanently delete "{name}"? This cannot be undone.', { name: pendingDelete?.name || localize("Chat #{id}", { id: pendingDelete?.id }) })}
         confirmLabel={localize("Delete")}
-        onConfirm={async () => { await handleDelete(pendingDelete); setPendingDelete(null); }}
-        onClose={() => setPendingDelete(null)}
+        onConfirm={handleDelete}
+        {...dialogProps}
       />
     </div>
   );

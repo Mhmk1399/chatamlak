@@ -1,10 +1,12 @@
 import { t as localize, useLocale as useAppLocale } from "../../i18n/locale.js";
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
-import { Ban, CirclePlus, Pencil, ShieldCheck, ShieldOff, Trash, UserPlus } from "../../icons/lucide.js";
-import { api, cardCls, btnPrimary, iconBtn, fmtDate, DEFAULT_PAGE_SIZE } from "./adminShared.js";
+import { UserPlus } from "../../icons/lucide.js";
+import { api, cardCls, btnPrimary, fmtDate, DEFAULT_PAGE_SIZE } from "./adminShared.js";
 import { LoadingRows, EmptyState, FilterPopover, SortTh, RoleBadge, Pagination, TabToolbar, TabSearchInput } from "./AdminCommon.jsx";
 import AdminUserModal from "./AdminUserModal.jsx";
 import ConfirmModal from "../modals/ConfirmModal.jsx";
+import { useAdminConfirmation } from "./useAdminConfirmation.js";
+import UserActions from "./UserActions.jsx";
 import Avatar from "../common/Avatar.jsx";
 import UserRoleBadge from "../common/UserRoleBadge.jsx";
 import VerifiedBadge from "../common/VerifiedBadge.jsx";
@@ -28,7 +30,7 @@ const UsersTab = forwardRef(function UsersTab({ currentUser, active = true, onMu
   const [editUser, setEditUser]       = useState(null);
   const [createOpen, setCreateOpen]   = useState(false);
   // Pending action for confirmation modals. Shape: { type, user } or null.
-  const [pending, setPending]         = useState(null);
+  const { pending, setPending, submit, dialogProps } = useAdminConfirmation();
   const debounceRef = useRef(null);
   // Guards against out-of-order responses clobbering newer results.
   const requestIdRef = useRef(0);
@@ -93,21 +95,19 @@ const UsersTab = forwardRef(function UsersTab({ currentUser, active = true, onMu
     });
   };
 
-  const handleBan = async (u) => {
-    await api.post(`/api/admin/users/${u.id}/ban`, { banned: !u.banned });
-    refresh(); onMutated(); onStatsChange();
+  const confirmAction = () => {
+    const { user, type } = pending;
+    const url = `/api/admin/users/${user.id}`;
+    return submit(() => {
+      if (type === "delete") return api.delete(url);
+      if (type === "ban") return api.post(url + "/ban", { banned: !user.banned });
+      return api.post(url + "/role", { role: user.role === "admin" ? "user" : "admin" });
+    }, () => {
+      refresh();
+      onMutated?.();
+      if (type !== "role") onStatsChange?.();
+    });
   };
-  const handleDelete = async (u) => {
-    await api.delete(`/api/admin/users/${u.id}`);
-    refresh(); onMutated(); onStatsChange();
-  };
-  const handleRoleToggle = async (u) => {
-    await api.post(`/api/admin/users/${u.id}/role`, { role: u.role === "admin" ? "user" : "admin" });
-    refresh(); onMutated();
-  };
-
-  // Whether the currently logged-in admin is themselves the server owner.
-  const iAmOwner = currentUser?.role === "owner";
 
   const userFilterSections = [
     {
@@ -145,7 +145,7 @@ const UsersTab = forwardRef(function UsersTab({ currentUser, active = true, onMu
       <TabToolbar>
         <TabSearchInput value={search} onChange={changeSearch} placeholder={localize("Search users…")} />
         <FilterPopover sections={userFilterSections} onReset={resetUserFilters} />
-        <button type="button" onClick={() => setCreateOpen(true)}
+        <button type="button" aria-label={localize("New user")} onClick={() => setCreateOpen(true)}
           className={btnPrimary + " w-9 shrink-0 justify-center px-0 sm:w-auto sm:justify-start sm:px-3"}>
           <UserPlus size={16} className="icon-anim-pop shrink-0" /> <span className="hidden sm:inline">{localize("New user")}</span>
         </button>
@@ -156,10 +156,6 @@ const UsersTab = forwardRef(function UsersTab({ currentUser, active = true, onMu
           {/* Mobile card list */}
           <div className="space-y-2 sm:hidden">
             {users.map((u) => {
-              const isSelf    = u.id === currentUser.id;
-              const isOwnerRow  = u.role === "owner";
-              const isAdminRow  = u.role === "admin";
-              const actionsBlocked = !isSelf && !iAmOwner && (isOwnerRow || isAdminRow);
               const displayName = u.nickname || u.username;
               const nameHasPersian = hasPersian(displayName);
 
@@ -175,7 +171,7 @@ const UsersTab = forwardRef(function UsersTab({ currentUser, active = true, onMu
                       />
                       {u.online ? (
                         <Tooltip label={localize("online")} className="absolute -bottom-0.5 -right-0.5">
-                          <span className="h-3 w-3 rounded-full border-2 border-white bg-brand-600 dark:border-slate-900" />
+                          <span className="h-3 w-3 rounded-full border-2 border-white bg-accent-500 dark:border-slate-900" />
                         </Tooltip>
                       ) : null}
                     </div>
@@ -190,53 +186,13 @@ const UsersTab = forwardRef(function UsersTab({ currentUser, active = true, onMu
                             </p>
                             {Boolean(u.banned) && <RoleBadge role={u.role} banned />}
                           </div>
-                          <p className="truncate text-[11px] text-slate-400 dark:text-slate-500">@{u.username}</p>
+                          <p dir="ltr" className="truncate text-[11px] text-slate-500 dark:text-slate-400">@{u.username}</p>
                         </div>
-                        <div className="flex shrink-0 items-center gap-1">
-                          {isSelf ? (
-                            <>
-                              <Tooltip label={localize("Edit")}><button type="button" onClick={() => setEditUser(u)} className={iconBtn("slate")}><Pencil size={16} /></button></Tooltip>
-                              <Tooltip label={localize("Cannot change your own role")}>
-                                <button type="button" disabled className={iconBtn(u.role === "admin" ? "rose" : "emerald")}>
-                                  {u.role === "admin" ? <ShieldOff size={16} /> : <ShieldCheck size={16} />}
-                                </button>
-                              </Tooltip>
-                              <Tooltip label={localize("Cannot ban yourself")}><button type="button" disabled className={iconBtn("rose")}><Ban size={16} /></button></Tooltip>
-                              <Tooltip label={localize("Cannot delete yourself")}><button type="button" disabled className={iconBtn("rose")}><Trash size={16} /></button></Tooltip>
-                            </>
-                          ) : actionsBlocked ? (
-                            <>
-                              <Tooltip label={isOwnerRow ? localize("Cannot edit the owner") : localize("Cannot edit other admins")}><button type="button" disabled className={iconBtn("slate")}><Pencil size={16} /></button></Tooltip>
-                              <Tooltip label={isOwnerRow ? localize("Cannot change the owner's role") : localize("Cannot change another admin's role")}>
-                                <button type="button" disabled className={iconBtn(isOwnerRow ? "rose" : "slate")}>
-                                  <ShieldOff size={16} />
-                                </button>
-                              </Tooltip>
-                              <Tooltip label={isOwnerRow ? localize("Cannot ban the owner") : localize("Cannot ban other admins")}><button type="button" disabled className={iconBtn("rose")}><Ban size={16} /></button></Tooltip>
-                              <Tooltip label={isOwnerRow ? localize("Cannot delete the owner") : localize("Cannot delete other admins")}><button type="button" disabled className={iconBtn("rose")}><Trash size={16} /></button></Tooltip>
-                            </>
-                          ) : (
-                            <>
-                              <Tooltip label={u.banned ? localize("Cannot edit a banned user") : localize("Edit")}><button type="button" onClick={() => setEditUser(u)} disabled={!!u.banned} className={iconBtn("slate")}><Pencil size={16} /></button></Tooltip>
-                              <Tooltip label={u.banned ? localize("Cannot change role of a banned user") : isOwnerRow ? localize("Cannot demote the owner") : u.role === "admin" ? localize("Demote from admin") : localize("Promote to admin")}>
-                                <button type="button" onClick={() => setPending({ type: "role", user: u })} disabled={!!u.banned || isOwnerRow}
-                                  className={iconBtn(u.role === "admin" ? "rose" : "emerald")}>
-                                  {u.role === "admin" ? <ShieldOff size={16} /> : <ShieldCheck size={16} />}
-                                </button>
-                              </Tooltip>
-                              <Tooltip label={u.banned ? localize("Unban") : localize("Ban")}>
-                                <button type="button" onClick={() => setPending({ type: "ban", user: u })} className={iconBtn(u.banned ? "emerald" : "rose")}>
-                                  {u.banned ? <CirclePlus size={16} /> : <Ban size={16} />}
-                                </button>
-                              </Tooltip>
-                              <Tooltip label={localize("Delete")}><button type="button" onClick={() => setPending({ type: "delete", user: u })} className={iconBtn("rose")}><Trash size={16} /></button></Tooltip>
-                            </>
-                          )}
-                        </div>
+                        <UserActions user={u} currentUser={currentUser} onEdit={setEditUser} onAction={setPending} />
                       </div>
                       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
                         {u.online
-                          ? <span className="font-semibold text-brand-500">{localize("online")}</span>
+                          ? <span className="font-semibold text-accent-700 dark:text-accent-300">{localize("online")}</span>
                           : <span className="text-slate-400 dark:text-slate-500">{localize("Last seen")}{" "}{u.last_seen ? fmtDate(u.last_seen) : "—"}</span>}
                         <span className="text-slate-400 dark:text-slate-500">{localize("Joined")}{" "}{fmtDate(u.created_at)}</span>
                       </div>
@@ -262,12 +218,6 @@ const UsersTab = forwardRef(function UsersTab({ currentUser, active = true, onMu
                 </thead>
                 <tbody className="divide-y divide-slate-50 dark:divide-white/4">
                   {users.map((u) => {
-                    const isSelf    = u.id === currentUser.id;
-                    const isOwnerRow  = u.role === "owner";
-                    const isAdminRow  = u.role === "admin";
-                    // An admin cannot act on the owner or on other admins.
-                    // The owner can act on everyone (except themselves for ban/delete).
-                    const actionsBlocked = !isSelf && !iAmOwner && (isOwnerRow || isAdminRow);
                     const displayName = u.nickname || u.username;
                     const nameHasPersian = hasPersian(displayName);
 
@@ -284,7 +234,7 @@ const UsersTab = forwardRef(function UsersTab({ currentUser, active = true, onMu
                               />
                               {u.online ? (
                                 <Tooltip label={localize("online")} className="absolute -bottom-0.5 -right-0.5">
-                                  <span className="h-2.5 w-2.5 rounded-full border-2 border-white bg-brand-600 dark:border-slate-900" />
+                                  <span className="h-2.5 w-2.5 rounded-full border-2 border-white bg-accent-500 dark:border-slate-900" />
                                 </Tooltip>
                               ) : null}
                             </div>
@@ -294,7 +244,7 @@ const UsersTab = forwardRef(function UsersTab({ currentUser, active = true, onMu
                                 {Boolean(u.verified) && <VerifiedBadge size={14} />}
                                 <UserRoleBadge role={u.role} size={14} />
                               </p>
-                              <p className="text-[11px] text-slate-400 dark:text-slate-500">@{u.username}</p>
+                              <p dir="ltr" className="text-[11px] text-slate-500 dark:text-slate-400">@{u.username}</p>
                             </div>
                           </div>
                         </td>
@@ -303,57 +253,14 @@ const UsersTab = forwardRef(function UsersTab({ currentUser, active = true, onMu
                             <RoleBadge role={u.role} banned={u.banned} />
                           </div>
                         </td>
-                        <td className="px-4 py-2.5 text-[11px]">
+                        <td className="px-4 py-2.5 text-xs">
                           {u.online
-                            ? <span className="font-semibold text-brand-500">{localize("online")}</span>
-                            : <span className="text-slate-400 dark:text-slate-500">{u.last_seen ? fmtDate(u.last_seen) : "—"}</span>}
+                            ? <span className="font-semibold text-accent-700 dark:text-accent-300">{localize("online")}</span>
+                            : <span className="text-slate-500 dark:text-slate-400">{u.last_seen ? fmtDate(u.last_seen) : "—"}</span>}
                         </td>
-                        <td className="px-4 py-2.5 text-[11px] text-slate-400 dark:text-slate-500">{fmtDate(u.created_at)}</td>
+                        <td className="px-4 py-2.5 text-xs text-slate-500 dark:text-slate-400">{fmtDate(u.created_at)}</td>
                         <td className="px-4 py-2.5">
-                          {isSelf ? (
-                            /* Self — show edit + role (functional), ban + delete disabled */
-                            <div className="flex items-center gap-1">
-                              <Tooltip label={localize("Edit")}><button type="button" onClick={() => setEditUser(u)} className={iconBtn("slate")}><Pencil size={16} className="icon-anim-sway" /></button></Tooltip>
-                              <Tooltip label={localize("Cannot change your own role")}>
-                                <button type="button" disabled className={iconBtn(u.role === "admin" ? "rose" : "emerald")}>
-                                  {u.role === "admin" ? <ShieldOff size={16} /> : <ShieldCheck size={16} />}
-                                </button>
-                              </Tooltip>
-                              <Tooltip label={localize("Cannot ban yourself")}><button type="button" disabled className={iconBtn("rose")}><Ban size={16} /></button></Tooltip>
-                              <Tooltip label={localize("Cannot delete yourself")}><button type="button" disabled className={iconBtn("rose")}><Trash size={16} /></button></Tooltip>
-                            </div>
-                          ) : actionsBlocked ? (
-                            /* Owner row (for non-owners) or admin row (for non-owners) — all buttons disabled */
-                            <div className="flex items-center gap-1">
-                              <Tooltip label={isOwnerRow ? localize("Cannot edit the owner") : localize("Cannot edit other admins")}><button type="button" disabled className={iconBtn("slate")}><Pencil size={16} /></button></Tooltip>
-                              <Tooltip label={isOwnerRow ? localize("Cannot change the owner's role") : localize("Cannot change another admin's role")}>
-                                <button type="button" disabled className={iconBtn(isOwnerRow ? "rose" : "slate")}>
-                                  <ShieldOff size={16} />
-                                </button>
-                              </Tooltip>
-                              <Tooltip label={isOwnerRow ? localize("Cannot ban the owner") : localize("Cannot ban other admins")}><button type="button" disabled className={iconBtn("rose")}><Ban size={16} /></button></Tooltip>
-                              <Tooltip label={isOwnerRow ? localize("Cannot delete the owner") : localize("Cannot delete other admins")}><button type="button" disabled className={iconBtn("rose")}><Trash size={16} /></button></Tooltip>
-                            </div>
-                          ) : (
-                            /* Normal row — full controls */
-                            <div className="flex items-center gap-1">
-                              <Tooltip label={u.banned ? localize("Cannot edit a banned user") : localize("Edit")}><button type="button" onClick={() => setEditUser(u)} disabled={!!u.banned} className={iconBtn("slate")}><Pencil size={16} className="icon-anim-sway" /></button></Tooltip>
-                              <Tooltip label={u.banned ? localize("Cannot change role of a banned user") : isOwnerRow ? localize("Cannot demote the owner") : u.role === "admin" ? localize("Demote from admin") : localize("Promote to admin")}>
-                                <button type="button" onClick={() => setPending({ type: "role", user: u })} disabled={!!u.banned || isOwnerRow}
-                                  className={iconBtn(u.role === "admin" ? "rose" : "emerald")}>
-                                  {u.role === "admin"
-                                    ? <ShieldOff size={16} className="icon-anim-beat" />
-                                    : <ShieldCheck size={16} className="icon-anim-beat" />}
-                                </button>
-                              </Tooltip>
-                              <Tooltip label={u.banned ? localize("Unban") : localize("Ban")}>
-                                <button type="button" onClick={() => setPending({ type: "ban", user: u })} className={iconBtn(u.banned ? "emerald" : "rose")}>
-                                  {u.banned ? <CirclePlus size={16} className="icon-anim-pop" /> : <Ban size={16} className="icon-anim-wiggle" />}
-                                </button>
-                              </Tooltip>
-                              <Tooltip label={localize("Delete")}><button type="button" onClick={() => setPending({ type: "delete", user: u })} className={iconBtn("rose")}><Trash size={16} className="icon-anim-slide" /></button></Tooltip>
-                            </div>
-                          )}
+                          <UserActions user={u} currentUser={currentUser} onEdit={setEditUser} onAction={setPending} />
                         </td>
                       </tr>
                     );
@@ -376,31 +283,31 @@ const UsersTab = forwardRef(function UsersTab({ currentUser, active = true, onMu
         open={pending?.type === "role"}
         title={pending?.user?.role === "admin" ? localize("Demote from admin") : localize("Promote to admin")}
         message={pending?.user?.role === "admin"
-          ? `Remove admin role from @${pending?.user?.username}? They will become a regular user.`
-          : `Grant admin access to @${pending?.user?.username}? They will be able to access the admin panel.`}
+          ? localize("Remove admin role from @{username}? They will become a regular user.", { username: pending?.user.username })
+          : localize("Grant admin access to @{username}? They will be able to access the admin panel.", { username: pending?.user.username })}
         confirmLabel={pending?.user?.role === "admin" ? localize("Demote") : localize("Promote")}
-        onConfirm={async () => { await handleRoleToggle(pending.user); setPending(null); }}
-        onClose={() => setPending(null)}
+        onConfirm={confirmAction}
+        {...dialogProps}
       />
       {/* Ban/unban confirm */}
       <ConfirmModal
         open={pending?.type === "ban"}
         title={pending?.user?.banned ? localize("Unban user") : localize("Ban user")}
         message={pending?.user?.banned
-          ? `Unban @${pending?.user?.username}? They will regain access to the app.`
-          : `Ban @${pending?.user?.username}? They will be signed out and unable to log in.`}
+          ? localize("Unban @{username}? They will regain access to the app.", { username: pending?.user.username })
+          : localize("Ban @{username}? They will be signed out and unable to log in.", { username: pending?.user.username })}
         confirmLabel={pending?.user?.banned ? localize("Unban") : localize("Ban")}
-        onConfirm={async () => { await handleBan(pending.user); setPending(null); }}
-        onClose={() => setPending(null)}
+        onConfirm={confirmAction}
+        {...dialogProps}
       />
       {/* Delete confirm */}
       <ConfirmModal
         open={pending?.type === "delete"}
         title={localize("Delete user")}
-        message={`Permanently delete @${pending?.user?.username}? This cannot be undone.`}
+        message={localize("Permanently delete @{username}? This cannot be undone.", { username: pending?.user.username })}
         confirmLabel={localize("Delete")}
-        onConfirm={async () => { await handleDelete(pending.user); setPending(null); }}
-        onClose={() => setPending(null)}
+        onConfirm={confirmAction}
+        {...dialogProps}
       />
     </div>
   );

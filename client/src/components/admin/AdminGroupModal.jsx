@@ -40,7 +40,7 @@ const emptyFormFor = (type) => ({
  * pick any user by username.
  */
 function OwnerPicker({ value, onChange }) {
-  useAppLocale();
+  const locale = useAppLocale();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -66,11 +66,11 @@ function OwnerPicker({ value, onChange }) {
     const label = value.nickname || value.username;
     return (
       <div className="flex w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white/80 px-3 py-3 text-start dark:border-white/10 dark:bg-slate-950">
-        <Avatar src={value.avatar_url} alt={localize(label)} name={label} color={value.color || "#66308d"} className="h-8 w-8 text-xs font-bold text-white" />
+        <Avatar src={value.avatar_url} alt={label} name={label} color={value.color || "#66308d"} className="h-8 w-8 text-xs font-bold text-white" />
         <div className="min-w-0 flex-1">
-          <Tooltip label={localize(label)} asChild>
+          <Tooltip label={label} asChild>
             <p className="flex items-center gap-0.5 truncate text-sm font-semibold text-slate-700 dark:text-slate-200" dir="ltr">
-              <span className={`truncate ${hasPersian(label) ? "font-fa" : ""}`} dir="auto">{localize(label)}</span>
+              <span className={`truncate ${hasPersian(label) ? "font-fa" : ""}`} dir="auto">{label}</span>
               {Boolean(value.verified) && <VerifiedBadge size={14} />}
               <UserRoleBadge role={value.role} size={14} />
             </p>
@@ -87,7 +87,7 @@ function OwnerPicker({ value, onChange }) {
     );
   }
 
-  const queryHasPersian = hasPersian(query || "");
+  const queryHasPersian = query.trim() ? hasPersian(query) : locale === "fa";
 
   return (
     <div>
@@ -97,9 +97,10 @@ function OwnerPicker({ value, onChange }) {
           value={query}
           onChange={(e) => setQuery(e.target.value.toLowerCase())}
           placeholder={localize("username")}
+          aria-label={localize("Username")}
           lang={queryHasPersian ? "fa" : "en"}
           dir={queryHasPersian ? "rtl" : "ltr"}
-          className={`w-full rounded-2xl border border-brand-200 bg-white px-4 py-3 pr-14 text-base text-slate-700 outline-hidden transition focus:border-brand-400 focus:ring-2 focus:ring-brand-300/60 dark:border-brand-500/30 dark:bg-slate-900 dark:text-slate-100 ${queryHasPersian ? "font-fa text-end" : "text-start"}`}
+          className={`w-full rounded-2xl border border-brand-200 bg-white px-4 py-3 pr-14 text-base text-slate-700 outline-hidden transition focus:border-brand-400 focus:ring-2 focus:ring-brand-300/60 dark:border-brand-500/30 dark:bg-slate-900 dark:text-slate-100 ${queryHasPersian ? "font-fa text-start" : "text-start"}`}
           style={{ unicodeBidi: "plaintext" }}
         />
         {query.trim() ? (
@@ -119,11 +120,11 @@ function OwnerPicker({ value, onChange }) {
                 <button key={u.id} type="button"
                   onClick={() => { onChange(u); setQuery(""); }}
                   className="flex w-full items-center gap-3 rounded-2xl border border-brand-100/70 bg-white/80 px-3 py-3 text-start text-sm font-medium text-slate-700 transition hover:border-brand-300 dark:border-brand-500/30 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-900/50">
-                  <Avatar src={u.avatar_url} alt={localize(label)} name={label} color={u.color || "#66308d"} className="h-8 w-8 text-xs font-bold text-white" />
+                  <Avatar src={u.avatar_url} alt={label} name={label} color={u.color || "#66308d"} className="h-8 w-8 text-xs font-bold text-white" />
                   <div className="min-w-0">
-                    <Tooltip label={localize(label)} asChild>
+                    <Tooltip label={label} asChild>
                       <p className={`flex items-center gap-0.5 truncate font-semibold ${hasPersian(label) ? "font-fa" : ""}`} dir="ltr">
-                        <span className="truncate" dir="auto">{localize(label)}</span>
+                        <span className="truncate" dir="auto">{label}</span>
                         {Boolean(u.verified) && <VerifiedBadge size={14} />}
                         <UserRoleBadge role={u.role} size={14} />
                       </p>
@@ -626,7 +627,7 @@ export default function AdminGroupModal({ mode, chat, initialType = "group", onC
         creatingGroup={busy}
         onCreate={submit}
         onClose={onClose}
-        title={editing ? localize("Edit {value0}", { value0: entityLabel.toLowerCase() }) : localize("New {value0}", { value0: entityLabel.toLowerCase() })}
+        title={editing ? localize("Edit {value0}", { value0: localize(entityLabel.toLowerCase()) }) : localize("New {value0}", { value0: localize(entityLabel.toLowerCase()) })}
         submitLabel={editing ? localize("Save") : localize("Create")}
         entityLabel={entityLabel}
         extraFields={extraFields}

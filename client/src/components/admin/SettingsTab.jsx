@@ -657,7 +657,7 @@ function SecretCard({ row, value, visible, onToggle }) {
               type="button"
               onClick={handleCopy}
               disabled={!value}
-              aria-label={copied ? localize("{value0} copied", { value0: row.label }) : localize("Copy {value0}", { value0: row.label })}
+              aria-label={copied ? localize("{value0} copied", { value0: localize(row.label) }) : localize("Copy {value0}", { value0: localize(row.label) })}
               title={copied ? localize("Copied") : localize("Copy")}
               className="absolute right-11 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-transparent bg-transparent text-brand-700 transition hover:bg-brand-100 disabled:cursor-not-allowed disabled:opacity-40 dark:text-brand-200 dark:hover:bg-brand-500/10"
             >
@@ -667,7 +667,7 @@ function SecretCard({ row, value, visible, onToggle }) {
               type="button"
               onClick={onToggle}
               disabled={!value}
-              aria-label={visible ? localize("Hide {value0}", { value0: row.label }) : localize("Show {value0}", { value0: row.label })}
+              aria-label={visible ? localize("Hide {value0}", { value0: localize(row.label) }) : localize("Show {value0}", { value0: localize(row.label) })}
               className="absolute right-1 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-transparent bg-transparent text-brand-700 transition hover:bg-brand-100 disabled:cursor-not-allowed disabled:opacity-40 dark:text-brand-200 dark:hover:bg-brand-500/10"
             >
               {visible ? <EyeOff size={16} /> : <Eye size={16} />}

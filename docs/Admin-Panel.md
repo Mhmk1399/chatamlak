@@ -1,6 +1,12 @@
 # Admin Panel
 
-The Admin Panel provides a web-based interface for managing users, chats, runtime settings, and system operations. It's accessible to users with the **owner** or **admin** role.
+Chat **owners** and **admins** can open the Admin Panel. The main menu shows the three sections used most often.
+
+- **Dashboard** shows how many people are online and how busy the chats have been.
+- **Users** lets you find an account and edit its details.
+- **Chats** lets you find and manage conversations, groups and channels.
+
+Expand **Advanced tools** in the menu to reach **Actions**, **Services**, **Settings** and **Logs**. Collapse it again to keep everyday tasks in view. Opening this section does not grant any additional permissions.
 
 ## User Roles
 
@@ -62,15 +68,15 @@ Do not share `ADMIN_API_TOKEN` and keep it private. Anyone can access the admin 
 
 ## Dashboard Tab
 
-The Dashboard provides an overview of your Ouj Melk Chat instance:
+The dashboard shows total users, users online now, the combined number of groups and channels, and messages sent in the last 24 hours. The message count covers a rolling 24-hour period.
 
-- **Statistics**: Total users, chats, messages, and uploaded files
-- **System Info**: Uptime, and environment
-- **Storage**: Database and upload directory size
+Expand **More statistics and server resources** on the dashboard for the group and channel counts, uploaded files, active sessions and server resource usage. You can close the details without leaving the dashboard.
 
 ## Users Tab
 
-Manage all users in your Ouj Melk Chat instance:
+Find the account by username. Use **Edit** on its row to change account details. Open **More actions** for role changes, blocking or unblocking access, and deleting the account. Available actions depend on your permissions and the selected account.
+
+Before confirming a deletion, check the **@username** in the dialog. The prompts follow the panel language and the username stays as entered. To suspend access temporarily, choose **Ban** instead. You can undo a ban by choosing **Unban**.
 
 ### Features
 
@@ -237,8 +243,8 @@ Perform system administration tasks:
 ### Database Operations
 
 **Backup**
-- The active MongoDB archive is gzip-compressed Extended JSON (`.json.gz`), containing database records and encryption-key material.
-- Attachment metadata is in the database; local/S3 binary files need a separate backup. Keep archives private.
+- Open **Advanced tools → Actions → Backup database**. The download requires the owner role and separate operator authentication.
+- The MongoDB archive contains database records, attachment metadata and encryption-key material in gzip-compressed Extended JSON (`.json.gz`). Store it privately and back up the actual files from local storage or S3 separately.
 
 **Restore**
 - Online MongoDB restore returns HTTP `409` and an offline CLI instruction.

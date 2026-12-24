@@ -1,6 +1,6 @@
 import { t as localize, useLocale as useAppLocale } from "../../i18n/locale.js";
 import { createPortal } from "react-dom";
-import { useRef } from "react";
+import { useId, useRef } from "react";
 import { useFocusTrap } from "../../hooks/useFocusTrap.js";
 
 export default function ConfirmModal({
@@ -11,8 +11,11 @@ export default function ConfirmModal({
   message,
   confirmLabel = "Confirm",
   busy = false,
+  error,
 }) {
   useAppLocale();
+  const titleId = useId();
+  const descriptionId = useId();
   const dialogRef = useRef(null);
   useFocusTrap(dialogRef, open);
 
@@ -25,14 +28,17 @@ export default function ConfirmModal({
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
+        aria-labelledby={titleId}
+        aria-describedby={descriptionId}
         className="w-full max-w-sm rounded-2xl border border-rose-100/70 bg-white p-6 shadow-xl dark:border-rose-500/30 dark:bg-slate-950"
       >
-        <h3 className="text-lg font-semibold text-rose-600 dark:text-rose-300">
+        <h3 id={titleId} className="text-lg font-semibold text-rose-600 dark:text-rose-300">
           {localize(title)}
         </h3>
-        <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+        <p id={descriptionId} className="mt-2 text-sm leading-7 [overflow-wrap:anywhere] text-slate-600 dark:text-slate-300">
           {localize(message)}
         </p>
+        {error && <p role="alert" className="mt-2 text-sm text-rose-600 dark:text-rose-300">{error}</p>}
         <div className="mt-4 flex items-center justify-end gap-2">
           <button
             type="button"
