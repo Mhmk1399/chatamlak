@@ -857,7 +857,7 @@ async function backfillStorageEncryption() {
   async function encryptMessageBatch(offset) {
     const rawBatch = adminGetAll(
       dbKnex("chat_messages")
-        .select("id", "body", "listing_card_json")
+        .select("id", "body", "listing_card_json", "activity_report_json")
         .whereNotNull("body")
         .where("body", "!=", "")
         .limit(BATCH_SIZE)
@@ -870,7 +870,7 @@ async function backfillStorageEncryption() {
     let encryptedInBatch = 0;
     for (const row of batch) {
       const patch = {};
-      for (const field of ["body", "listing_card_json"]) {
+      for (const field of ["body", "listing_card_json", "activity_report_json"]) {
         const value = row[field];
         if (!value || (field === "body" && storageEncryption.isSystemMessageBody(value))) continue;
         if (storageEncryption.isEncryptedText(value) && storageEncryption.decryptText(value) !== value) continue;

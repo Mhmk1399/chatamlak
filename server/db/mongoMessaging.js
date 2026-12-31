@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { hydrateListingCard } from "../lib/listingCard.js";
+import { hydrateActivityReportCard } from "../lib/activityReportCard.js";
 import { sessionDeviceId, sessionTokenMatches } from "../lib/sessionTokens.js";
 const now = () => new Date().toISOString();
 const all = (...filters) => ({ $and: filters });
@@ -31,6 +32,7 @@ export function createMessagingRepository(s, R, encryption, visibleFilter, getSe
               id,
               body: encryption.decryptText(row.edited_body ?? row.body),
               ...hydrateListingCard(row, encryption),
+              ...hydrateActivityReportCard(row, encryption),
               edited: row.edited || 0,
               read_at: row.read_at,
               read_by_user_id: row.read_by_user_id,
@@ -195,6 +197,7 @@ export function createMessagingRepository(s, R, encryption, visibleFilter, getSe
             created_at: row.created_at,
             body: encryption.decryptText(row.edited_body ?? row.body),
             ...hydrateListingCard(row, encryption),
+            ...hydrateActivityReportCard(row, encryption),
           };
         }),
         topics,

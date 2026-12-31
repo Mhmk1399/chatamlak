@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { buildCrmTaskCommandV1 } from "../lib/crmTaskCommand.js";
+import { activityReportRoster } from "../lib/activityReportCard.js";
 
 const fail = (code, message, status = 400) => { throw Object.assign(new Error(message), { code, status }); };
 
@@ -20,9 +21,10 @@ export function registerCrmRoutes(app, deps = {}) {
     return session.crm_actor_authorization;
   }
 
-  for (const [path, action, allowed] of [
+  for (const [path, action, allowed, project] of [
     ["my-listings", "readListings", ["page", "limit", "query", "transaction"]],
     ["work-report", "readWorkReport", ["templateCursor", "reportCursor"]],
+    ["activity-report", "readActivityReport", ["cursor"], activityReportRoster],
     ["task-recipients", "readTaskRecipients", []],
   ]) {
     app.get("/api/integrations/crm/" + path, async (req, res) => {
@@ -32,7 +34,8 @@ export function registerCrmRoutes(app, deps = {}) {
         fail("CRM_QUERY_INVALID", "The requested filter is invalid.");
       }
       if (!deps.crmTaskClient?.[action]) fail("CRM_PROVIDER_UNAVAILABLE", "The Web service is unavailable.", 503);
-      res.json(await deps.crmTaskClient[action]({ actorAuthorization, query, correlationId: req.crmCorrelationId }));
+      const data = await deps.crmTaskClient[action]({ actorAuthorization, query, correlationId: req.crmCorrelationId });
+      res.json(project ? project(data) : data);
     });
   }
 

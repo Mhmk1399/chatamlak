@@ -3,6 +3,7 @@ import { createMongoStore } from "./mongoStore.js";
 import { COLLECTION_KEYS, MONGO_SCHEMA_VERSION } from "./mongoSchema.js";
 import { storageEncryption } from "../lib/storageEncryption.js";
 import { hydrateListingCard } from "../lib/listingCard.js";
+import { hydrateActivityReportCard } from "../lib/activityReportCard.js";
 import { setUserColor } from "../settings/colors.js";
 import { createRemoteRepository } from "./mongoRemote.js";
 import { createAdminRepository } from "./mongoAdmin.js";
@@ -68,10 +69,11 @@ export function createMongoRepository({ db, client, encryption = storageEncrypti
   }
   const commands = createDocumentExecutor(s);
   Object.assign(R, commands, { adminGetRow: commands.getRow, adminGetAll: commands.getAll, adminRun: commands.run });
-  const decrypt = (row) => {
+  const decrypt = (row, includeReportIntent = false) => {
     if (!row) return null;
-    const value = { ...row, ...hydrateListingCard(row, encryption) };
+    const value = { ...row, ...hydrateListingCard(row, encryption), ...hydrateActivityReportCard(row, encryption, includeReportIntent) };
     delete value.listing_card_json;
+    delete value.activity_report_json;
     for (const key of ["body", "edited_body", "reply_body", "last_message"]) if (typeof value[key] === "string") value[key] = encryption.decryptText(value[key]);
     return value;
   };
@@ -195,6 +197,9 @@ export function createMongoRepository({ db, client, encryption = storageEncrypti
         await s.insert("chat_messages", { id, chat_id: chatId, user_id: userId,
           body: encryption.encryptText(body, { allowPlaintextSystemMessage: options.allowPlaintextSystemMessage }),
           ...(options.listingCard && { listing_card_json: encryption.encryptText(JSON.stringify(options.listingCard)) }),
+          ...(options.activityReportCard && { activity_report_json: encryption.encryptText(JSON.stringify({
+            card: options.activityReportCard, intent: options.activityReportIntent,
+          })) }),
           reply_to_message_id: replyToMessageId || null, expires_at: time(expiresAt), client_request_id: clientRequestId || null });
         if (options.topicId) await s.insert("chat_message_topics", { message_id: id, topic_id: options.topicId });
         await s.event(chatId, { type: "chat_message", messageId: id });
@@ -206,7 +211,12 @@ export function createMongoRepository({ db, client, encryption = storageEncrypti
       const key = String(requestId || "").trim() || null;
       const existing = await R.findMessageIdByClientRequestId(chatId, userId, key);
       const reuse = async (id) => {
-        const stored = await R.findMessageById(id);
+        const stored = await R.findMessageById(id, { includeReportIntent: true });
+        if (stored?.activityReportCard || options.activityReportCard) {
+          const conflict = !stored?.activityReportCard || !options.activityReportCard ||
+            !options.activityReportIntent || stored.activityReportIntent !== options.activityReportIntent;
+          return { id, deduped: true, reportConflict: conflict, conflict, activityReportCard: stored?.activityReportCard };
+        }
         if (stored?.listingCard || options.listingCard) {
           const conflict = !stored?.listingCard || !options.listingCard ||
             stored.listingCard.id !== options.listingCard.id || stored.listingCard.listingOrigin !== options.listingCard.listingOrigin;
@@ -222,7 +232,9 @@ export function createMongoRepository({ db, client, encryption = storageEncrypti
       try { return { id: await R.createMessage(chatId, userId, body, reply, expires, key, options), deduped: false }; }
       catch (error) { if (error.code !== 11000 || !key) throw error; const id = await R.findMessageIdByClientRequestId(chatId, userId, key); if (!id) throw error; return reuse(id); }
     },
-    async findMessageById(id) { return decrypt(await s.one("chat_messages", { id })); },
+    async findMessageById(id, { includeReportIntent = false } = {}) {
+      return decrypt(await s.one("chat_messages", { id }), includeReportIntent);
+    },
     setMessageExpiresAt: (id, expiresAt = null) => s.update("chat_messages", { id }, { expires_at: time(expiresAt) }),
     async editMessage(id, body) { return R.mutateMessage(id, { edited: 1, edited_body: encryption.encryptText(body) }, "chat_message_updated"); },
     async updateCallMessageBody(id, body) { await R.mutateMessage(id, { body }, "chat_message_updated"); return id; },

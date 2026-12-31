@@ -1,0 +1,51 @@
+.report-switch, .report-period {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.report-switch { background: var(--color-slate-100); padding: 4px; border-radius: 16px; }
+.dark .report-switch { background: var(--color-slate-800); }
+.report-switch button, .report-period button, .automatic-report .report-send {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 12px;
+  min-block-size: 44px;
+  padding: 5px;
+  transition: background-color 150ms, color 150ms;
+}
+.report-switch button[aria-pressed=true] {
+  color: var(--color-brand-700);
+  background: var(--ouj-surface);
+  box-shadow: var(--shadow-sm);
+}
+.dark .report-switch button[aria-pressed=true] { color: var(--color-brand-200); }
+.automatic-report { display: grid; gap: 16px; min-inline-size: 0; font-size: 14px; }
+.report-field { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
+.report-field svg { color: var(--color-brand-600); flex-shrink: 0; }
+.dark .report-field svg { color: var(--color-brand-300); }
+.report-period { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-block-start: 9px; }
+.report-period button { border: 1px solid var(--color-slate-300); }
+.dark .report-period button { border-color: var(--color-slate-700); }
+.report-period button[aria-pressed=true] {
+  color: var(--color-brand-800);
+  background: var(--color-brand-50);
+  border-color: var(--color-brand-500);
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.dark .report-period button[aria-pressed=true] { color: var(--color-brand-200); background: var(--color-brand-900); }
+.automatic-report .report-send { min-block-size: 48px; border-radius: 999px; background: var(--color-brand-600); color: white; font-weight: 650; }
+.automatic-report .report-send:hover { background: var(--color-brand-700); }
+.automatic-report button:disabled, .report-switch button:disabled { opacity: .6; cursor: not-allowed; }
+.automatic-report [role=alert] { color: var(--color-rose-700); }
+.dark .automatic-report [role=alert] { color: var(--color-rose-300); }
+@media (max-width: 360px) {
+  .report-switch, .report-period { font-size: 12px; }
+  .report-switch svg { display: none; }
+}
+@media (forced-colors: active) {
+  :is(.report-switch, .report-period) [aria-pressed=true] { outline: 2px solid Highlight; outline-offset: -3px; }
+}

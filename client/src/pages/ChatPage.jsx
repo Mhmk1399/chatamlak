@@ -8336,7 +8336,7 @@ export default function ChatPage({
     groupCall,
     isInCall: callState !== "idle",
     reloadChats: () => loadChats({ silent: true }),
-    onListingShared: (chatId) => {
+    onBusinessCardShared: (chatId) => {
       if (usernameRef.current !== user.username) return;
       if (activeChatIdRef.current === chatId) {
         pendingScrollToBottomRef.current = true;

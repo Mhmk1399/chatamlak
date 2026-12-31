@@ -23,6 +23,7 @@ import { formatCompactCount, formatDayLabel } from "../../../utils/chatFormat.js
 import ContextMenuSurface from "../../context-menu/ContextMenuSurface.jsx";
 import { MessageFiles } from "../media/MessageFiles.jsx";
 import ListingCard from "../business/ListingCard.jsx";
+import ActivityReportCard from "../business/ActivityReportCard.jsx";
 import {
   renderMarkdownBlock,
   renderMarkdownInlinePlain,
@@ -296,8 +297,9 @@ export const MessageItem = memo(function MessageItem({
     hasUploadInProgress ||
     Boolean(msg._processingPending);
   const isFailed = msg._delivery === "failed";
-  const listingCard = msg.listingCard;
-  const bodyText = listingCard ? "" : extractMessageBodyText(msg?.body);
+  const businessCard = msg.listingCard ? <ListingCard listing={msg.listingCard} />
+    : msg.activityReportCard?.version === 1 ? <ActivityReportCard report={msg.activityReportCard} /> : null;
+  const bodyText = businessCard ? "" : extractMessageBodyText(msg?.body);
   const normalizedBodyText = String(bodyText || "").trim();
   const callLog = parseCallLogBody(normalizedBodyText);
   const callLogLabel = callLog
@@ -1101,7 +1103,7 @@ export const MessageItem = memo(function MessageItem({
                 data-message-bubble data-outgoing={isOwn ? "true" : "false"}
                 tabIndex={onOpenContextMenu ? 0 : undefined}
                 aria-haspopup={onOpenContextMenu ? "dialog" : undefined}
-                className={listingCard ? "ouj-property-message" : `${mediaBubbleClass} relative rounded-2xl px-4 py-3 text-sm shadow-xs overflow-visible max-w-[calc(100vw-5.5rem)] sm:max-w-[86%] md:max-w-[min(84%,calc(100%-2rem))] ${
+                className={businessCard ? "ouj-property-message" : `${mediaBubbleClass} relative rounded-2xl px-4 py-3 text-sm shadow-xs overflow-visible max-w-[calc(100vw-5.5rem)] sm:max-w-[86%] md:max-w-[min(84%,calc(100%-2rem))] ${
                   hasMarkdownCodeBlock ? "min-w-36" : "min-w-0"
                 } ${
                   hasFiles
@@ -1230,7 +1232,7 @@ export const MessageItem = memo(function MessageItem({
                   docFullWidth={isGroupChat && !isOwn && !isDesktop}
                   {...messageFilesProps}
                 />
-                {listingCard ? <ListingCard listing={listingCard} /> : !shouldHideGeneratedFileBody ? (
+                {businessCard ? businessCard : !shouldHideGeneratedFileBody ? (
                   <div
                     ref={messageBodyRef}
                     dir="auto"
@@ -1260,7 +1262,7 @@ export const MessageItem = memo(function MessageItem({
               data-message-bubble data-outgoing={isOwn ? "true" : "false"}
               tabIndex={onOpenContextMenu ? 0 : undefined}
               aria-haspopup={onOpenContextMenu ? "dialog" : undefined}
-              className={listingCard ? "ouj-property-message" : `${mediaBubbleClass} relative rounded-2xl px-4 py-3 text-sm shadow-xs overflow-visible max-w-[78%] sm:max-w-[82%] md:max-w-[75%] ${
+              className={businessCard ? "ouj-property-message" : `${mediaBubbleClass} relative rounded-2xl px-4 py-3 text-sm shadow-xs overflow-visible max-w-[78%] sm:max-w-[82%] md:max-w-[75%] ${
                 hasMarkdownCodeBlock ? "min-w-36" : "min-w-0"
               } ${
                 hasFiles
@@ -1384,7 +1386,7 @@ export const MessageItem = memo(function MessageItem({
                 docFullWidth={isGroupChat && !isOwn && !isDesktop}
                 {...messageFilesProps}
               />
-              {listingCard ? <ListingCard listing={listingCard} /> : callLog ? (
+              {businessCard ? businessCard : callLog ? (
                 <button
                   type="button"
                   onClick={() =>
@@ -1537,6 +1539,7 @@ export const MessageItem = memo(function MessageItem({
   );
 }, (prev, next) => {
   if (prev.msg?.listingCard !== next.msg?.listingCard) return false;
+  if (prev.msg?.activityReportCard !== next.msg?.activityReportCard) return false;
   if (getMessageRenderSignature(prev.msg) !== getMessageRenderSignature(next.msg)) {
     return false;
   }

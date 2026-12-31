@@ -39,7 +39,7 @@ import { useContextMenuTrigger } from "../../../hooks/useContextMenuTrigger.js";
 import { useMessagingContext } from "../../../hooks/chat/useMessagingTools.js";
 import { insertEmojiAtSelection } from "../../../utils/emojiPreferences.js";
 import ComposerBusinessActions from "./ComposerBusinessActions.jsx";
-import { shareMyListing } from "../../../api/myListings.js";
+import { shareBusinessCard } from "../../../api/businessCards.js";
 
 const ScheduleMessageDialog = lazy(() => import("../tools/ScheduleMessageDialog.jsx"));
 let emojiPickerPromise;
@@ -981,11 +981,11 @@ export function MessageComposer({
               >
                 <Paperclip size={22} className="icon-anim-sway" />
               </button>
-              <ComposerBusinessActions contextKey={recordingContext} accountKey={draftOwner} returnFocusRef={uploadButtonRef}
-                onShareListing={async (listing) => {
-                  await shareMyListing({ accountKey: draftOwner, username: currentUsername, chatId: activeChatId, listing,
+              <ComposerBusinessActions contextKey={`${recordingContext}:${messaging?.topic || ""}`} accountKey={draftOwner} returnFocusRef={uploadButtonRef}
+                onShare={async (reference) => {
+                  await shareBusinessCard({ accountKey: draftOwner, username: currentUsername, chatId: activeChatId, ...reference,
                     topicId: messaging?.topic, replyToMessageId: replyTarget?.id });
-                  messaging?.onListingShared?.(activeChatId);
+                  messaging?.onBusinessCardShared?.(activeChatId);
                 }}
                 disabled={uploadBusy || submitting || !!scheduleDraft || isEditMode || !!videoRecorderOpen}
                 onOpen={() => { setEmojiOpen(false); closeUploadMenu(false); }}>

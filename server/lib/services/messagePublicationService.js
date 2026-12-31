@@ -71,6 +71,8 @@ export function createMessagePublicationService(dbApi) {
     clientRequestId = null,
     topicId = null,
     listingCard = null,
+    activityReportCard = null,
+    activityReportIntent = null,
     username = "",
     isUserConnectedFn = null,
   }) {
@@ -80,11 +82,15 @@ export function createMessagePublicationService(dbApi) {
       if (!chat) throw new Error("Chat not found");
 
       const messageArgs = [chatId, userId, body, replyToMessageId, expiresAt, clientRequestId];
-      if (topicId || listingCard) messageArgs.push({ ...(topicId && { topicId }), ...(listingCard && { listingCard }) });
+      if (topicId || listingCard || activityReportCard) messageArgs.push({
+        ...(topicId && { topicId }), ...(listingCard && { listingCard }),
+        ...(activityReportCard && { activityReportCard, activityReportIntent }),
+      });
       const rawCreated = createOrReuseMessage(...messageArgs);
 
       const processCreated = (created) => {
         if (created?.listingConflict) throw new PlatformContractError("LISTING_REQUEST_CONFLICT", "This request was already used for another message.", 409);
+        if (created?.reportConflict) throw new PlatformContractError("REPORT_REQUEST_CONFLICT", "This request was already used for another message.", 409);
         const messageId = created?.id || null;
         if (!messageId) throw new Error("Unable to create message.");
 
@@ -120,6 +126,7 @@ export function createMessagePublicationService(dbApi) {
                   userId,
                   body,
                   ...(listingCard && { listingCard }),
+                  ...(activityReportCard && { activityReportCard }),
                   replyToMessageId,
                   ...(chat.type === "saved"
                     ? {
@@ -136,6 +143,7 @@ export function createMessagePublicationService(dbApi) {
               messageId,
               deduped,
               ...(listingCard && { listingCard: created.listingCard || listingCard }),
+              ...(activityReportCard && { activityReportCard: created.activityReportCard || activityReportCard }),
               sseEvents,
               pushRecipients: pushRecipients || [],
             };

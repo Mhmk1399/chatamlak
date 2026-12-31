@@ -61,7 +61,34 @@ const BASE_PROPS = {
 // ─── Message body ─────────────────────────────────────────────────────────────
 
 describe("MessageItem — message body", () => {
+  test("an empty personal report still shows the exact Tehran day and cutoff", async () => {
+    const activityReportCard = { version: 1, days: 1, from: "2026-12-03T20:30:00Z", to: "2026-12-03T20:34:00Z",
+      scope: "self", role: "supervisor", name: "Ava", memberCount: 1, total: 0, members: [], counts: {}, outcomes: {} };
+    await render(<MessageItem {...BASE_PROPS} msg={makeOwnMsg({ activityReportCard })} />);
+    const card = page.getByRole("article", { name: "Work report for Ava" });
+    await expect.element(card.getByText("From the start of Dec 4, 2026")).toBeVisible();
+    await expect.element(card.getByText("Through 00:04 Tehran time")).toBeVisible();
+    await expect.element(card.getByText("No activity recorded in this period.")).toBeVisible();
+  });
+
   for (const isGroupChat of [true, false]) {
+    test(`renders the work summary and expandable team totals with Tehran time, group=${isGroupChat}`, async () => {
+      const activityReportCard = { version: 1, days: 3, from: "2026-12-01T20:30:00Z", to: "2026-12-04T10:15:00Z",
+        scope: "team", role: "consultant", name: "", memberCount: 2, total: 14,
+        members: [{ name: "Ava", role: "consultant", total: 10 }, { name: "Ali", role: "consultant", total: 4 }],
+        counts: { calls: 8, tasks: 6 }, outcomes: { completedTasks: 5 } };
+      await render(<MessageItem {...BASE_PROPS} isGroupChat={isGroupChat} msg={makeMsg({ body: "Plain fallback", activityReportCard })} />);
+      const card = page.getByRole("article", { name: "Work report for All consultants" });
+      await expect.element(card.getByText("Through 13:45 Tehran time")).toBeVisible();
+      await expect.element(card.getByText("14", { exact: true })).toBeVisible();
+      await expect.element(page.getByText("Plain fallback")).not.toBeInTheDocument();
+      await card.getByText("Activity outcomes").click();
+      await expect.element(card.getByText("Tasks completed")).toBeVisible();
+      await card.getByText("Activity by person").click();
+      await expect.element(card.getByText("Ava")).toBeVisible();
+      await expect.element(page.getByText("12:00")).toBeVisible();
+    });
+
     test(`renders a structured property card with delivery metadata in group=${isGroupChat}`, async () => {
       const listingCard = {id: "flat-1", listingOrigin: "manual", title: "Apartment A", transaction: "rent", rent: 0, location: "Tehran"};
       await render(<MessageItem {...BASE_PROPS} isGroupChat={isGroupChat} msg={makeMsg({ body: "Fallback preview only", listingCard })} />);

@@ -74,6 +74,7 @@ export function createCrmTaskClient({ endpoint, serviceToken, fetchImpl = global
     },
     readListings: ({ actorAuthorization, query, correlationId }) => request({ path: "/api/internal/v1/chat/my-listings", method: "GET", actorAuthorization, query, correlationId }),
     readWorkReport: ({ actorAuthorization, query, correlationId }) => request({ path: "/api/internal/v1/chat/work-report", method: "GET", actorAuthorization, query, correlationId }),
+    readActivityReport: ({ actorAuthorization, query, correlationId }) => request({ path: "/api/internal/v1/chat/activity-report", method: "GET", actorAuthorization, query, correlationId }),
     readTaskRecipients: ({ actorAuthorization, query, correlationId }) => request({ path: "/api/internal/v1/chat/task-recipients", method: "GET", actorAuthorization, query, correlationId }),
     submitWorkReport: ({ actorAuthorization, body, idempotencyKey, correlationId }) => request({ path: "/api/internal/v1/chat/work-report", method: "POST", actorAuthorization, body, idempotencyKey, correlationId }),
   };

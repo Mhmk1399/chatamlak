@@ -180,13 +180,13 @@
     "semantic_hash": ""
   },
   "client/src/components/chat/messages/MessageComposer.jsx": {
-    "mtime": 1798152527.0527654,
-    "ast_hash": "da640581e505ac0a9f3d633d40954984",
+    "mtime": 1798709318.9888659,
+    "ast_hash": "7fcca77f04fc55afbd232707fd0d0211",
     "semantic_hash": ""
   },
   "client/src/components/chat/messages/MessageItem.jsx": {
-    "mtime": 1798144297.807084,
-    "ast_hash": "f745a54ab9e6d85fa1d535c25d788380",
+    "mtime": 1798709513.2468724,
+    "ast_hash": "6a4061c339f00c5f1a247b81021cc8e0",
     "semantic_hash": ""
   },
   "client/src/components/chat/messages/MessageList.jsx": {
@@ -610,8 +610,8 @@
     "semantic_hash": ""
   },
   "client/src/pages/ChatPage.jsx": {
-    "mtime": 1798153095.2315829,
-    "ast_hash": "df87d5f19a447210d0d6cd688e05a4d0",
+    "mtime": 1798709319.0002203,
+    "ast_hash": "cce44ad3264211b6ac164f2118092ee0",
     "semantic_hash": ""
   },
   "client/src/pages/InvitePage.jsx": {
@@ -720,8 +720,8 @@
     "semantic_hash": ""
   },
   "client/src/utils/messageContent.js": {
-    "mtime": 1795864426.0573218,
-    "ast_hash": "03f993b8d45087ac87aeeda15bf1366a",
+    "mtime": 1798709513.2488768,
+    "ast_hash": "bd69d5eb12d5cf1b2fb9ca048e5a270c",
     "semantic_hash": ""
   },
   "client/src/utils/messageOwnership.js": {
@@ -900,8 +900,8 @@
     "semantic_hash": ""
   },
   "client/test/components/chat/MessageItem.test.jsx": {
-    "mtime": 1795864606.4392636,
-    "ast_hash": "77fbe6ec5eb8f1b670dd901adc9a03dd",
+    "mtime": 1798711642.510616,
+    "ast_hash": "7475724128376cea4f362eb138e6d4bb",
     "semantic_hash": ""
   },
   "client/test/components/chat/MessageItemOfflineControls.test.jsx": {
@@ -1140,8 +1140,8 @@
     "semantic_hash": ""
   },
   "client/test/utils/messageContent.test.js": {
-    "mtime": 1793612233.6041934,
-    "ast_hash": "f9b3dac42c1a45fb57d938070a961406",
+    "mtime": 1798711612.6191335,
+    "ast_hash": "843f81c08454309f2d8d64a37188f750",
     "semantic_hash": ""
   },
   "client/test/utils/messageOwnership.test.js": {
@@ -1290,8 +1290,8 @@
     "semantic_hash": ""
   },
   "server/api/messages.js": {
-    "mtime": 1798144723.8064826,
-    "ast_hash": "80bf0133c18fc4097b6c57a2c834c3c8",
+    "mtime": 1798711229.7035584,
+    "ast_hash": "897075599766547966c423f84add07cd",
     "semantic_hash": ""
   },
   "server/api/messaging.js": {
@@ -1345,8 +1345,8 @@
     "semantic_hash": ""
   },
   "server/index.js": {
-    "mtime": 1798144062.9887915,
-    "ast_hash": "7b8be74a1bb73539f0540b4175b4c0a0",
+    "mtime": 1798709310.0026343,
+    "ast_hash": "4a11c91021698db320ed922543d4e405",
     "semantic_hash": ""
   },
   "server/lib/appMeta.js": {
@@ -1460,8 +1460,8 @@
     "semantic_hash": ""
   },
   "server/lib/services/messagePublicationService.js": {
-    "mtime": 1798144706.3290112,
-    "ast_hash": "7ecb418556ae91ab489bc0807ff35c9f",
+    "mtime": 1798709310.0041704,
+    "ast_hash": "36339b31dd5747aecf632dc758591720",
     "semantic_hash": ""
   },
   "server/lib/services/messagingService.js": {
@@ -2680,8 +2680,8 @@
     "semantic_hash": ""
   },
   "docs/Chat-Features.md": {
-    "mtime": 1798145708.8726027,
-    "ast_hash": "80de3e4b1519d3172fb9ecbade46d560",
+    "mtime": 1798709300.5057352,
+    "ast_hash": "b7a5647b1bd99de6e74b49dbc03ad904",
     "semantic_hash": ""
   },
   "docs/Cloud-Deployment.md": {
@@ -2775,8 +2775,8 @@
     "semantic_hash": ""
   },
   "docs/fa/Chat-Features.md": {
-    "mtime": 1798145708.8760273,
-    "ast_hash": "a7e08896dcd36d82e7a2d0f66dde8232",
+    "mtime": 1798709287.3268492,
+    "ast_hash": "5b81b9e138cb0b7a1c486c4c6e75a01d",
     "semantic_hash": ""
   },
   "docs/fa/Cloud-Deployment.md": {
@@ -3100,8 +3100,8 @@
     "semantic_hash": ""
   },
   "client/src/i18n/fa-ui.js": {
-    "mtime": 1798145427.269848,
-    "ast_hash": "c9dee067a38fcf4c66217d80a3a65338",
+    "mtime": 1798711612.6171167,
+    "ast_hash": "394790f8181474af2bd52457fbff3ac9",
     "semantic_hash": ""
   },
   "client/test/e2e/ouj-brand-flow.mjs": {
@@ -3255,8 +3255,8 @@
     "semantic_hash": ""
   },
   "server/db/mongoMessaging.js": {
-    "mtime": 1798144129.6497583,
-    "ast_hash": "124d7c88f904eb57eb6167f097bd7267",
+    "mtime": 1798709309.9995575,
+    "ast_hash": "00c3d83d610d431c37a9d842e2ef443b",
     "semantic_hash": ""
   },
   "server/db/mongoRemote.js": {
@@ -3265,8 +3265,8 @@
     "semantic_hash": ""
   },
   "server/db/mongoRepository.js": {
-    "mtime": 1798122944.304804,
-    "ast_hash": "3a057d0eadc5bc057b1f0f090eaa1c36",
+    "mtime": 1798709309.9983704,
+    "ast_hash": "68e30ced33123dd35c27fe6363a13ee3",
     "semantic_hash": ""
   },
   "server/db/mongoSchema.js": {
@@ -3510,8 +3510,8 @@
     "semantic_hash": ""
   },
   "client/test/components/chat/MessageComposer.uploadMenu.test.jsx": {
-    "mtime": 1794139925.5158818,
-    "ast_hash": "7a60257b33feb6b38f1945d1bc4ba2e7",
+    "mtime": 1798709668.4020247,
+    "ast_hash": "35d9d9c49eb0f8c79904401a98440848",
     "semantic_hash": ""
   },
   "client/src/components/common/PersianDateTimeField.jsx": {
@@ -3755,18 +3755,18 @@
     "semantic_hash": ""
   },
   "client/src/components/chat/business/BusinessPreviewSheet.jsx": {
-    "mtime": 1795864224.454532,
-    "ast_hash": "e57fa64d9023bdb924fe5bb07c4b1494",
+    "mtime": 1798709443.900808,
+    "ast_hash": "af8cba08a9097a74fd0828cb8539e029",
     "semantic_hash": ""
   },
   "client/src/components/chat/messages/ComposerBusinessActions.jsx": {
-    "mtime": 1795864224.4525323,
-    "ast_hash": "fe023a0b96eb31cf71f136a403c11f19",
+    "mtime": 1798709319.001228,
+    "ast_hash": "6c45d787bd6a861016508905d5fc0d1b",
     "semantic_hash": ""
   },
   "client/test/components/chat/ComposerBusinessActions.test.jsx": {
-    "mtime": 1795864393.6287546,
-    "ast_hash": "56de9cbc248c56a15a15e56fc9294b11",
+    "mtime": 1798711642.5095935,
+    "ast_hash": "a546e1d8ba2591a5cbe20f9ab8c45ff6",
     "semantic_hash": ""
   },
   "client/src/hooks/useSheetResizeGestures.js": {
@@ -3835,8 +3835,8 @@
     "semantic_hash": ""
   },
   "client/src/api/myListings.js": {
-    "mtime": 1796734677.1245918,
-    "ast_hash": "50f50d3b4d315b7f65a4e8c5e013a24a",
+    "mtime": 1798709318.9867241,
+    "ast_hash": "5fb09e96625114ac4cdb7bfe57980cfe",
     "semantic_hash": ""
   },
   "client/src/components/chat/business/DailyWorkReport.jsx": {
@@ -3985,8 +3985,8 @@
     "semantic_hash": ""
   },
   "server/api/crm.js": {
-    "mtime": 1797676143.3863885,
-    "ast_hash": "99f4bd514863a1f9c746a64774c0e557",
+    "mtime": 1798709272.2064762,
+    "ast_hash": "1f92246b65fe862961316e96c58abf3e",
     "semantic_hash": ""
   },
   "server/api/guestLink.js": {
@@ -4025,8 +4025,8 @@
     "semantic_hash": ""
   },
   "server/lib/crmTaskClient.js": {
-    "mtime": 1796735188.8447073,
-    "ast_hash": "763a72b2b3ae1d84751acba21623c497",
+    "mtime": 1798709272.2055266,
+    "ast_hash": "76d6e813b37525745597af07f1a223fa",
     "semantic_hash": ""
   },
   "server/lib/crmTaskCommand.js": {
@@ -4625,8 +4625,8 @@
     "semantic_hash": ""
   },
   "client/src/components/modals/StaffList.jsx": {
-    "mtime": 1798123609.8750868,
-    "ast_hash": "4c343f70894e20ed119509da61b016c1",
+    "mtime": 1798709443.8996158,
+    "ast_hash": "77a639d70fb78827c9e5e0f6f0b742bd",
     "semantic_hash": ""
   },
   "client/src/hooks/chat/useStaffSearch.js": {
@@ -4687,6 +4687,46 @@
   "client/test/components/sidebar/ChatListGlass.test.jsx": {
     "mtime": 1798154037.9694314,
     "ast_hash": "1a86bde3332e856a85efeda2af8f52aa",
+    "semantic_hash": ""
+  },
+  "client/src/api/businessCards.js": {
+    "mtime": 1798709318.9867241,
+    "ast_hash": "b52010435f43e20b808a7c1927d53b60",
+    "semantic_hash": ""
+  },
+  "client/src/components/chat/business/ActivityReportCard.jsx": {
+    "mtime": 1798711612.610419,
+    "ast_hash": "f8a71776680b1fce1434da7d47d7c7b2",
+    "semantic_hash": ""
+  },
+  "client/src/components/chat/business/AutomaticReport.jsx": {
+    "mtime": 1798711612.6006038,
+    "ast_hash": "05384c43f0da75090affa0a2690a845e",
+    "semantic_hash": ""
+  },
+  "client/src/components/chat/business/activityReport.js": {
+    "mtime": 1798711612.6006038,
+    "ast_hash": "5a67b850ca4e3fd20b5c6474ef9007aa",
+    "semantic_hash": ""
+  },
+  "client/src/utils/staffRoles.js": {
+    "mtime": 1798709443.8985114,
+    "ast_hash": "62cf8bc92a43f009a40d1d29c98495ac",
+    "semantic_hash": ""
+  },
+  "server/lib/activityReportCard.js": {
+    "mtime": 1798709272.2045164,
+    "ast_hash": "f3b16760d98e81d801f3ce3c69f18e3a",
+    "semantic_hash": ""
+  },
+  "server/test/api/activityReportMessages.test.js": {
+    "mtime": 1798711429.2516358,
+    "ast_hash": "b521f8c247f540b85536fa7347d4adec",
+    "semantic_hash": ""
+  },
+  "server/test/mongo/activityReportCards.test.js": {
+    "mtime": 1798709616.6091793,
+    "ast_hash": "f6ecbcf99afbe1709adbf3cc510f7c0f",
     "semantic_hash": ""
   }
 }

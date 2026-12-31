@@ -1,14 +1,10 @@
 import { t, tError } from "../../i18n/locale.js";
 import { Check, ChevronLeft } from "../../icons/lucide.js";
 import { getAvatarInitials } from "../../utils/avatarInitials.js";
+import { staffRoles } from "../../utils/staffRoles.js";
 import Avatar from "../common/Avatar.jsx";
 import VerifiedBadge from "../common/VerifiedBadge.jsx";
 import UserRoleBadge from "../common/UserRoleBadge.jsx";
-
-const labels = {
-  admin: "Site admin", superadmin: "General manager", supervisor: "Office supervisor",
-  marketing_manager: "Range manager", consultant: "Property consultant",
-};
 
 export default function StaffList({ directory, selected, onPick, disabled, className = "" }) {
   const { users = [], loading, more, error } = directory;
@@ -28,7 +24,7 @@ export default function StaffList({ directory, selected, onPick, disabled, class
             <UserRoleBadge role={person.role} size={14} />
           </span>
           <span className="truncate text-xs text-slate-500 dark:text-slate-400">
-            {labels[person.staffRole] ? t(labels[person.staffRole]) : <bdi dir="ltr">@{person.username}</bdi>}
+            {staffRoles[person.staffRole] ? t(staffRoles[person.staffRole]) : <bdi dir="ltr">@{person.username}</bdi>}
           </span>
         </span>
         {selected ? <span className="ouj-person-mark">{checked && <Check size={15} />}</span>

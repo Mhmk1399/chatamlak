@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { Building2, LoaderCircle, ScrollText } from "../../../icons/lucide.js";
+import { Folder, LoaderCircle, ScrollText } from "../../../icons/lucide.js";
 import { t, useLocale } from "../../../i18n/locale.js";
 import "./composer-business-actions.css";
 
@@ -10,11 +10,11 @@ const loadSheet = () => sheetPromise ||= import("../business/BusinessPreviewShee
 });
 
 const actions = [
-  { view: "listings", label: "My listings", Icon: Building2 },
-  { view: "report", label: "Daily work report", Icon: ScrollText },
+  { view: "listings", label: "My binder", Icon: Folder },
+  { view: "report", label: "Work report", Icon: ScrollText },
 ];
 
-export default function ComposerBusinessActions({ contextKey, accountKey, disabled, onOpen, onShareListing, returnFocusRef, children }) {
+export default function ComposerBusinessActions({ contextKey, accountKey, disabled, onOpen, onShare, returnFocusRef, children }) {
   useLocale();
   const [Sheet, setSheet] = useState(null);
   const [panel, setPanel] = useState(null);
@@ -79,10 +79,10 @@ export default function ComposerBusinessActions({ contextKey, accountKey, disabl
     setPanel(null);
   }
 
-  async function shareListing(listing) {
+  async function shareCard(reference) {
     const lifetime = lifetimeRef.current;
     const id = requestId.current;
-    await onShareListing(listing);
+    await onShare(reference);
     if (lifetime?.active && requestId.current === id) closePanel();
   }
 
@@ -104,6 +104,6 @@ export default function ComposerBusinessActions({ contextKey, accountKey, disabl
       <LoaderCircle size={18} className="shrink-0 motion-safe:animate-spin" aria-hidden="true" />{t("Opening…")}
     </p>}
     {error && <p role="alert" className="ouj-composer-business-error">{t("Could not open. Select the action to try again.")}</p>}
-    {activePanel && Sheet && <Sheet key={`${contextKey}:${activePanel}`} id={panelId} view={activePanel} accountKey={accountKey} draftRef={reportDraft} onShareListing={shareListing} onClose={closePanel} />}
+    {activePanel && Sheet && <Sheet key={`${contextKey}:${activePanel}`} id={panelId} view={activePanel} accountKey={accountKey} draftRef={reportDraft} onShare={shareCard} onClose={closePanel} />}
   </div>;
 }

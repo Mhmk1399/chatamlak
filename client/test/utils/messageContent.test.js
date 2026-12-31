@@ -102,6 +102,10 @@ describe("getMessageFiles", () => {
 // ─── hasMessageText ───────────────────────────────────────────────────────────
 
 describe("hasMessageText", () => {
+  test("the fallback preview of an automatic report cannot be edited as text", () => {
+    expect(hasMessageText({ activityReportCard: { version: 1 }, body: "گزارش عملکرد" })).toBe(false);
+  });
+
   test("returns true for a plain text message with no files", () => {
     expect(hasMessageText({ body: "Hello world", files: [] })).toBe(true);
   });

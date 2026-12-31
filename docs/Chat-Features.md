@@ -58,17 +58,36 @@ The conversation uses one **72 px** header: mobile Back, avatar/title/status at 
 
 Open the conversation profile or **More → Media** to browse the thumbnail gallery and the conversation's voice/audio and files. From the composer, use the attachment menu for camera, media or document, and use the recording control for voice and video notes. Availability follows your conversation permissions and device capabilities.
 
-## My listings and daily work report
+## My binder and work reports {#my-listings-and-daily-work-report}
 
-Open the **paperclip attachment menu** in a conversation and choose **My listings** or **Daily work report**. Each panel loads your account data when opened. Close it with **Close**, **Escape**, or a downward drag on the header to return to the composer.
+Open the **paperclip** in the conversation where you want to share a card. To return to your draft, select **Close**, press **Escape**, or drag the header down.
 
-- **My listings** shows properties you listed yourself and crawler properties assigned to you. Each card identifies its origin and displays the available transaction, location, property and price details. Search or filter by sale or rent to narrow the whole list, then use the page controls to see more matches. The card shows the property photo when available. Choose **Send to this chat** on a listing to post its photo and details together as a listing card.
-- **Daily work report** shows the active forms available to you and your reports submitted today. Choose a form if several are available, complete its required fields, then select **Submit report**. A confirmed submission appears under today’s reports, where you can expand it to read the answers. The reporting day follows Tehran time.
-- In a supervisor report, choose an activity and its actions, then add the advisors involved. Under **Advisor performance**, select each advisor and enter their listing and promotion counts. Select **Promoted, count unknown** when only the promotion itself can be confirmed.
+### Share a listing
 
-Web checks your account’s permissions and stores submitted reports. Opening a listing or submitting a report leaves the conversation draft and messages untouched.
+**My binder** shows listings you created and crawler properties assigned to you. Search across the whole binder or filter by sale or rent, then page through the results. Choose **Send to this chat** to share the listing’s origin, transaction, location, property details, price and available photo in one card.
 
-If the listings or work-report service cannot be reached, the panel shows an error and offers a retry. When available, a tracking ID is shown for support; it does not by itself confirm whether a request completed.
+### Send an automatic work report
+
+Open **Work report** and use the shortcut to send your activity for today so far. To change the period or person, choose today or the last 3, 7 or 30 days. Each period includes today and runs from midnight on the first day through the time you send the card, in Tehran time.
+
+| Your role | People you can report on |
+| --- | --- |
+| Advisor or site administrator | Yourself |
+| Supervisor | Yourself and your assigned advisors |
+| Sales manager | Yourself, your supervisors and their advisors |
+| General manager | Yourself and all sales managers, supervisors and advisors |
+
+For a team report, select one active colleague, everyone in your team, or everyone in a role. Web checks access again when you send. Anyone who can read the message can see the report, so check the conversation before sharing.
+
+The card shows the reporting period, activity counts and outcomes recorded in CRM. The team total includes everyone selected, with individual totals for up to 30 people. The card stays as sent. Send a fresh report to include later activity.
+
+### Submit a supplemental form
+
+Under **Work report**, open **Supplemental form**, choose an available form, complete its required fields and select **Submit report**. Web saves the answers without posting them in the conversation. Expand an entry in today's reports to review it. The reporting day follows Tehran time.
+
+In a supervisor report, choose an activity and its actions, then add the advisors involved. Under **Advisor performance**, select each advisor and enter their listing and promotion counts. Select **Promoted, count unknown** when only the promotion itself can be confirmed.
+
+If a service is unavailable, retry from the panel. If a tracking ID appears, include it when contacting support. The ID alone does not confirm a submission.
 
 ## Create a CRM task from chat
 
@@ -331,6 +350,8 @@ The message history uses virtual rendering so that loaded messages outside the v
 Open **Chat tools → Performance** to compare **Loaded messages** with **Rendered message bubbles**, refresh measurements, and optionally record long browser tasks. Measurements remain on this device. The panel shows recent chat-open and long-task measurements; it does not upload a performance report.
 
 ## Deployment notes
+
+Deploy Web with the `/api/internal/v1/chat/activity-report` endpoint and the delegated `crm:activity:read` scope before deploying Chat. Existing sessions may need to refresh their authorization. Chat retrieves the roster through `GET /api/integrations/crm/activity-report`. On `POST /api/messages`, the server resolves `activityReportRef` through Web and stores the resulting `activityReportCard` with the message. No migration is required.
 
 Normal server startup initializes the MongoDB collections and indexes required by this branch. Message changes and their replay-journal records use MongoDB transactions, so a replica set is required. Existing SQL releases and their migrations 42/43 are legacy import sources; use the explicit [MongoDB import procedure](./MongoDB#import-a-legacy-sql-installation) rather than starting the active server against a SQL database.
 
