@@ -27,8 +27,6 @@
 }
 .property-card__content { display: grid; gap: 7px; padding: 12px 14px; }
 .property-card__tags { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; font-size: 12px; line-height: 1.6; color: var(--property-secondary); }
-.property-card__origin { padding: 2px 8px; border-radius: 6px; color: var(--color-brand-700); background: var(--color-brand-50); font-weight: 650; }
-.dark .property-card__origin { color: var(--color-brand-200); background: var(--color-brand-900); }
 .property-card__content h3 { margin: 0; font-size: 16px; line-height: 1.55; font-weight: 700; }
 .property-card__facts { color: var(--property-secondary); font-size: 13px; line-height: 1.65; }
 .property-card__prices { display: flex; flex-wrap: wrap; gap: 4px 16px; border-radius: 8px; background: var(--property-price-bg); padding: 6px 10px; font-size: 13px; color: var(--property-price); }

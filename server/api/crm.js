@@ -23,6 +23,7 @@ export function registerCrmRoutes(app, deps = {}) {
 
   for (const [path, action, allowed, project] of [
     ["my-listings", "readListings", ["page", "limit", "query", "transaction"]],
+    ["market-matches", "readMarketMatches", []],
     ["work-report", "readWorkReport", ["templateCursor", "reportCursor"]],
     ["activity-report", "readActivityReport", ["cursor"], activityReportRoster],
     ["task-recipients", "readTaskRecipients", []],

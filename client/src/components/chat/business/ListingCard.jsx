@@ -4,7 +4,6 @@ import { formatNumber, t, useLocale } from "../../../i18n/locale.js";
 import { hasPersian } from "../../../utils/fontUtils.js";
 import "./listing-card.css";
 
-const originLabels = { manual: "Manually listed", crawler: "Assigned from crawler" };
 const transactions = { sale: "For sale", rent: "For rent" };
 
 export default function ListingCard({ listing, picker = false, children }) {
@@ -26,7 +25,6 @@ export default function ListingCard({ listing, picker = false, children }) {
     <div className="property-card__content">
       <div className="property-card__tags">
         {!photo && <Building2 size={18} aria-hidden="true" />}
-        <span className="property-card__origin">{t(originLabels[listing.listingOrigin] || "Unknown origin")}</span>
         {transactions[listing.transaction] && <span>{t(transactions[listing.transaction])}</span>}
       </div>
       <h3 dir="auto" className={hasPersian(title) ? "font-fa" : undefined}>{title}</h3>

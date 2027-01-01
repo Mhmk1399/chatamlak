@@ -2,3 +2,12 @@
 .ouj-listings-pagination { justify-content: space-between; font-size: 13px; }
 .ouj-listings-pagination button { min-block-size: 44px; padding: 5px 10px; border: 1px solid currentColor; border-radius: 10px; }
 .ouj-listings-pagination button:disabled { opacity: .5; }
+.ouj-buyer-matches { background: var(--ouj-selection); border-radius: 14px; padding-inline: 12px; font-size: 13px; }
+.ouj-buyer-matches :is(button, a) {
+  display: flex; align-items: center; justify-content: space-between; inline-size: 100%; min-block-size: 44px;
+  color: var(--color-brand-700); font-weight: 600; text-align: start;
+}
+.dark .ouj-buyer-matches :is(button, a) { color: var(--color-brand-200); }
+.ouj-buyer-matches button[aria-expanded="true"] svg { transform: rotate(180deg); }
+.ouj-buyer-matches a { text-decoration: underline; text-underline-offset: 4px; }
+.ouj-buyer-matches p { padding-block: 4px 10px; line-height: 1.8; }

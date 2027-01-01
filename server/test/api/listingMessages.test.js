@@ -70,3 +70,15 @@ describe("listing messages", () => {
     expect(createMessage.mock.calls[0][6]).toEqual({ listingCard: listing });
   });
 });
+
+it("prevents imported source and authenticated image URLs in shared cards, including older snapshots", async () => {
+  const { hydrateListingCard } = await import("../../lib/listingCard.js");
+  for (const photoUrl of ["https://pics.kashano.ir/1.jpg", "https://s100.divarcdn.com/photo.jpg", "https://web.test/api/v1/market/catalog/secret/photos/0"]) {
+    const card = { ...listing, title: listing.title + " | کاشانو", photoUrl };
+    const { app } = fixture({ crmTaskClient: { readListings: async () => ({ listing: card }) } });
+    const { body } = await request(app).post("/api/messages").send(input).expect(200);
+    expect(body.listingCard).toEqual({ ...listing, photoUrl: null });
+    expect(hydrateListingCard({ listing_card_json: JSON.stringify(card) }, { decryptText: value => value }).listingCard)
+      .toEqual({ ...listing, photoUrl: null });
+  }
+});

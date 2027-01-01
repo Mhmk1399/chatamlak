@@ -841,6 +841,7 @@ const crmTaskEndpoint = process.env.OWJ_CHAT_CRM_WEB_TASK_URL || (() => {
 })();
 const crmTaskClient = createCrmTaskClient({
   endpoint: crmTaskEndpoint,
+  webAuthorizeUrl: process.env.OWJ_CHAT_NATIVE_WEB_AUTHORIZE_URL,
   serviceToken: process.env.OWJ_CHAT_CRM_TO_WEB_SERVICE_TOKEN,
   allowHttp: appEnv !== "production" && ["1", "true", "yes", "on"].includes(
     String(process.env.OWJ_WEB_ALLOW_INSECURE_HTTP || "").trim().toLowerCase(),

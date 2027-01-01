@@ -47,3 +47,28 @@ describe("CRM task Web client", () => {
     } finally { log.mockRestore(); }
   });
 });
+
+describe("private market links", () => {
+  function client(matches, webAuthorizeUrl = "https://web.test/api/v1/chat/authorize") {
+    const fetchImpl = vi.fn(async () => Response.json({ version: 1, matches }));
+    const provider = createCrmTaskClient({ endpoint: "https://private.service/api/internal/v1/crm/tasks",
+      webAuthorizeUrl, serviceToken: "x".repeat(32), fetchImpl });
+    return { fetchImpl, read: () => provider.readMarketMatches({ actorAuthorization: "delegated-proof" }) };
+  }
+  it("uses only the configured public Web origin and discards private fields", async () => {
+    const { fetchImpl, read } = client([{ token: "p_abcdef1234567890abcdef12", score: 81, url: "https://other.invalid/", buyer: "private" }]);
+    expect(await read()).toEqual({ version: 1, catalogUrl: "https://web.test/admin/market/catalog",
+      matches: [{ url: "https://web.test/admin/market/listing/p_abcdef1234567890abcdef12", score: 81 }] });
+    expect(fetchImpl).toHaveBeenCalledWith("https://private.service/api/internal/v1/chat/market-matches", expect.objectContaining({
+      method: "GET", headers: expect.objectContaining({ "x-owj-actor-authorization": "delegated-proof" }),
+    }));
+  });
+  it("refuses invalid responses, provider IDs and non-public destinations", async () => {
+    for (const token of ["../../admin", "kashano_secret", "file?user=private", "divar_raw"]) {
+      await expect(client([{ token, score: 95 }]).read()).rejects.toMatchObject({ status: 502 });
+    }
+    await expect(client([{ token: "file", score: 101 }]).read()).rejects.toMatchObject({ status: 502 });
+    await expect(client([], "http://insecure.example").read()).rejects.toMatchObject({ status: 503 });
+    await expect(client([], "https://me:password@web.test").read()).rejects.toMatchObject({ status: 503 });
+  });
+});

@@ -62,7 +62,14 @@ Open the conversation profile or **More → Media** to browse the thumbnail gall
 
 Open the **paperclip** in the conversation where you want to share a card. To return to your draft, select **Close**, press **Escape**, or drag the header down.
 
+<<<<<<< HEAD
 ### Share a listing
+=======
+- **My listings** shows properties you listed or were assigned. Search or filter by sale or rent, then use the page controls for more results. Choose **Send to this chat** to share a listing card with its property details and any shareable photo. The card omits the listing source and private market images.
+- **Buyer matches** opens a private list of up to eight recent suggestions for eligible CRM accounts. The percentage shows how closely each property matches a buyer’s requirements. Select a suggestion or **Open all listings** to open Ouj Melk Web in a new tab. Web checks your permissions again. Opening these links sends nothing to the conversation and reveals no buyer details in Chat.
+- **Daily work report** shows the active forms available to you and your reports submitted today. Choose a form if several are available, complete its required fields, then select **Submit report**. A confirmed submission appears under today’s reports, where you can expand it to read the answers. The reporting day follows Tehran time.
+- In a supervisor report, choose an activity and its actions, then add the advisors involved. Under **Advisor performance**, select each advisor and enter their listing and promotion counts. Select **Promoted, count unknown** when only the promotion itself can be confirmed.
+>>>>>>> bf8f644e (ss)
 
 **My binder** shows listings you created and crawler properties assigned to you. Search across the whole binder or filter by sale or rent, then page through the results. Choose **Send to this chat** to share the listing’s origin, transaction, location, property details, price and available photo in one card.
 

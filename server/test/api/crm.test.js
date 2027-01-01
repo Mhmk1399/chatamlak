@@ -73,3 +73,17 @@ describe("CRM task integration", () => {
       .send({ conversationId: CHAT_ID, task: { title: "Follow up" } }).expect(403);
   });
 });
+
+it("restricts recent market links to the refreshed Web actor without client filters", async () => {
+  const path = "/api/integrations/crm/market-matches";
+  const readMarketMatches = vi.fn(async () => ({ version: 1, matches: [] }));
+  const { app } = fixture({ crmTaskClient: { readMarketMatches } });
+  const result = await request(app).get(path).expect(200);
+  expect(result.headers["cache-control"]).toContain("no-store");
+  expect(result.body).toEqual({ version: 1, matches: [] });
+  expect(readMarketMatches).toHaveBeenCalledWith(expect.objectContaining({ actorAuthorization: "delegated-human-proof" }));
+  await request(app).get(path + "?recipient=another").expect(400);
+  const local = fixture({ getSessionFromRequest: async () => ({ id: USER_ID, auth_kind: "native_local" }), crmTaskClient: { readMarketMatches } });
+  await request(local.app).get(path).expect(403);
+  expect(readMarketMatches).toHaveBeenCalledTimes(1);
+});

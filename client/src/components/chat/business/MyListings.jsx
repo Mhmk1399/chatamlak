@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { fetchMyListings } from "../../../api/myListings.js";
 import { Building2, Close, Search, Send } from "../../../icons/lucide.js";
 import { t, useLocale } from "../../../i18n/locale.js";
+import MarketMatches from "./MarketMatches.jsx";
 import ListingCard from "./ListingCard.jsx";
 import "./my-listings.css";
 
@@ -60,6 +61,7 @@ export default function MyListings({ onShareListing }) {
   }
 
   return <>
+    {data?.canReadMarketMatches === true && <MarketMatches />}
     <div className="ouj-business-search">
       <Search size={19} aria-hidden="true" />
       <input ref={searchRef} type="search" className="text-base" aria-label={t("Search listings")} placeholder={t("Search listings")}

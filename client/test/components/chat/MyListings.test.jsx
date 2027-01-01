@@ -40,7 +40,7 @@ test("search and transaction filters request page one and retain zero-valued pri
     return reply([{ id: "a", title: "Listing one", listingOrigin: "manual", transaction: "sale", totalPrice: 5000000 }], 1, 2, 13);
   });
   await render(<MyListings />);
-  await expect.element(page.getByText("Manually listed", { exact: true })).toBeVisible();
+  await expect.element(page.getByText("Manually listed", { exact: true })).not.toBeInTheDocument();
   await expect.element(page.getByText("5,000,000 toman", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Next page" }).click();
   await expect.element(page.getByRole("article", { name: "Page two" })).toBeVisible();
@@ -48,7 +48,8 @@ test("search and transaction filters request page one and retain zero-valued pri
   await expect.element(page.getByRole("article", { name: "ونک" })).toBeVisible();
   expect(queries.at(-1)).toEqual({ page: "1", limit: "12", query: "ونک" });
   await page.getByRole("button", { name: "For rent" }).click();
-  await expect.element(page.getByText("Assigned from crawler", { exact: true })).toBeVisible();
+  await expect.element(page.getByRole("article", { name: "ونک" })).toBeVisible();
+  await expect.element(page.getByText("Assigned from crawler", { exact: true })).not.toBeInTheDocument();
   expect(queries.at(-1)).toEqual({ page: "1", limit: "12", query: "ونک", transaction: "rent" });
   await expect.element(page.getByText("0 toman", { exact: true })).toBeVisible();
 });
@@ -79,4 +80,47 @@ test("a denied request is shown as an error and retry can recover to an empty ac
   await expect.element(page.getByRole("alert")).toHaveTextContent("برای دیدن آگهی‌ها با حساب مجاز اوج ملک وارد شوید.");
   await page.getByRole("button", { name: "تلاش مجدد" }).click();
   await expect.element(page.getByText("هنوز آگهی‌ای در فهرست شما نیست.")).toBeVisible();
+});
+
+test("shows private market suggestions on demand, separate from shareable listing cards", async () => {
+  const fetch = vi.spyOn(window, "fetch").mockResolvedValueOnce(Response.json({
+    listings: [], pagination: { currentPage: 1, totalPages: 0, total: 0 }, canReadMarketMatches: true,
+  })).mockResolvedValueOnce(Response.json({
+    version: 1, catalogUrl: "https://web.test/admin/market/catalog",
+    matches: [{ url: "https://web.test/admin/market/listing/p_abc", score: 85 }],
+  }));
+  const share = vi.fn();
+  await render(<MyListings onShareListing={share} />);
+  const toggle = page.getByRole("button", { name: "Buyer matches" });
+  await expect.element(toggle).toBeVisible();
+  expect(fetch).toHaveBeenCalledTimes(1);
+  await toggle.click();
+  const link = page.getByRole("link", { name: "Listing 1 · 85% match" });
+  await expect.element(link).toHaveAttribute("href", "https://web.test/admin/market/listing/p_abc");
+  await expect.element(link).toHaveAttribute("rel", "noopener noreferrer");
+  await expect.element(page.getByRole("link", { name: "Open all listings" })).toHaveAttribute("href", "https://web.test/admin/market/catalog");
+  expect(fetch.mock.calls[1][0]).toContain("/api/integrations/crm/market-matches");
+  expect(fetch.mock.calls[1][1].cache).toEqual("no-store");
+  expect(share).not.toHaveBeenCalled();
+  await toggle.click();
+  await expect.element(link).not.toBeInTheDocument();
+});
+
+test("keeps the buyer panel hidden without a grant and blocks cross-origin suggestions", async () => {
+  const account = { listings: [], pagination: { currentPage: 1, totalPages: 0, total: 0 } };
+  vi.spyOn(window, "fetch").mockResolvedValueOnce(Response.json(account))
+    .mockResolvedValueOnce(Response.json({ ...account, canReadMarketMatches: true }))
+    .mockResolvedValueOnce(Response.json({ version: 1, catalogUrl: "https://web.test/admin/market/catalog",
+      matches: [{ url: "https://other.invalid/admin/market/listing/abc", score: 85 }] }))
+    .mockResolvedValueOnce(Response.json({ version: 1, catalogUrl: "https://web.test/admin/market/catalog", matches: [] }));
+  await render(<MyListings />);
+  await expect.element(page.getByText("You have no listings yet.")).toBeVisible();
+  const toggle = page.getByRole("button", { name: "Buyer matches" });
+  await expect.element(toggle).not.toBeInTheDocument();
+  await page.getByRole("button", { name: "For sale" }).click();
+  await toggle.click();
+  await expect.element(page.getByRole("alert")).toHaveTextContent("Could not load buyer matches.");
+  await expect.element(page.getByRole("link")).not.toBeInTheDocument();
+  await page.getByRole("button", { name: "Retry" }).click();
+  await expect.element(page.getByText("No recent buyer matches.")).toBeVisible();
 });
